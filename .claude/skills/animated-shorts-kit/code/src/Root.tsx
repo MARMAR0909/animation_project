@@ -7,5 +7,5 @@ export const Root = () => (<>
 </>);
 // Registry of videos under src/videos (maintained by new-short.ps1). Selection at render time = the VIDEO env var, not this list.
 // VIDEO_IDS:begin
-export const VIDEO_IDS: string[] = ['07_olympic_marathon', '08_iron_mike', '09_emu_war', '10_pirate_radio', '11_case_001', '12_accidental_invasion'];
+export const VIDEO_IDS: string[] = ['07_olympic_marathon', '08_iron_mike', '09_emu_war', '10_pirate_radio', '11_case_001', '12_accidental_invasion', '13_garbage_barge'];
 // VIDEO_IDS:end

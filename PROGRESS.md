@@ -28,8 +28,94 @@ Read order for a new session: `CLAUDE.md`, `QUICKSTART.md`, this file. Short #5 
 - Fingerprint: Dark Blue Cat at ~0:22 (wearing headphones on the console, `<NoxbitCat>`); visual analogy cutaway at ~0:36 (fish with a passport).
 - **Missing:** the approved script text is not in the repo. `script.txt` is still the template. Next: paste the script into `script.txt` with shot markers, run `audio.cmd 10_pirate_radio --rate +11%`, then hand-set BLUE_CAT / ANALOGY in the timeline to match 0:22 / 0:36.
 
+## Short #13 `13_garbage_barge` "The Garbage Barge Nobody Wanted": Step 2 (scaffold + script + shot plan) 2026-12-11, AWAITING CREATOR APPROVAL (no audio, no scene code, no renders)
+- **Scaffold (same result as `.\new-short.ps1 13_garbage_barge "The Garbage Barge Nobody Wanted"`, made by hand: no PowerShell here, only `src/videos/_template`, `Root.tsx`, `remotion.config.ts` were available):** `src/videos/13_garbage_barge/` = copy of `_template` + `TITLE` + `script.txt` (shot-marked, below) + `set.tsx` `export const ASSETS: string[] = []` (empty on purpose, see Assets); `public/13_garbage_barge/`; id added to `Root.tsx` `VIDEO_IDS`; `remotion.config.ts` default VIDEO -> `13_garbage_barge`. `package.json` "gates" is `run_gates.mjs` (no tsconfig path to switch, so the script's regex would do nothing there either). **Not done / re-run on the PC:** the `_template` v3-helper check the script prints, and `cast_history.ts` (append the id only when the Short ships).
+- **Script: verbatim, 11 lines, 173 words by whitespace count** (you said 172: "T-shirts:" / "Mobro 4000" count depends on the tool; no word was changed). Flagged for your rewrite in your own voice: **line 6** (party analogy) and **line 10** ("there is no away"). Ends "...This barge." -> loops into "This barge carried..." (last two words = first two).
+- Flags for you: (1) **Analogy lands at ~0:23, not ~0:35** (CLAUDE.md s6.4 / s9). Script order is fixed, so the cutaway and the mood shift sit at 23.0-28.8 s; I kept them there. Say if you want line 7 shortened / moved instead. (2) **T-shirt text:** the script says "Garbage Barge World Tour '87"; HANDOFF says the real shirt read "L.I. Garbage Barge - World Tour '87". Voice stays as written; the shirt PROP can show the real wording (it is a prop, not the one placard). Your call. (3) Scoreboard title is "PORTS THAT SAID NO" as briefed, but 6 of the 9 are states and 3 are countries; counts to 9 either way. (4) The hospital-waste line is a "rumour" in the script (correct: it was never confirmed). No real person is named or drawn.
+- **Timing is an ESTIMATE** (3.3 words/s = about +11% edge-tts; real times come from `words.json` at Step 3). 13 shots, **average 4.0 s** (2.4-5.8 s), not the template's 20: the template's s14-s20 get deleted in Step 4 (`audio.cmd` clamps the cue block when the script has fewer shots). Step 4 chunks become: sets/props + frame 0 | s01-s05 | s06-s09 | s10-s13.
+
+### Cast
+- **Noodle** = fictional deckhand. `NOODLE_TOP = '#D9A21B'` (mustard yellow rain jacket; not coral, not cyan / navy, not the template's). `HERO` id `barge_hero`. All fixed traits untouched (cowlick, squint + cyan glint, wedge torso, long tapered navy limbs, mitts, big cyan shoes, cyan scarf); `walkStyle: 'stride'`; rain-jacket look = torso colour only (no new hood / hat: it would change the silhouette).
+- **Harbour official** = `tallCoat` + `model: 'clerk'`, fresh colours: coat dark slate-green `#3F5B52`, tie brick red `#B5483A` (NOT the template's mustard tie: it would match Noodle's jacket), clipboard + "NO" stamp (`held`, `RevokedStamp` / `Clipboard` from NoxbitFX; stamp sound `stampSlamSfx`). Also plays the **party host** in s07 with a different colour (wine `#7A2E4A` coat, paper party hat): same preset, never in the same shot as the official. `SUPPORT_COLOURS = ['#3F5B52', '#7A2E4A']`.
+- **Reporters** = `StickCrowd` (`area`, ~40 extras, `watch`, `react` startle wave on the helicopters), `vary` + a 5-colour `palette`, `hats` cap share 0.4. Extras only, no gates; ~1 m spacing so arms read, none near Noodle's face.
+- **Gull** (procedural, flat flapping card, deterministic) and the **dark blue cat** (`<NoxbitCat>`).
+
+### Frame 0 (thumbnail, no captions)
+- Barge bow-on, bright, **towering trash pile**, **Noodle standing on top** (feet on a flat compacted-bag top, `act: 'present'`, `expr: 'surprised'`, `gaze: 'cam'`), badge `TH.Badge` **"NOBODY WANTS IT"** (3 words, upper safe zone). Lit through look.ts `CINE` f < 0.5 (exposure x1.45, pool light) so luminance >= 85 (FRAME0 gate). Pile + hero inside the 65 % safe box (`THUMB.hero.p` raised to the pile top).
+
+### Hook 0-3 s (s01, harbour night, wind 0.3)
+- Low camera (`K` FS, ~0.4 m high) pushes in on the barge from frame 1; a **gull lands at ~1.8 s and the pile shifts at ~2.0 s** (instanced bags slide 3-6 cm, a can rolls, dust puff; deterministic, seeded). `whipPan` to Noodle on top at ~3.0 s; **crashZoom (PUNCH.hook) on "nobody"** + `SpeedLines` (NoxbitFX #1). First frame (f 1) = the loop frame.
+
+### Sets (all cinematic, CLAUDE.md s13; Noodle `stride`, scarf wind per shot)
+| Set | Used in | Built from | Light / mood |
+|---|---|---|---|
+| **harbourNight** (docks, cranes, wet planks, bollards, containers, a full landfill mound + dump trucks for s02) | s01-s03, s05, s13 | adapt `wetStreetNight` (`StreetSet`): swap the street for a plank quay (`brown_planks_05` + `WetGround` + `woodPlank` / `metalRivet`), keep the rain, lamps and `KIT_DATA` structure | night, warm work lamps vs navy; s05 storm-blue overlay |
+| **bargeSea** (barge deck + open water to a hard horizon, one prop-only set, 3 weather looks) | s04, s06 (storm blue), s08, s09 (golden hour) | NEW (the 4 kits have no sea / deck) | storm = cold, dark, rain + `RainStreaks` / `RainGlass`; golden = `venice_sunset` HDRI + warm key + `VolumetricSunbeam` |
+| **cosyInterior** (house party: door, string lights, balloons, music note FX) | s07 | existing kit + story props (`dress`) | warm interior, `LIGHT_SHIFT` here |
+| **backStreetNight** reskinned as **Brooklyn incinerator** (chimney, furnace mouth glow, hopper, conveyor) | s10 | existing alley kit + local furnace props | sunset orange glow |
+| **autumnPark** reskinned as **Islip landfill** (trash mounds, gulls, bulldozer-free: ash trucks, flat ground) | s11, s12 | existing park kit + local mounds, `leafy_grass` removed under mounds | sunset (s11) -> dusk (s12) |
+- **Decision for you:** `harbourNight` + `bargeSea` need engine work (new ids in `kits/cine/data.ts` `KitId` + `index.tsx` + `sets.tsx` + `looks.ts`; plus a deterministic `SeaSurface`: sine waves driven by `useCurrentFrame()`, fresnel, horizon fog, planar reflection via `WetGround`). Rule: additive, optional, other Shorts unchanged. **Recommended: Opus, high effort, as a separate step before Step 4 chunk 1.** Alternative (no engine edit): story-local sets in `set.tsx` + local `kitOf` ids; cheaper, but gates read `KIT_DATA`, so spot / az / solids would be hand-mirrored in `solids.ts`.
+- **Mood:** s01-s03 night harbour | **s04-s06 storm blue** (`CINE` grade cold, fog heavy, rain) | **s07 golden analogy** (`LIGHT_SHIFT.frame` = `SHOT_START.s07`; this is the line 5/6 shift you asked for) | s08-s09 golden sea | s10-s11 sunset return | s12 dusk | s13 harbour night (hard cut back = `irisWipe` 10 f). `ALLOW_BLACK`: none.
+
+### Shot plan (est. times; `[kit] camera / acting / FX`)
+| Shot | Line, est. s | Kit, wind | Camera | Acting (beats) + expression | FX / punch / sound |
+|---|---|---|---|---|---|
+| t00 | frame 0 | harbourNight | `prop:shock` FS | Noodle on the pile, `present`, surprised | `TH.Badge` "NOBODY WANTS IT" |
+| s01 | L1, 0-4.5 | harbourNight, 0.3 | LOW push-in + `whipPan` to Noodle | `REACT.shock`, then `pointAt`, smug-deadpan; gull + pile shift | crash #1 on "nobody", `SpeedLines` |
+| s02 | L2a, 4.5-9.7 | harbourNight, 0.3 | `driftBetween` landfill mound -> barge, then pushIn MS | Noodle `explain`, official hands over a paper (rent), `worried` | dump-truck thud, gull |
+| s03 | L2b, 9.7-13.6 | harbourNight, 0.3 | HIGH angle on the crane loading, `highPullBack` as the tug pulls out | Noodle waves off the dock (`wave`), `smug` | crane creak, horn |
+| s04 | L3+L4a, 13.6-16.7 | bargeSea storm, 0.8 | pushIn MS | `thumbsUp` smug on "Easy, right?", then `REACT.nervous` on "rumour" (clouds close in) | thunder rumble, grade goes cold |
+| s05 | L4b, 16.7-20.6 | harbourNight storm, 0.3 | official OTS stamp, then `whipPan` to the reporter crowd + helicopters (scale shot) | official stamps NO twice (clipboard), `REACT` on crowd `react`-wave; Noodle `recoil` | `stampSlamSfx` x2, scoreboard ticks 1, 2, heli rotor |
+| s06 | L5, 20.6-23.0 | bargeSea storm, 0.8 | pushIn on Noodle + scoreboard in frame | scoreboard ticks 3 -> 9; Noodle `defeated` -> `clutchHead`, worried | crash #2 on "Belize" (9) |
+| s07 | L6, 23.0-28.8 | cosyInterior, 0.15 | **3/4 two-shot**, knees up, slow push-in (`twoShot`, `partnerOf` 0.75 m, `TALK_YAW`) | Noodle (screen left) holds the bag, hopeful then `nervous`; host (right) `smirk`; on "leave this here?" host **`REACT.doubleTake` + `reactionPunch`** | `VolumetricSunbeam` (FX #2), party pop |
+| s08 | L7a, 28.8-33.3 | bargeSea golden, 0.6 | **povProp OTS #1 on the route map** (route line draws NY -> ... -> NY over "six thousand miles"), then `driftBetween` up to the pile in the sun | Noodle points along the route (`pointAt`), sweat-wipe, `worried`; **cat on the pile top** | heat shimmer, flies, sun flare |
+| s09 | L7b, 33.3-36.1 | bargeSea golden, 0.6 | **povProp OTS #2: the T-shirt** (Noodle holds it up, `held`) | `holdOut` shirt, deadpan `smug`, then folds it into a crate | crash #3 on "T-shirts" at 1.15; pop |
+| s10 | L8a, 36.1-39.1 | backStreetNight (incinerator), 0.3 | pushIn FS on the furnace mouth | Noodle watches bags go in (`armsCrossed`), expression `neutral` -> `worried` | furnace glow, `Sparks`, whoosh |
+| s11 | L8b+L9, 39.1-44.8 | autumnPark (landfill), 0.3 | slow pull-back reveals the SAME mound as s02, then low push on Noodle | trucks tip ash; **REVEAL: `REACT.doubleTake` + `reactionPunch` on "the exact landfill it left"**, then `slumped` on "nowhere" | crash #4 (1.22) + `RadialStarburst` (FX #3), record scratch |
+| s12 | L10, 44.8-49.7 | autumnPark dusk, 0.3 | MCU slow push-in (no punch) | Noodle to camera (deliberate aside, `gaze: 'cam'`), `explain`, flicks a can over his shoulder | can lands (pop) |
+| s13 | L11, 49.7-52.4 | harbourNight, 0.3 | `irisWipe` in, pull back to the **s01 frame-1 camera, exact same key** | Noodle back on the pile, `present` | gull in the same flight position as s01 f1; sting |
+- **Camera moving 100 % of shots** (every take has a push, drift, whip or pull; >= 75 % required). **Punches: 4 `crashZoom` (s01, s06, s09, s11) + 2 `reactionPunch` (s07 host, s11 Noodle)** (>= 3). **povProp: s08 map + s09 T-shirt.** Low angle s01; high angle s03; OTS s05 / s08 / s09; crowd + scale s05. **NoxbitFX: SpeedLines, VolumetricSunbeam, RadialStarburst** (>= 2), `Sparks` extra. **beats tracks: s01, s04, s05, s06, s07 x2, s08, s09, s10, s11, s12** (>= 3). Fresh `crashZoom` heads: FS / MS bases only, 1.2-1.22 with `{hold: 24}` (CROP).
+- **Dialogue:** one exchange only, s07: the narrator's quote is Noodle's line (`talk: true` on Noodle, host reacts, never talks). Two-shot covers the whole scene (gate TALK >= 50 %); no singles. Captions at `CAPTION_Y` 0.77.
+- **Noxbit fingerprint:** delayed-fuse jokes = the T-shirt (s09) and a reporter in the crowd who is only filming the gull (s05); hidden cat; analogy cutaway; mid-video shift; one real takeaway (line 10-11). Mute-proof: every shot reads with sound off (scoreboard, stamp, map, shirt).
+- **Takes.ts / stage.ts changes at Step 4:** delete s14-s20 from `TAKES`, `KIT_OF`, `stage()` and `PUNCH`; `BLUE_CAT = {shot: 's08'}`, `ANALOGY = s07..s08`, `LIGHT_SHIFT.frame = SHOT_START.s07`, `REVEAL = {shot: 's11'}`.
+
+### Wind per shot (scarf `wind.strength`, direction as the template)
+s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15** (indoor draught, template default) | s08 **0.6** | s09 **0.6** | s10 0.3 | s11 0.3 | s12 0.3 | s13 0.3 (= s01, so the loop frames match). Gust 0.3-0.5 on the sea shots.
+
+### `LINE_PROPS` (takes.ts; real seconds are the estimate until Step 3, then `R.sNN`)
+| Line | Est. from-to s | prop (`PROPS` entry) |
+|---|---|---|
+| 1 | 0-4.5 | `barge` (+ pile) |
+| 2 | 4.5-9.7 | `barge` (the rented barge at the quay) |
+| 3 | 9.7-13.6 | `barge` + crane |
+| 4a | 13.6-16.7 | `barge` (deck) |
+| 4b | 16.7-18.8 | `stamp` (NO on the clipboard); 18.8-20.6 `helicopters` (in frame with the crowd) |
+| 5 | 20.6-23.0 | `scoreboard` ("PORTS THAT SAID NO") |
+| 6 | 23.0-28.8 | `trashbag` (Noodle's bag) |
+| 7a | 28.8-31.5 | `map` (route); 31.5-33.3 `barge` + pile in the sun |
+| 7b | 33.3-36.1 | `tshirt` |
+| 8a | 36.1-39.1 | `incinerator` |
+| 8b / 9 | 39.1-44.8 | `landfill` (mound) |
+| 10 | 44.8-49.7 | `can` (the thrown can; "away") |
+| 11 | 49.7-52.4 | `barge` |
+- The only placard / sign is the scoreboard (CLAUDE.md s12.6): bolted to the barge's wheelhouse, so it is in frame from the dock (s05) and the deck (s06). Ticks synced to words: NC 1, LA 2 (s05); "Six states" -> 6; "Three countries" -> 9 with the "Belize" crash. Map and T-shirt are props, not signs. Use `StatBoard3D counter` if it can step on given frames, else a small local flip-counter in `set.tsx`.
+
+### Assets (Step 4 chunk 1; NOTHING downloaded or listed yet)
+- This sandbox cannot reach polyhaven.com / kenney.nl (not on its network list), so I could not check names or licences. **Everything below is UNVERIFIED until you download it on the PC or allow the hosts.** Policy as in `public/assets/LICENSES.md`: CC0 only, unmodified, recorded there, then listed in `set.tsx` `ASSETS` (a missing file stops the render).
+- **Prefer procedural (no file, no licence, deterministic): water** (`SeaSurface` shader), **barge hull + deck** (boxes + `metalRivet` / `woodPlank`), **trash pile** (instanced squashed bags / boxes / cans, seeded), **helicopters** (capsule + frame-driven rotor), **gulls** (flapping cards), **cranes, containers, bollards, furnace, chimney, scoreboard, map, T-shirt**.
+- **Possible CC0 downloads** (check each page's licence): tugboat (Kenney watercraft / pirate kit, kenney.nl; fallback = procedural tug), one overcast sky HDRI for the storm (Poly Haven "kloofendal ... overcast" family; fallback = existing `moonlit_golf_2k` / `cobblestone_street_night_2k` + fog + grade). **Already in the repo and reusable:** `hdri/venice_sunset_2k.hdr` (golden hour / sunset), `textures/brown_planks_05` (quay planks), `red_brick_03`, `Asphalt026C`, `Barrel_01`, `wooden_crate_01`, `metal_trash_can`, `street_lamp_01/02`, `leafy_grass`.
+- Result: **zero or one new download** (tug only); `ASSETS` stays `[]` until then.
+
+### Cat + loop
+- **Dark blue cat:** sits on top of the trash pile in **s08** (golden sea, background right of the sun, `scale` 0.7, never over Noodle); est. **~0:31.5-0:33.3**, to be logged exactly after Step 3 for the pinned comment.
+- **Loop:** s13's last frame = s01 frame 1: same set, same low camera key, Noodle on the pile, same gull flight position. (t00 is only the 1-frame thumbnail; it stays separate.)
+
+### Open for your approval
+1. Rewrite lines 6 and 10 (or tell me to keep them). 2. Analogy at ~0:23 (script order) OK? 3. Shirt text: as scripted or "L.I. ..."? 4. Engine kits first (Opus, recommended) or story-local sets? 5. 13 shots instead of 20 OK? Then Step 3 = audio (`audio.cmd 13_garbage_barge --rate +11%`), gates, `/clear`.
+- Not run: no gates, no audio, no renders, no `chunk.ps1` (this session has no PowerShell / Node toolchain and only a partial copy of the repo).
+
 ## Exact next step
-**Look + Noodle locked; next: Short #13 Step 1 (topics)**
+**Short #13 Step 2 plan written (see the `13_garbage_barge` section above); waiting for creator approval. Earlier: Look + Noodle locked**
 - Locked 2026-12-11 (CLAUDE.md s13): `_template` = cinematic + Noodle + tallCoat + 4 set kits; `.\render.ps1 <id> [-Quality final]`; gates NOODLE / TALK / ALIVE / LINE / EMOTE, LOUD -14 +-0.5 (template and 13+). Gates: `_template` PASS hard=0 warnings=3, `12_accidental_invasion` PASS hard=0 warnings=1. Stills of #2, #6, #7, #10, #11, #12 match their pre-change stills (max 3 / 255 = grain). Lab archived: `archive/look-lab-2026-12.zip`.
 - Not checked: no full template render, nothing watched in real time or listened to.
 - **2026-12-11, dialogue rule + SAFE gate (no video renders):**
