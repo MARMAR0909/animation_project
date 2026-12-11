@@ -1,0 +1,28 @@
+{
+ "video": "v35_test",
+ "date": "2026-12-07",
+ "voice": {
+  "i": -14.0,
+  "tp": -3.23,
+  "lra": 1.7
+ },
+ "bed": {
+  "i": -26.5,
+  "tp": -12.85,
+  "lra": 1.9
+ },
+ "mix": {
+  "i": -13.99,
+  "tp": -2.26,
+  "lra": 2.2
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {},
+ "light_shift_frame": 104,
+ "duration_s": 8.34,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}

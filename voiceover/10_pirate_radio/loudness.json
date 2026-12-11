@@ -1,0 +1,28 @@
+{
+ "video": "10_pirate_radio",
+ "date": "2026-12-08",
+ "voice": {
+  "i": -14.17,
+  "tp": -3.16,
+  "lra": 1.8
+ },
+ "bed": {
+  "i": -26.67,
+  "tp": -13.38,
+  "lra": 2.5
+ },
+ "mix": {
+  "i": -14.02,
+  "tp": -1.79,
+  "lra": 1.7
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {},
+ "light_shift_frame": 879,
+ "duration_s": 58.35,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "about": "anchor = seconds into the file where the hit lands (mix.py aligns it to the cue); gain_db = default level before the cue gain",
+ "sounds": {
+  "whoosh": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "pop": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "cash": {
+   "anchor": 0.0,
+   "gain_db": -8,
+   "dur": null
+  },
+  "coin": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "stamp": {
+   "anchor": 0.0,
+   "gain_db": -5,
+   "dur": null
+  },
+  "spark": {
+   "anchor": 0.0,
+   "gain_db": -8,
+   "dur": null
+  },
+  "breaker": {
+   "anchor": 0.0,
+   "gain_db": -6,
+   "dur": 0.8
+  },
+  "riser": {
+   "anchor": 1.6,
+   "gain_db": -11,
+   "dur": 1.6
+  },
+  "thud": {
+   "anchor": 0.0,
+   "gain_db": -6,
+   "dur": 0.5
+  },
+  "crash_hit": {
+   "anchor": 0.18,
+   "gain_db": -7,
+   "dur": 0.73
+  },
+  "sting": {
+   "anchor": 0.0,
+   "gain_db": -10,
+   "dur": 0.9
+  },
+  "zip": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": 0.32
+  },
+  "stampSlam": {
+   "anchor": 0.0,
+   "gain_db": -11,
+   "dur": 0.6
+  },
+  "slideWhistle": {
+   "anchor": 0.0,
+   "gain_db": -16,
+   "dur": 0.55
+  },
+  "recordScratch": {
+   "anchor": 0.0,
+   "gain_db": -14,
+   "dur": 0.4
+  },
+  "tick": {
+   "anchor": 0.0,
+   "gain_db": -14,
+   "dur": null
+  },
+  "flash_whoosh": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "house_pop": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "hud_fail": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "hud_pass": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "hud_pop": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "panic_blip": {
+   "anchor": 0.0,
+   "gain_db": -10,
+   "dur": null
+  },
+  "reticle_lock": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "tag_reveal": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "toy_thunk": {
+   "anchor": 0.0,
+   "gain_db": -8,
+   "dur": null
+  },
+  "xray_reveal": {
+   "anchor": 0.0,
+   "gain_db": -9,
+   "dur": null
+  },
+  "feather": {
+   "anchor": 0.0,
+   "gain_db": -10,
+   "dur": null
+  }
+ }
+}

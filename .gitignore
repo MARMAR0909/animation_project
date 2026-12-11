@@ -1,0 +1,13 @@
+﻿**/node_modules/
+**/.tmp/
+**/out/
+**/archive/
+**/dist/
+**/build/
+**/*.mp4
+**/*.mov
+**/*.zip
+**/*.7z
+.DS_Store
+.env
+*.log

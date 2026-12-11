@@ -1,0 +1,28 @@
+{
+ "video": "11_case_001",
+ "date": "2026-12-08",
+ "voice": {
+  "i": -14.0,
+  "tp": -3.81,
+  "lra": 1.7
+ },
+ "bed": {
+  "i": -26.5,
+  "tp": -12.24,
+  "lra": 2.5
+ },
+ "mix": {
+  "i": -13.91,
+  "tp": -2.05,
+  "lra": 1.8
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {},
+ "light_shift_frame": 1343,
+ "duration_s": 57.5,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}

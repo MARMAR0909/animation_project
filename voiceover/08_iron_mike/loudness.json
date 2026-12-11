@@ -1,0 +1,28 @@
+{
+ "video": "08_iron_mike",
+ "date": "2026-12-07",
+ "voice": {
+  "i": -13.99,
+  "tp": -2.65,
+  "lra": 2.0
+ },
+ "bed": {
+  "i": -26.49,
+  "tp": -11.95,
+  "lra": 2.7
+ },
+ "mix": {
+  "i": -13.91,
+  "tp": -1.53,
+  "lra": 1.9
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {},
+ "light_shift_frame": 846,
+ "duration_s": 48.78,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}

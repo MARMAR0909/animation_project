@@ -1,0 +1,834 @@
+{
+ "words": [
+  {
+   "word": "171",
+   "start": 0.04,
+   "end": 0.84
+  },
+  {
+   "word": "Swiss",
+   "start": 1.09,
+   "end": 1.24
+  },
+  {
+   "word": "soldiers",
+   "start": 1.24,
+   "end": 1.72
+  },
+  {
+   "word": "invaded",
+   "start": 1.72,
+   "end": 2.08
+  },
+  {
+   "word": "a",
+   "start": 2.08,
+   "end": 2.3
+  },
+  {
+   "word": "country",
+   "start": 2.3,
+   "end": 2.54
+  },
+  {
+   "word": "by",
+   "start": 2.54,
+   "end": 2.82
+  },
+  {
+   "word": "accident.",
+   "start": 2.82,
+   "end": 3.4
+  },
+  {
+   "word": "Nobody",
+   "start": 3.65,
+   "end": 3.92
+  },
+  {
+   "word": "noticed,",
+   "start": 3.92,
+   "end": 4.44
+  },
+  {
+   "word": "including",
+   "start": 4.69,
+   "end": 4.94
+  },
+  {
+   "word": "the",
+   "start": 4.94,
+   "end": 5.18
+  },
+  {
+   "word": "army.",
+   "start": 5.18,
+   "end": 5.59
+  },
+  {
+   "word": "One",
+   "start": 5.84,
+   "end": 5.98
+  },
+  {
+   "word": "night",
+   "start": 5.98,
+   "end": 6.22
+  },
+  {
+   "word": "in",
+   "start": 6.22,
+   "end": 6.38
+  },
+  {
+   "word": "2007,",
+   "start": 6.38,
+   "end": 7.26
+  },
+  {
+   "word": "a",
+   "start": 7.51,
+   "end": 7.56
+  },
+  {
+   "word": "training",
+   "start": 7.56,
+   "end": 7.8
+  },
+  {
+   "word": "march",
+   "start": 7.8,
+   "end": 8.08
+  },
+  {
+   "word": "met",
+   "start": 8.08,
+   "end": 8.4
+  },
+  {
+   "word": "pitch-black",
+   "start": 8.42,
+   "end": 8.86
+  },
+  {
+   "word": "rain.",
+   "start": 8.86,
+   "end": 9.34
+  },
+  {
+   "word": "Their",
+   "start": 9.59,
+   "end": 9.66
+  },
+  {
+   "word": "navigation",
+   "start": 9.66,
+   "end": 9.94
+  },
+  {
+   "word": "plan:",
+   "start": 10.26,
+   "end": 10.61
+  },
+  {
+   "word": "one",
+   "start": 10.87,
+   "end": 11.0
+  },
+  {
+   "word": "soggy",
+   "start": 11.0,
+   "end": 11.46
+  },
+  {
+   "word": "map",
+   "start": 11.46,
+   "end": 11.62
+  },
+  {
+   "word": "and",
+   "start": 11.62,
+   "end": 11.84
+  },
+  {
+   "word": "a",
+   "start": 11.84,
+   "end": 11.92
+  },
+  {
+   "word": "very",
+   "start": 11.92,
+   "end": 12.1
+  },
+  {
+   "word": "confident",
+   "start": 12.1,
+   "end": 12.4
+  },
+  {
+   "word": "man.",
+   "start": 12.4,
+   "end": 12.97
+  },
+  {
+   "word": "They",
+   "start": 13.22,
+   "end": 13.28
+  },
+  {
+   "word": "left",
+   "start": 13.28,
+   "end": 13.48
+  },
+  {
+   "word": "the",
+   "start": 13.48,
+   "end": 13.68
+  },
+  {
+   "word": "road",
+   "start": 13.68,
+   "end": 13.86
+  },
+  {
+   "word": "for",
+   "start": 13.86,
+   "end": 14.12
+  },
+  {
+   "word": "a",
+   "start": 14.12,
+   "end": 14.22
+  },
+  {
+   "word": "shortcut",
+   "start": 14.22,
+   "end": 14.48
+  },
+  {
+   "word": "through",
+   "start": 14.48,
+   "end": 14.86
+  },
+  {
+   "word": "the",
+   "start": 14.86,
+   "end": 14.98
+  },
+  {
+   "word": "forest.",
+   "start": 14.98,
+   "end": 15.51
+  },
+  {
+   "word": "Every",
+   "start": 15.76,
+   "end": 15.86
+  },
+  {
+   "word": "tree",
+   "start": 15.86,
+   "end": 16.18
+  },
+  {
+   "word": "looked",
+   "start": 16.18,
+   "end": 16.46
+  },
+  {
+   "word": "the",
+   "start": 16.46,
+   "end": 16.64
+  },
+  {
+   "word": "same,",
+   "start": 16.64,
+   "end": 16.92
+  },
+  {
+   "word": "so",
+   "start": 17.24,
+   "end": 17.4
+  },
+  {
+   "word": "every",
+   "start": 17.4,
+   "end": 17.64
+  },
+  {
+   "word": "turn",
+   "start": 17.64,
+   "end": 17.88
+  },
+  {
+   "word": "felt",
+   "start": 17.88,
+   "end": 18.14
+  },
+  {
+   "word": "right.",
+   "start": 18.14,
+   "end": 18.59
+  },
+  {
+   "word": "The",
+   "start": 18.84,
+   "end": 18.9
+  },
+  {
+   "word": "rain",
+   "start": 18.9,
+   "end": 19.06
+  },
+  {
+   "word": "got",
+   "start": 19.06,
+   "end": 19.34
+  },
+  {
+   "word": "worse,",
+   "start": 19.34,
+   "end": 19.83
+  },
+  {
+   "word": "they",
+   "start": 20.08,
+   "end": 20.14
+  },
+  {
+   "word": "walked",
+   "start": 20.14,
+   "end": 20.34
+  },
+  {
+   "word": "faster,",
+   "start": 20.34,
+   "end": 20.93
+  },
+  {
+   "word": "and",
+   "start": 21.18,
+   "end": 21.24
+  },
+  {
+   "word": "got",
+   "start": 21.24,
+   "end": 21.4
+  },
+  {
+   "word": "more",
+   "start": 21.4,
+   "end": 21.6
+  },
+  {
+   "word": "lost.",
+   "start": 21.6,
+   "end": 22.16
+  },
+  {
+   "word": "The",
+   "start": 22.41,
+   "end": 22.48
+  },
+  {
+   "word": "border?",
+   "start": 22.48,
+   "end": 22.86
+  },
+  {
+   "word": "No",
+   "start": 23.11,
+   "end": 23.26
+  },
+  {
+   "word": "fence,",
+   "start": 23.26,
+   "end": 23.68
+  },
+  {
+   "word": "no",
+   "start": 23.93,
+   "end": 24.04
+  },
+  {
+   "word": "wall,",
+   "start": 24.04,
+   "end": 24.3
+  },
+  {
+   "word": "no",
+   "start": 24.6,
+   "end": 24.74
+  },
+  {
+   "word": "sign",
+   "start": 24.74,
+   "end": 24.98
+  },
+  {
+   "word": "anyone",
+   "start": 24.98,
+   "end": 25.3
+  },
+  {
+   "word": "could",
+   "start": 25.3,
+   "end": 25.56
+  },
+  {
+   "word": "see.",
+   "start": 25.56,
+   "end": 25.98
+  },
+  {
+   "word": "So",
+   "start": 26.23,
+   "end": 26.36
+  },
+  {
+   "word": "they",
+   "start": 26.36,
+   "end": 26.48
+  },
+  {
+   "word": "marched",
+   "start": 26.48,
+   "end": 26.7
+  },
+  {
+   "word": "straight",
+   "start": 26.7,
+   "end": 27.06
+  },
+  {
+   "word": "across",
+   "start": 27.06,
+   "end": 27.4
+  },
+  {
+   "word": "it.",
+   "start": 27.4,
+   "end": 27.75
+  },
+  {
+   "word": "A",
+   "start": 28.0,
+   "end": 28.04
+  },
+  {
+   "word": "mile",
+   "start": 28.04,
+   "end": 28.26
+  },
+  {
+   "word": "and",
+   "start": 28.26,
+   "end": 28.52
+  },
+  {
+   "word": "a",
+   "start": 28.52,
+   "end": 28.58
+  },
+  {
+   "word": "half",
+   "start": 28.58,
+   "end": 28.76
+  },
+  {
+   "word": "later,",
+   "start": 28.76,
+   "end": 29.14
+  },
+  {
+   "word": "houses",
+   "start": 29.42,
+   "end": 29.62
+  },
+  {
+   "word": "appeared.",
+   "start": 29.62,
+   "end": 30.2
+  },
+  {
+   "word": "Wrong",
+   "start": 30.45,
+   "end": 30.6
+  },
+  {
+   "word": "flag,",
+   "start": 30.6,
+   "end": 31.1
+  },
+  {
+   "word": "wrong",
+   "start": 31.35,
+   "end": 31.5
+  },
+  {
+   "word": "country.",
+   "start": 31.5,
+   "end": 32.05
+  },
+  {
+   "word": "Liechtenstein,",
+   "start": 32.3,
+   "end": 32.94
+  },
+  {
+   "word": "a",
+   "start": 33.16,
+   "end": 33.2
+  },
+  {
+   "word": "country",
+   "start": 33.2,
+   "end": 33.42
+  },
+  {
+   "word": "with",
+   "start": 33.42,
+   "end": 33.7
+  },
+  {
+   "word": "no",
+   "start": 33.7,
+   "end": 33.92
+  },
+  {
+   "word": "army.",
+   "start": 33.92,
+   "end": 34.35
+  },
+  {
+   "word": "It's",
+   "start": 34.6,
+   "end": 34.72
+  },
+  {
+   "word": "like",
+   "start": 34.72,
+   "end": 34.82
+  },
+  {
+   "word": "walking",
+   "start": 34.82,
+   "end": 35.16
+  },
+  {
+   "word": "into",
+   "start": 35.16,
+   "end": 35.38
+  },
+  {
+   "word": "your",
+   "start": 35.38,
+   "end": 35.54
+  },
+  {
+   "word": "neighbor's",
+   "start": 35.54,
+   "end": 35.9
+  },
+  {
+   "word": "house",
+   "start": 35.9,
+   "end": 36.08
+  },
+  {
+   "word": "because",
+   "start": 36.08,
+   "end": 36.42
+  },
+  {
+   "word": "every",
+   "start": 36.42,
+   "end": 36.62
+  },
+  {
+   "word": "door",
+   "start": 36.62,
+   "end": 36.94
+  },
+  {
+   "word": "looks",
+   "start": 36.94,
+   "end": 37.22
+  },
+  {
+   "word": "the",
+   "start": 37.22,
+   "end": 37.4
+  },
+  {
+   "word": "same",
+   "start": 37.4,
+   "end": 37.62
+  },
+  {
+   "word": "in",
+   "start": 37.62,
+   "end": 37.74
+  },
+  {
+   "word": "the",
+   "start": 37.74,
+   "end": 37.82
+  },
+  {
+   "word": "dark.",
+   "start": 37.82,
+   "end": 38.21
+  },
+  {
+   "word": "You're",
+   "start": 38.46,
+   "end": 38.6
+  },
+  {
+   "word": "sure",
+   "start": 38.6,
+   "end": 38.76
+  },
+  {
+   "word": "it's",
+   "start": 38.76,
+   "end": 39.0
+  },
+  {
+   "word": "yours",
+   "start": 39.0,
+   "end": 39.18
+  },
+  {
+   "word": "until",
+   "start": 39.18,
+   "end": 39.52
+  },
+  {
+   "word": "you",
+   "start": 39.52,
+   "end": 39.72
+  },
+  {
+   "word": "see",
+   "start": 39.72,
+   "end": 39.9
+  },
+  {
+   "word": "a",
+   "start": 39.9,
+   "end": 40.0
+  },
+  {
+   "word": "stranger's",
+   "start": 40.0,
+   "end": 40.36
+  },
+  {
+   "word": "couch.",
+   "start": 40.36,
+   "end": 40.97
+  },
+  {
+   "word": "They",
+   "start": 41.22,
+   "end": 41.28
+  },
+  {
+   "word": "turned",
+   "start": 41.28,
+   "end": 41.48
+  },
+  {
+   "word": "around,",
+   "start": 41.48,
+   "end": 41.97
+  },
+  {
+   "word": "and",
+   "start": 42.22,
+   "end": 42.26
+  },
+  {
+   "word": "Switzerland",
+   "start": 42.26,
+   "end": 42.56
+  },
+  {
+   "word": "apologized.",
+   "start": 42.56,
+   "end": 43.61
+  },
+  {
+   "word": "Liechtenstein",
+   "start": 43.86,
+   "end": 44.4
+  },
+  {
+   "word": "shrugged.",
+   "start": 44.4,
+   "end": 45.0
+  },
+  {
+   "word": "Its",
+   "start": 45.25,
+   "end": 45.36
+  },
+  {
+   "word": "army",
+   "start": 45.36,
+   "end": 45.6
+  },
+  {
+   "word": "retired",
+   "start": 45.6,
+   "end": 45.92
+  },
+  {
+   "word": "in",
+   "start": 45.92,
+   "end": 46.24
+  },
+  {
+   "word": "1868",
+   "start": 46.55,
+   "end": 47.34
+  },
+  {
+   "word": "and",
+   "start": 47.35,
+   "end": 47.46
+  },
+  {
+   "word": "is",
+   "start": 47.46,
+   "end": 47.58
+  },
+  {
+   "word": "enjoying",
+   "start": 47.58,
+   "end": 47.86
+  },
+  {
+   "word": "it.",
+   "start": 47.86,
+   "end": 48.18
+  },
+  {
+   "word": "No",
+   "start": 48.5,
+   "end": 48.64
+  },
+  {
+   "word": "shots",
+   "start": 48.64,
+   "end": 48.84
+  },
+  {
+   "word": "fired,",
+   "start": 48.84,
+   "end": 49.48
+  },
+  {
+   "word": "no",
+   "start": 49.73,
+   "end": 49.86
+  },
+  {
+   "word": "harm",
+   "start": 49.86,
+   "end": 50.08
+  },
+  {
+   "word": "done.",
+   "start": 50.08,
+   "end": 50.58
+  },
+  {
+   "word": "Confidence",
+   "start": 50.83,
+   "end": 51.18
+  },
+  {
+   "word": "feels",
+   "start": 51.18,
+   "end": 51.44
+  },
+  {
+   "word": "exactly",
+   "start": 51.44,
+   "end": 51.7
+  },
+  {
+   "word": "like",
+   "start": 52.03,
+   "end": 52.22
+  },
+  {
+   "word": "being",
+   "start": 52.22,
+   "end": 52.4
+  },
+  {
+   "word": "right,",
+   "start": 52.4,
+   "end": 52.81
+  },
+  {
+   "word": "until",
+   "start": 53.06,
+   "end": 53.24
+  },
+  {
+   "word": "someone",
+   "start": 53.24,
+   "end": 53.54
+  },
+  {
+   "word": "checks",
+   "start": 53.54,
+   "end": 53.8
+  },
+  {
+   "word": "the",
+   "start": 53.8,
+   "end": 54.02
+  },
+  {
+   "word": "map.",
+   "start": 54.02,
+   "end": 54.38
+  },
+  {
+   "word": "Check",
+   "start": 54.63,
+   "end": 54.76
+  },
+  {
+   "word": "it",
+   "start": 54.76,
+   "end": 54.92
+  },
+  {
+   "word": "early,",
+   "start": 54.92,
+   "end": 55.26
+  },
+  {
+   "word": "because",
+   "start": 55.51,
+   "end": 55.66
+  },
+  {
+   "word": "that's",
+   "start": 55.66,
+   "end": 56.02
+  },
+  {
+   "word": "how",
+   "start": 56.02,
+   "end": 56.18
+  }
+ ]
+}

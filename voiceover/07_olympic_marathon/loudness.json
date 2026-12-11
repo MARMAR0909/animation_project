@@ -1,0 +1,34 @@
+{
+ "video": "07_olympic_marathon",
+ "date": "2026-12-06",
+ "voice": {
+  "i": -14.0,
+  "tp": -2.94,
+  "lra": 1.3
+ },
+ "bed": {
+  "i": -26.49,
+  "tp": -10.22,
+  "lra": 2.7
+ },
+ "mix": {
+  "i": -13.87,
+  "tp": -1.45,
+  "lra": 1.3
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {
+  "thud": 1,
+  "whoosh": 1,
+  "pop": 1,
+  "breaker": 1,
+  "spark": 1
+ },
+ "light_shift_frame": 921,
+ "duration_s": 56.77,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}

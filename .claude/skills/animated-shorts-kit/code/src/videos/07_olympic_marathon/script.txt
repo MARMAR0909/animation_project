@@ -1,0 +1,20 @@
+[s01] This Olympic gold medalist crossed the finish line hallucinating on rat poison and brandy.
+[s02] Thirty-two runners started in ninety-degree heat.
+[s03] {sfx=thud at=-0.05 gain=-6} Only fourteen survived to the end.
+[s04] The 1904 race organizer wanted to study dehydration,
+[s05] so he gave runners just one water station in twenty-five miles.
+[s06] Dust from pace cars choked the athletes.
+[s07] One runner collapsed with internal bleeding.
+[s08] Another ate rotten apples from an orchard and took a nap.
+[s09] A South African runner was chased a mile off course by wild dogs.
+[s10] He still finished ninth, which honestly says more about tenth place.
+[s11] Meanwhile, Fred Lorz quit at mile nine,
+[s12] {sfx=whoosh at=-0.1 gain=-8} hitched a car ride to the stadium, and tried to claim gold.
+[s13] That left Thomas Hicks,
+[s14] whose trainers treated him like a broken lawnmower—
+[s15] pumping him with strychnine rat poison and raw egg whites just to keep his legs moving.
+[s16] By the finish line, Hicks couldn't stand.
+[s17] His trainers literally carried him across while his legs pedaled thin air.
+[s18] He won gold, lost eight pounds,
+[s19] and proved one thing:
+[s20] {sfx=pop at=-0.05 gain=-6} early sports science was just legalized chaos.

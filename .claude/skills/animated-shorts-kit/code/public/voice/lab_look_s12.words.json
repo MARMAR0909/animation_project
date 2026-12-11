@@ -1,0 +1,99 @@
+{
+ "words": [
+  {
+   "word": "Wait.",
+   "start": 1.2,
+   "end": 1.46
+  },
+  {
+   "word": "You're",
+   "start": 1.72,
+   "end": 1.78
+  },
+  {
+   "word": "telling",
+   "start": 1.78,
+   "end": 2.0
+  },
+  {
+   "word": "me",
+   "start": 2.0,
+   "end": 2.14
+  },
+  {
+   "word": "the",
+   "start": 2.14,
+   "end": 2.22
+  },
+  {
+   "word": "fridge",
+   "start": 2.22,
+   "end": 2.38
+  },
+  {
+   "word": "has",
+   "start": 2.38,
+   "end": 2.64
+  },
+  {
+   "word": "been",
+   "start": 2.64,
+   "end": 2.8
+  },
+  {
+   "word": "running",
+   "start": 2.8,
+   "end": 2.98
+  },
+  {
+   "word": "this",
+   "start": 2.98,
+   "end": 3.22
+  },
+  {
+   "word": "whole",
+   "start": 3.22,
+   "end": 3.32
+  },
+  {
+   "word": "time?",
+   "start": 3.32,
+   "end": 3.7
+  },
+  {
+   "word": "Since",
+   "start": 3.95,
+   "end": 4.12
+  },
+  {
+   "word": "nineteen",
+   "start": 4.24,
+   "end": 4.69
+  },
+  {
+   "word": "seventy-one.",
+   "start": 4.71,
+   "end": 5.39
+  },
+  {
+   "word": "Nobody",
+   "start": 5.66,
+   "end": 5.92
+  },
+  {
+   "word": "ever",
+   "start": 5.92,
+   "end": 6.26
+  },
+  {
+   "word": "unplugged",
+   "start": 6.26,
+   "end": 6.86
+  },
+  {
+   "word": "it.",
+   "start": 6.86,
+   "end": 6.94
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "video": "12_accidental_invasion",
+ "date": "2026-12-10",
+ "voice": {
+  "i": -14.0,
+  "tp": -3.08,
+  "lra": 2.6
+ },
+ "bed": {
+  "i": -26.49,
+  "tp": -12.33,
+  "lra": 2.7
+ },
+ "mix": {
+  "i": -13.88,
+  "tp": -1.36,
+  "lra": 2.8
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {},
+ "light_shift_frame": 969,
+ "duration_s": 56.84,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}

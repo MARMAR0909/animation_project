@@ -1,0 +1,18 @@
+{
+ "wardrobe.ts": {
+  "lite": "b1ec16295b",
+  "full": "b1ec16295b"
+ },
+ "charparts.ts": {
+  "lite": "f5556e95c3",
+  "full": "1164a91466"
+ },
+ "rig.tsx": {
+  "lite": "ec1b7c728f",
+  "full": "deb6d4abef"
+ },
+ "faceLight.ts": {
+  "lite": "9123a40fc0",
+  "full": "5329e642e6"
+ }
+}

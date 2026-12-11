@@ -1,0 +1,28 @@
+{
+ "video": "09_emu_war",
+ "date": "2026-12-07",
+ "voice": {
+  "i": -14.0,
+  "tp": -3.2,
+  "lra": 2.0
+ },
+ "bed": {
+  "i": -26.5,
+  "tp": -11.99,
+  "lra": 2.7
+ },
+ "mix": {
+  "i": -13.88,
+  "tp": -1.89,
+  "lra": 2.3
+ },
+ "bed_under_voice_lu": 12.5,
+ "sfx_used": {},
+ "light_shift_frame": 1208,
+ "duration_s": 53.56,
+ "pass": {
+  "mix_lufs": true,
+  "true_peak": true,
+  "bed_gap": true
+ }
+}
