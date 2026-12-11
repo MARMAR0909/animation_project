@@ -14,7 +14,7 @@ import {CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, a
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {wordF} from './cues';
-import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound} from './world';
+import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin} from './world';
 import {SUPPORT_COLOURS} from './cast';
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
@@ -53,7 +53,7 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     </>}
     {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><Incinerator f={f} /></>}
     {kit === 'autumnPark' && <>
-      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><Mound />
+      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><Mound /><Bin />
       <RadialStarburst position={add(here, [0, 1.6, -0.2])} revealFrame={wordF('s11', 'exact') + 4} hideFrame={SHOT_START.s12} style="comic" radius={1.3} frame={f} />
     </>}
     {st.story.cat && <NoxbitCat position={CAT_P} rotationY={-0.5} scale={0.75} />}

@@ -26,7 +26,7 @@ const dirAt = (at: V3, d: V3, i: number, color: string) => ({kind: 'dir' as cons
 const harbourLook = (): CineLook => {
   const O = HARBOUR_O, lampP = (x: number, z: number): V3 => add(O, [x, 4.4, z]);
   const lamp = (x: number, z: number, o: Partial<CineLight> = {}): CineLight => ({kind: 'spot', p: lampP(x, z), target: add(O, [x, 0, z - 1.5]), kelvin: 3050, i: 70, angle: 1.1, penumbra: 0.8, glow: 1.2, cone: {radius: 2.2, opacity: 0.06}, ...o});
-  return {...BASE, hdri: HDRIS.moon, bg: '#0f1830', fog: {color: '#1b2642', density: 0.012}, fill: {sky: '#5470a8', ground: '#1f1d24', i: 0.8}, exposure: 1.25,
+  return {...BASE, hdri: HDRIS.moon, bg: '#0f1830', fog: {color: '#1b2642', density: 0.012}, fill: {sky: '#5470a8', ground: '#1f1d24', i: 1.0}, exposure: 1.6,
     lights: [lamp(3.4, 3.0, {key: true, i: 95, shadow: {map: 2048, radius: 5}, target: add(O, [2.4, 0, 1.2])}), lamp(-6, 3.4), lamp(10, 3.4),
       {kind: 'point', p: add(O, [TOP_LOCAL[0] + 0.5, TOP_LOCAL[1] + 2.4, TOP_LOCAL[2] + 2.2]), kelvin: 3300, i: 22},          // a work light over the pile top
       {kind: 'point', p: add(O, [WHEEL_C[0], 3.9, WHEEL_C[2] + 1.8]), kelvin: 2900, i: 8},                                   // the wheelhouse lantern
@@ -37,7 +37,7 @@ const harbourLook = (): CineLook => {
 /** open sea. 'storm' = low blue light + heavy fog, 'golden' = the venice_sunset HDRI + a low amber sun */
 const seaLook = (mood: 'storm' | 'golden'): CineLook => {
   const O = SEA_O, at = add(O, [3.6, 1.2, -2.2]);
-  if (mood === 'storm') return {...BASE, hdri: HDRIS.moon, bg: '#1a2640', fog: {color: '#28344f', density: 0.03}, fill: {sky: '#5f78a8', ground: '#252a36', i: 0.85}, exposure: 1.3,
+  if (mood === 'storm') return {...BASE, hdri: HDRIS.moon, bg: '#1a2640', fog: {color: '#28344f', density: 0.03}, fill: {sky: '#6f88b8', ground: '#252a36', i: 1.2}, exposure: 1.9,
     lights: [{kind: 'spot', p: add(O, [4.5, 9, 6]), target: at, color: '#9fb4e8', i: 360, angle: 0.95, penumbra: 0.9, key: true, shadow: {map: 2048, radius: 5}},
       {kind: 'point', p: add(O, [WHEEL_C[0], 3.9, WHEEL_C[2] + 1.8]), kelvin: 2900, i: 9}, dirAt(at, [0.2, 0.7, 0.7], 0.6, '#8fa9e0')],
     rim: {color: '#b9cdf5', i: 0.3}, silRim: {from: add(O, [4.5, 9, 6]), color: '#b9cdf5', i: 0.4}, pool: {i: 4.2, kelvin: 4500, radius: 1.3}, dof: {range: 4.5, bokeh: 1.4},
@@ -59,7 +59,7 @@ const lookOf = (shot: string): CineLook => {
 export const CINE = (shot: string, f: number): CineLook => {
   const C = lookOf(f < 0.5 ? 's01' : shot);
   // frame 0 = the thumbnail: lifted hard (gate FRAME0: mean luminance >= 85)
-  if (f < 0.5) return {...C, exposure: (C.exposure ?? 1) * 1.45, pool: {i: 9, kelvin: 4600, radius: 1.3}, grade: {...C.grade, vignette: 0.08}, dof: {range: 5, bokeh: 1}};
+  if (f < 0.5) return {...C, exposure: (C.exposure ?? 1) * 2.5, fill: C.fill ? {...C.fill, i: C.fill.i * 1.6} : C.fill, pool: {i: 16, kelvin: 4800, radius: 1.8, height: 6.5}, grade: {...C.grade, vignette: 0.06, lift: 0.01}, dof: {range: 6, bokeh: 1}};
   return C;
 };
 void BOARD_LOCAL;

@@ -12,4 +12,4 @@ export const INTERIOR_SHOTS = Object.keys(KIT_OF).filter((s) => KIT_OF[s] === 'c
 // Camera key = take name + key index (+ '~' while the camera moves between keys).
 const WHY = 'Noodle stands on top of the trash pile by design (approved Step 2 plan: hook, thumbnail, loop close)';
 void SHOT_REAL;
-export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = ['t000', 's010', 's011', 's01~1', 's01~', 's130', 's131', 's13~1', 's13~'].map((key) => ({key, kind: 'FLOOR', why: WHY}));
+export const GATE_WAIVERS: {key: string; kind: string; why: string}[] = ['t000', 's010', 's011', 's010~', 's011~', 's130', 's131', 's130~', 's131~'].map((key) => ({key, kind: 'FLOOR', why: WHY}));

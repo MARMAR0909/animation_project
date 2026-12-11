@@ -77,7 +77,7 @@ export const MAP_S: V3 = S([5.4, 1.55, -2.42]);
 export const CAT_S: V3 = S(CAT_LOCAL);
 export const TUG_S: V3 = S([-26, 0, -3.8]);                   // the tug pulling the barge, off the bow (-x)
 /** the T-shirt (s09): Noodle holds it up on the deck */
-export const SHIRT_S: V3 = S([3.4, 1.45, -1.3]);
+export const SHIRT_S: V3 = S([3.4, 1.4, -0.42]);
 
 // ---- PARTY (s07, cosyInterior; the same two-shot staging as _template s09-s12)
 export const PARTY_HERO: V3 = KIT_DATA.cosyInterior.spot;
@@ -91,11 +91,13 @@ export const INCINERATOR_HERO: V3 = AL;
 
 // ---- ISLIP LANDFILL (s11 / s12, autumnPark area)
 const PK = KIT_DATA.autumnPark.spot;
-export const MOUND_P: V3 = add(PK, [2.6, 0, -4.2]);
+export const MOUND_P: V3 = add(PK, [2.0, 0, -3.4]);
+/** the bin beside Noodle (s12: "everything you throw out") */
+export const BIN_P: V3 = add(PK, [1.35, 0, 0.35]);
 export const LANDFILL_HERO: V3 = add(PK, [0.4, 0, 0.2]);
 
 /** hidden dark-blue cat: on the pile top in s08 (set.tsx BlueCat) */
 export const CAT_P: V3 = CAT_S;
 
 /** Frame 0 thumbnail spec: Noodle on top of the pile (feet raised to the plateau), the pile + barge as the "absurd prop" */
-export const THUMB: ThumbnailSpec = {hero: {p: TOP_H, height: 2.1}, prop: {p: [HARBOUR_O[0] + PILE_C[0], 2.1, HARBOUR_O[2] + PILE_C[2]], size: [9.4, 4.4, 5.4]}};
+export const THUMB: ThumbnailSpec = {hero: {p: TOP_H, height: TOP_H[1] + 2.1}, prop: {p: [HARBOUR_O[0] + PILE_C[0], 2.05, HARBOUR_O[2] + PILE_C[2]], size: [6.4, 4.1, 3.2]}};

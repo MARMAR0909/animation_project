@@ -8,7 +8,7 @@ import {woodPlank, metalRivet, brickWall} from '../../engine/look/ProceduralMate
 import {ContactAO} from '../../engine/environment/AmbientLife';
 import {SHOT_START} from './timeline';
 import {wordF, boardCount, boardTicks} from './cues';
-import {BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, COUCH_P, PARTY_HERO, add} from './layout';
+import {BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, BIN_P, COUCH_P, PARTY_HERO, add} from './layout';
 
 /** deterministic hash -> [0,1) */
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -49,7 +49,7 @@ export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp
 
 // ============================================================== TRASH (instanced bags on a cone)
 type Blob = {p: V3; s: V3; r: V3; c: string};
-const TRASH = ['#15171c', '#23262e', '#2f3640', '#3b4a63', '#5a4630', '#6b6f5a', '#8a2f2a', '#c9c3b2', '#3f6b52', '#222a4a'];
+const TRASH = ['#15171c', '#1c1f26', '#23262e', '#2b313b', '#3a4252', '#4a3f33', '#5a4630', '#6b6f5a', '#7a2f2a', '#a8a291', '#2f5a52'];
 /** bags / boxes / bottles over a frustum: centre (x,z), base radii, height, top radius (plateau), n pieces */
 const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: number, n: number, seed: number, palette = TRASH): Blob[] => {
   const out: Blob[] = [];
@@ -65,7 +65,7 @@ const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: 
 };
 const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
   const mesh = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.75, flatShading: true}), items.length);
+    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.55, metalness: 0.05}), items.length);
     const d = new THREE.Object3D(), c = new THREE.Color();
     items.forEach((b, i) => { d.position.set(...b.p); d.scale.set(...b.s); d.rotation.set(...b.r); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(b.c)); });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.frustumCulled = false; return m;
@@ -100,7 +100,7 @@ export const Barge: React.FC = () => {
 };
 /** wheelhouse + antenna + lantern + the board slot; `children` hang on the front face (the scoreboard) */
 export const Wheelhouse: React.FC<{children?: React.ReactNode}> = ({children}) => {
-  const body = useMemo(() => metalRivet({mapping: 'box', tint: '#cfd6dc'}), []);
+  const body = useMemo(() => metalRivet({mapping: 'box', tint: '#9db4c8'}), []);
   return (<group position={[WHEEL_C[0], 0, WHEEL_C[2]]}>
     <mesh position={[0, 1.6, 0]} material={body} castShadow><boxGeometry args={[3.6, 3.2, 3]} /></mesh>
     <Box p={[0, 3.3, 0]} s={[3.9, 0.2, 3.3]} m={M.red} />
@@ -287,16 +287,16 @@ export const Tshirt: React.FC = () => {
       g.fillStyle = '#16213a'; g.fillRect(150, 360, 212, 36); g.beginPath(); g.moveTo(150, 360); g.lineTo(120, 340); g.lineTo(150, 396); g.fill(); g.fillStyle = '#7a7a7a'; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(190 + i * 32, 346, 14 + (i % 2) * 6, 0, 6.28); g.fill(); }
       const t = new THREE.CanvasTexture(g.canvas); t.colorSpace = THREE.SRGBColorSpace; SHIRT_TEX.t = t;
     }
-    return new THREE.MeshStandardMaterial({map: SHIRT_TEX.t, roughness: 0.9});
+    return new THREE.MeshStandardMaterial({map: SHIRT_TEX.t, color: '#a9a69b', roughness: 0.9});
   }, []);
-  return (<group position={[SHIRT_S[0] - SEA_O[0], SHIRT_S[1], SHIRT_S[2] - SEA_O[2]]} rotation={[0, -0.12, 0]}>
+  return (<group position={SHIRT_S} rotation={[0, -0.12, 0]}>
     <mesh material={mat}><boxGeometry args={[0.52, 0.6, 0.03]} /></mesh>
     <Box p={[-0.33, 0.2, 0]} s={[0.3, 0.2, 0.03]} m={std('#d8d3c6', {roughness: 0.9})} r={[0, 0, 0.6]} /><Box p={[0.33, 0.2, 0]} s={[0.3, 0.2, 0.03]} m={std('#d8d3c6', {roughness: 0.9})} r={[0, 0, -0.6]} />
   </group>);
 };
 /** party dressing (s07, cosyInterior): a couch, string lights, balloons, the leaky bag */
 export const PartyDress: React.FC<{f: number}> = ({f}) => {
-  const c = COUCH_P, bag = add(PARTY_HERO, [0.46, 0.72, 0.38]), at = SHOT_START.s07;
+  const c = COUCH_P, bag = add(PARTY_HERO, [0.4, 0.92, 0.36]), at = SHOT_START.s07;
   const cush = std('#7a2e4a', {roughness: 0.9});
   return (<group>
     <group position={c}>
@@ -310,7 +310,7 @@ export const PartyDress: React.FC<{f: number}> = ({f}) => {
     {[[-1.6, '#e84a5f'], [-1.35, '#38bdf8'], [1.5, '#ffc23d'], [1.78, '#e84a5f']].map(([x, col], i) => { const y = 1.55 + Math.sin(f * 0.04 + i) * 0.04; return (<group key={i} position={[c[0] + (x as number), 0, c[2] - 0.7]}>
       <mesh position={[0, y, 0]} scale={[0.19, 0.24, 0.19]} material={std(col as string, {roughness: 0.3})}><sphereGeometry args={[1, 12, 10]} /></mesh><Cyl p={[0, y / 2 - 0.1, 0]} r={0.004} h={y - 0.1} m={M.white} seg={4} /></group>); })}
     <group position={bag}>
-      <mesh scale={[0.2, 0.26, 0.17]} material={std('#17191f', {roughness: 0.35, metalness: 0.1})}><sphereGeometry args={[1, 14, 12]} /></mesh>
+      <mesh scale={[0.15, 0.2, 0.13]} material={std('#17191f', {roughness: 0.35, metalness: 0.1})}><sphereGeometry args={[1, 14, 12]} /></mesh>
       <mesh position={[0, 0.3, 0]} material={std('#17191f')}><coneGeometry args={[0.05, 0.14, 8]} /></mesh>
       {[0, 1, 2].map((i) => { const t = ((f - at) * 0.045 + i / 3) % 1; return <mesh key={i} position={[0.04 * (i - 1), -0.22 - t * 0.55, 0.02]} scale={[1, 1.6, 1]} material={std('#6f8f3a', {emissive: new THREE.Color('#2a3a10'), emissiveIntensity: 0.6})}><sphereGeometry args={[0.022, 6, 6]} /></mesh>; })}
     </group>
@@ -333,10 +333,15 @@ export const Incinerator: React.FC<{f: number}> = ({f}) => {
 };
 /** Islip landfill (s11 / s12): a low capped mound of ash-grey earth, barrels, a bulldozer */
 export const Mound: React.FC = () => {
-  const items = useMemo(() => blobs(0, 0, 5, 3.4, 2.5, 0.4, 150, 61, ['#6f6c66', '#8b8a86', '#5b5a56', '#3b3a38', '#7a6f5c', '#4a5a42']), []);
+  const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 110, 61, ['#6f6c66', '#8b8a86', '#5b5a56', '#3b3a38', '#7a6f5c', '#4a5a42']), []);
   return (<group position={MOUND_P}>
-    <mesh position={[0, 1.25, 0]} scale={[1, 1, 0.68]} material={M.ash}><cylinderGeometry args={[1.1, 5.2, 2.5, 18]} /></mesh><Instanced items={items} />
-    {[[-4.4, 1.6], [-3.6, 2.2], [4.8, 2.0]].map(([x, z], i) => <Cyl key={i} p={[x, 0.45, z]} r={0.32} h={0.9} m={std(['#2f5a8a', '#8a2f2a', '#3f6b52'][i])} />)}
-    <group position={[3.6, 0, 3.2]} rotation={[0, -0.6, 0]}><Box p={[0, 0.7, 0]} s={[2.4, 0.8, 1.5]} m={M.yellow} /><Box p={[0.3, 1.3, 0]} s={[1.2, 0.8, 1.3]} m={M.yellow} /><Box p={[-1.4, 0.5, 0]} s={[0.2, 0.9, 1.9]} m={M.steel} /><Box p={[0, 0.25, 0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /><Box p={[0, 0.25, -0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /></group>
+    <mesh position={[0, 1.1, 0]} scale={[1, 1, 0.69]} material={M.ash}><cylinderGeometry args={[0.8, 3.8, 2.2, 18]} /></mesh><Instanced items={items} />
+    {[[-3.6, 1.6], [-3.0, 2.2], [4.2, 1.2]].map(([x, z], i) => <Cyl key={i} p={[x, 0.45, z]} r={0.32} h={0.9} m={std(['#2f5a8a', '#8a2f2a', '#3f6b52'][i])} />)}
+    <group position={[3.9, 0, 2.2]} rotation={[0, -0.6, 0]}><Box p={[0, 0.7, 0]} s={[2.4, 0.8, 1.5]} m={M.yellow} /><Box p={[0.3, 1.3, 0]} s={[1.2, 0.8, 1.3]} m={M.yellow} /><Box p={[-1.4, 0.5, 0]} s={[0.2, 0.9, 1.9]} m={M.steel} /><Box p={[0, 0.25, 0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /><Box p={[0, 0.25, -0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /></group>
   </group>);
 };
+/** the bin beside Noodle at the landfill (s12) */
+export const Bin: React.FC = () => (<group position={BIN_P}>
+  <Cyl p={[0, 0.45, 0]} r={0.3} r2={0.34} h={0.9} m={M.steel} /><Cyl p={[0, 0.93, 0]} r={0.36} h={0.07} m={M.dark} /><mesh position={[0, 0.05, 0]} scale={[1.2, 0.2, 1.2]} material={std('#3a3f48')}><dodecahedronGeometry args={[0.3, 0]} /></mesh>
+  <ContactAO position={[0, 0, 0]} size={[0.9, 0.9]} />
+</group>);
