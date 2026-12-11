@@ -1,78 +1,95 @@
-// TEMPLATE staging: who / what is where per frame. Every value is a pure function of `f` (no Math.random, Date, clocks).
-// 20 shots s01-s20 with the Noxbit slots pre-wired (search "SLOT"):
-//   SLOT 1  frame 0   VISUAL SHOCK thumbnail (own staging, captions are empty before word 0)
-//   SLOT 2  s01-s02   0:00-0:08 hook
-//   SLOT 3  s05       hidden dark-blue cat (BLUE_CAT)
-//   SLOT 4  s14-s15   ~0:35 visual analogy cutaway (ANALOGY)
-//   SLOT 5  s16+      the turn: new set + light (layout.ts KIT_OF) and the reveal reaction
-// STAGING RULES (CLAUDE.md s13, gates TALK / ALIVE / EMOTE): dialogue partners turn ~3/4 toward each other (gaze = the other's face);
-// every character does something at least every 2 s; a prop held out gets taken or reacted to; the face matches the line.
+// 13_garbage_barge STAGING: who / what is where per frame. Every value is a pure function of `f` (no Math.random, Date, clocks).
+// 13 shots s01-s13 (+ frame 0). Rules (CLAUDE.md s13, gates TALK / ALIVE / EMOTE / LINE): the only dialogue is s07 (Noodle's quoted line at the party
+// door, a 3/4 two-shot); every character does something at least every 2 s; the reveal (s11) gets a double take; faces match the lines.
 import {TOTAL, shotAt, type V3} from '../../engine/core/clock';
 import {autoGaze, autoListen} from '../../engine/core/staging';
 import {PersonP} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
-import {HERO, SIDE, HERO_FIT, SIDE_FIT} from './cast';
-import {add, spotOf, partnerOf, kitOf, TALK_YAW} from './layout';
-import {BLUE_CAT, LIGHT_SHIFT, SHOT_START} from './timeline';
-// pose-to-pose acting: beats(f - lf, [[frame, pose, opts?], ...]) = keys in frames after the shot start; REACT.* = ready phrases.
+import {HERO, SIDE, HOST, HERO_FIT, SIDE_FIT, HOST_FIT} from './cast';
+import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, DECK_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
+import {SHOT_START} from './timeline';
+import {wordF} from './cues';
 import {beats, REACT, type Beat} from '../../engine/chars/acting';
 export {TOTAL, shotAt};
-export type Story = {thumb?: boolean; analogy?: boolean; cat?: boolean; shifted?: boolean; offer?: boolean};
+export type Story = {thumb?: boolean; analogy?: boolean; cat?: boolean; shifted?: boolean};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; story: Story};
+
+/** scarf wind per shot (CLAUDE.md plan): sea 0.6-0.8, harbour / outdoors 0.3, interior = the indoor draught (unset) */
+const WIND: Record<string, number | undefined> = {s01: 0.3, s02: 0.3, s03: 0.3, s04: 0.8, s05: 0.3, s06: 0.8, s07: undefined, s08: 0.6, s09: 0.6, s10: 0.3, s11: 0.3, s12: 0.3, s13: 0.3};
+const sorted = (b: Beat[]): Beat[] => [...b].sort((x, y) => x[0] - y[0]);
+
 export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [], Mt: MeterP[] = [], S: Story = {};
-  const here = spotOf(s.name), there = partnerOf(s.name), outdoors = !(kitOf(s.name) === 'cosyInterior');
-  // the hero always wears the scarf: light wind outdoors, drapes indoors
-  const hero = (rest: Partial<PersonP>): PersonP => ({who: HERO, ...HERO_FIT, p: here, view: 'front', seed: 1,
-    scarf: {side: -1, wind: outdoors ? {dir: [0.64, -0.77], strength: 0.25, gust: 0.3} : undefined}, ...rest});
-  const side = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, model: 'clerk', p: there, view: 'front', seed: 2, ...rest});
-  const faceH: V3 = [here[0], 1.6, here[2]], faceS: V3 = [there[0], 1.8, there[2]];
-  if (f < 0.5) {                                              // SLOT 1: frame 0 thumbnail: hero mid-reaction beside the absurd prop (set.tsx ShockProp)
+  const rel = (abs: number) => abs - SHOT_START[s.name];                 // an absolute story frame -> frames after this shot's start
+  const wind = WIND[s.name];
+  // the hero always wears the scarf: wind per shot, light draught indoors
+  const hero = (rest: Partial<PersonP>): PersonP => ({who: HERO, ...HERO_FIT, p: spotOf(s.name), view: 'front', seed: 1,
+    scarf: {side: -1, wind: wind === undefined ? undefined : {dir: [0.64, -0.77], strength: wind, gust: wind > 0.5 ? 0.45 : 0.3}}, ...rest});
+  const official = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, model: 'clerk', p: OFFICIAL_P, view: 'front', seed: 2, ...rest});
+  const host = (rest: Partial<PersonP>): PersonP => ({who: HOST, ...HOST_FIT, model: 'clerk', p: partnerOf('s07'), view: 'front', seed: 3, ...rest});
+  const b = (keys: Beat[]) => beats(f - lf, sorted(keys));
+
+  if (f < 0.5) {                                              // frame 0 THUMBNAIL: Noodle standing on top of the trash pile, mid-reaction
     S.thumb = true;
-    P.push(hero({p: spotOf('s01'), act: 'present', expr: 'surprised', lf: 30, gaze: 'cam'}));
+    P.push(hero({p: TOP_H, act: 'present', expr: 'surprised', lf: 30, gaze: 'cam'}));
   } else switch (s.name) {
-    case 's01': case 's02':                                   // SLOT 2: pure stakes, a camera move inside 3 s (takes.ts whip-zoom on s01)
-      P.push(hero({act: 'idle', beats: beats(f - lf, s.name === 's01' ? [...REACT.shock(2), [34, 'pointAt', {expr: 'smug'}]] : REACT.explain(0, 3, 27)), talk: s.name === 's02', gaze: 'cam'})); break;
-    case 's04':                                               // SLOT 6: hero turned to -x points at the key prop on its stand; takes.ts povProp films it over the shoulder
-      S.offer = true;
-      P.push(hero({view: 'side', dir: -1, act: 'point', expr: 'smug', lf, gaze: undefined, beats: beats(f - lf, [[0, 'pointAt', {expr: 'smug'}], [40, 'chin', {expr: 'worried'}]])})); break;
-    case 's06':                                               // 'stride' = the Noodle walk (keep act 'walk' through the stop: the feet settle by themselves)
-      P.push(hero({p: add(here, [Math.min(lf, 55) * 0.022, 0, 0]), act: 'walk', walkStyle: 'stride', turn: 0.45, expr: 'happy', gaze: undefined})); break;
-    case 's09': case 's10': case 's11': case 's12': {         // DIALOGUE example: s09 / s11 the hero speaks, s10 / s12 the tall coat answers
-      const heroSpeaks = s.name === 's09' || s.name === 's11';
-      // TWO-SHOT ARMS: elbows in, hands at belly / chest height. Wide poses (palmsOut, shrug, hanging arms) reach into the partner or
-      // out of frame, and hanging hands drop behind the caption. [shoulder, elbow, wrist] angles, + = outward.
-      // Noodle's arms hang from lower shoulders: his rest is tighter and higher than the tall coat's
-      const NR: [number, number, number] = [0.18, -2.5, 0], CR: [number, number, number] = [0.35, -2.1, 0], OUT: [number, number, number] = [0.3, 2.25 - 2 * Math.PI, 0.2];
-      // OUT = one open hand toward the partner (hero's aR = screen right, tall coat's aL = screen left). The elbow is written as angle - 2 PI
-      // (same pose) so the forearm swings there through UP; written as a plain + angle it swings through straight-down, low and wide, mid-move
-      const nr = {arms: NR, hands: 'fist' as const}, cr = {arms: CR, hands: 'fist' as const};
-      // the opening key sits at -8: arm channels lag the key by a few frames, so a key at 0 would show hanging arms on the first frames
-      // ONE track per character over the whole scene (frames after s09 starts), so a pose carries across the line breaks
-      const at = SHOT_START.s09, L2 = SHOT_START.s10 - at, L3 = SHOT_START.s11 - at, L4 = SHOT_START.s12 - at;
-      const asks = (t: number): Beat[] => [[t || -8, 'neutral', {...nr, expr: 'worried'}], [t + 16, 'leanIn', {expr: 'worried'}], [t + 50, 'neutral', {aR: OUT, hR: 'open', aL: NR, hL: 'fist', expr: 'surprised'}]];
-      const hears = (t: number): Beat[] => [[t, 'neutral', {...nr, expr: 'neutral'}], [t + 30, 'chin', {aL: NR, expr: 'worried'}], [t + 64, 'neutral', {...nr, expr: 'surprised'}]];
-      const waits = (t: number): Beat[] => [[t || -8, 'neutral', {...cr, expr: 'neutral'}], [t + 34, 'armsCrossed', {expr: 'neutral'}], [t + 66, 'neutral', {...cr, expr: 'smirk'}]];
-      const answers = (t: number): Beat[] => [[t, 'neutral', {...cr, expr: 'neutral'}], [t + 18, 'shrug', {aL: OUT, aR: CR, hL: 'open', hR: 'fist', expr: 'neutral'}], [t + 52, 'handOnChest', {aL: CR, expr: 'smug'}]];
-      // bodyYaw = both bodies turned ~30 deg toward each other (hero screen left, tall coat right); gaze adds the head turn + eyes
-      // the scarf drapes still here: the indoor draught blows its tail out of the left frame edge in this framing
-      P.push(hero({act: 'idle', talk: heroSpeaks, gaze: faceS, bodyYaw: TALK_YAW, scarf: {side: -1, wind: {strength: 0}}, beats: beats(at, [...asks(0), ...hears(L2), ...asks(L3), ...hears(L4)])}));
-      P.push(side({act: 'idle', talk: !heroSpeaks, gaze: faceH, bodyYaw: -TALK_YAW, beats: beats(at, [...waits(0), ...answers(L2), ...waits(L3), ...answers(L4)])}));
-      break;
+    case 's01':                                               // HOOK (loop frame 1): Noodle on the pile; the gull lands ~1.8 s, the pile shifts, "nobody" shrug
+      P.push(hero({p: TOP_H, act: 'idle', expr: 'neutral', beats: b([[-30, 'handsOnHips', {expr: 'smug', d: 1}], [52, 'recoil', {expr: 'surprised', d: 5, ant: 0.2}], [96, 'armsWide', {expr: 'worried', d: 8}]])})); break;
+    case 's02':                                               // landfills are full, the businessman (the harbour official) hands over the rent paper to the deckhand
+      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}]])}));
+      P.push(official({gaze: add(QUAY_NOODLE_P, [0, 1.6, 0]), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}]])})); break;
+    case 's03':                                               // loaded with Long Island trash by crane, sent south: Noodle waves the tug off
+      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', turn: -0.3, beats: b([[-8, 'neutral', {expr: 'smug'}], [30, 'wave', {expr: 'happy'}], [66, 'thumbsUp', {expr: 'smug'}], [96, 'neutral', {expr: 'happy'}]])})); break;
+    case 's04':                                               // open sea, storm gathering: "Easy, right?" then the rumour
+      P.push(hero({p: DECK_NOODLE_S, act: 'idle', turn: 0.15, beats: b([[-8, 'thumbsUp', {expr: 'smug'}], [30, 'neutral', {expr: 'smug'}], [wordF('s04', 'rumour') - SHOT_START.s04, 'rubNeck', {expr: 'worried'}], [82, 'clutchHead', {expr: 'worried'}]])})); break;
+    case 's05': {                                             // the official stamps NO twice; reporters + helicopters; Noodle watches from the deck
+      const n0 = rel(wordF('s05', 'no', 0)), n1 = rel(wordF('s05', 'no', 1)), hf = rel(wordF('s05', 'helicopters'));
+      P.push(official({view: 'front', turn: 0.1, expr: 'neutral', beats: b([[-8, 'neutral', {expr: 'neutral'}], [n0 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n0 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [n1 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n1 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [hf, 'stop', {expr: 'surprised'}], [hf + 40, 'armsCrossed', {expr: 'smirk'}]])}));
+      P.push(hero({p: add(HARBOUR_O, [4.4, 0, -2.2]), act: 'idle', turn: 0.2, beats: b([[-8, 'neutral', {expr: 'worried'}], [n0, 'recoil', {expr: 'surprised', d: 5}], [n1 + 6, 'scratchHead', {expr: 'worried'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'clutchHead', {expr: 'worried'}]])})); break;
     }
-    case 's14': case 's15':                                   // SLOT 4: the analogy picture (set.tsx AnalogyProp) with the hero reacting to it
+    case 's06': {                                             // "Six states. Three countries. Even Belize said no." the board ticks to 9
+      const bz = rel(wordF('s06', 'belize'));
+      P.push(hero({p: DECK_NOODLE_S, act: 'idle', turn: 0.1, punch: SHOT_START.s06 + bz + 2, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
+    }
+    case 's07': {                                             // ANALOGY: a house party door, a leaky trash bag, "Mind if I leave this on your couch?"
       S.analogy = true;
-      P.push(hero({act: 'idle', expr: 'happy', beats: beats(f - lf, [[0, 'neutral', {expr: 'happy'}], [30, 'pointAt', {expr: 'smug'}], [62, 'thumbsUp', {expr: 'happy'}]]), gaze: 'cam'})); break;
-    case 's16':                                               // SLOT 7: the twist / REVEAL: shock + reactionPunch, synced with takes.ts PUNCH.twist + set.tsx starburst
-      P.push(hero({act: 'idle', beats: beats(f - lf, [...REACT.ohNo(4), [52, 'handsUp', {expr: 'surprised'}]]), punch: f - lf + 4, fx: {k: 'shockLines', at: f - lf + 4, dur: 30}, gaze: 'cam'})); break;
-    default: {
-      if (s.name === BLUE_CAT.shot) S.cat = true;             // SLOT 3: the cat is only drawn in this one shot (set.tsx BlueCat)
-      P.push(hero({act: 'idle', expr: 'happy', beats: beats(f - lf, REACT.explain(0, 3, 27, parseInt(s.name.slice(1), 10))), gaze: 'cam'}));
+      const at = SHOT_START.s07, mind = wordF('s07', 'mind') - at, couch = wordF('s07', 'couch') - at;
+      const NR: [number, number, number] = [0.18, -2.5, 0], CR: [number, number, number] = [0.35, -2.1, 0];
+      const nr = {arms: NR, hands: 'fist' as const}, cr = {arms: CR, hands: 'fist' as const};
+      const heroKeys: Beat[] = [[-8, 'neutral', {...nr, expr: 'happy'}], [34, 'leanIn', {expr: 'happy'}], [76, 'handOnChest', {expr: 'happy'}], [mind - 6, 'neutral', {...nr, expr: 'worried'}], [mind + 26, 'chin', {aL: NR, expr: 'worried'}], [couch + 2, 'neutral', {...nr, expr: 'worried'}]];
+      const hostKeys: Beat[] = [[-8, 'neutral', {...cr, expr: 'smirk'}], [38, 'armsCrossed', {expr: 'smirk'}], [78, 'neutral', {...cr, expr: 'smirk'}], [mind - 12, 'handOnChest', {expr: 'neutral'}], [mind + 18, 'neutral', {...cr, expr: 'neutral'}], ...REACT.doubleTake(couch - 10, 1, [7, 11])];
+      // the host's gaze: on Noodle, flicks away for the double take, snaps back
+      const faceH: V3 = [PARTY_HERO[0], 1.6, PARTY_HERO[2]], away: V3 = [PARTY_HERO[0] + 2.4, 1.6, PARTY_HERO[2] + 1.2];
+      const hf = f - at, hostGaze = hf >= couch - 10 && hf < couch - 3 ? away : faceH;
+      P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, scarf: {side: -1, wind: {strength: 0}}, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
+      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, punch: at + couch - 3, beats: beats(at, sorted(hostKeys))})); break;
+    }
+    case 's08': {                                             // five months, six thousand miles (route map), the garbage cooks in the sun (the cat watches from the pile)
+      S.cat = true;
+      const sun = rel(wordF('s08', 'garbage'));
+      P.push(hero({p: add(SEA_O, [4.0, 0, -1.6]), act: 'idle', view: 'front', turn: -0.2, fx: {k: 'sweatDrop', at: f - lf + sun + 10, dur: 60}, beats: b([[-8, 'pointAt', {expr: 'neutral'}], [34, 'chin', {expr: 'worried'}], [sun, 'rubNeck', {expr: 'tired'}], [sun + 44, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
+    }
+    case 's09':                                               // the souvenir T-shirt (povProp)
+      P.push(hero({p: add(SEA_O, [3.2, 0, -0.9]), act: 'idle', turn: -0.15, punch: SHOT_START.s09 + rel(wordF('s09', 'shirts')), beats: b([[-8, 'neutral', {expr: 'neutral'}], ...REACT.grab(8, SHIRT_S).map(([t, p, o]) => [t, p, o] as Beat), [48, {look: 0.4}, {d: 8, expr: 'smug'}], [74, 'neutral', {expr: 'smug'}]])})); break;
+    case 's10':                                               // Brooklyn: the trash goes into the incinerator
+      P.push(hero({p: INCINERATOR_HERO, act: 'idle', turn: 0.35, beats: b([[-8, 'armsCrossed', {expr: 'neutral'}], [34, 'rubNeck', {expr: 'worried'}], [62, 'handOnChest', {expr: 'worried'}]])})); break;
+    case 's11': {                                             // Islip: the ash is buried "the exact landfill it left" = REVEAL (double take), then "nowhere"
+      const ex = rel(wordF('s11', 'exact')), mi = rel(wordF('s11', 'miles')), nw = rel(wordF('s11', 'nowhere'));
+      P.push(hero({p: LANDFILL_HERO, act: 'idle', turn: 0.2, punch: SHOT_START.s11 + ex + 10, fx: {k: 'shockLines', at: f - lf + ex + 14, dur: 30}, beats: b([[-8, 'neutral', {expr: 'neutral'}], [ex - 56, 'chin', {expr: 'worried'}], ...REACT.doubleTake(ex - 8, 1, [8, 14]), [ex + 36, 'handsUp', {expr: 'surprised'}], [mi, 'facepalm', {expr: 'tired'}], [nw, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
+    }
+    case 's12': {                                             // "there is no away": a deliberate aside to the camera, the can flicked over the shoulder
+      const th = rel(wordF('s12', 'throw'));
+      P.push(hero({p: LANDFILL_HERO, act: 'idle', gaze: 'cam', beats: b([[-8, 'handOnChest', {expr: 'smug'}], [30, 'presentProp', {expr: 'neutral'}], [th - 6, 'pointUp', {expr: 'smug'}], [th + 22, 'armsWide', {expr: 'neutral'}], [th + 64, 'shrug', {expr: 'smug'}]])})); break;
+    }
+    default: {                                                // s13: back on the pile at the harbour = the s01 frame-1 pose (LOOP); the camera ends on s01's first key
+      P.push(hero({p: TOP_H, act: 'idle', expr: 'smug', beats: b([[-8, 'neutral', {expr: 'surprised'}], [34, 'recoil', {expr: 'surprised', d: 6}], [66, 'handsOnHips', {expr: 'smug', d: 14, ease: 'smooth'}]])}));
     }
   }
-  if (f >= LIGHT_SHIFT.frame) S.shifted = true;               // SLOT 5 (mirror of LIGHT_SHIFT, for set props that change after the turn)
+  if (f >= SHOT_START.s07) S.shifted = true;
+  void TOP_S;
   autoListen(P);   // whoever stands near a talk: true character looks at them, nods after each phrase, glances away now and then
   autoGaze(P, Mt);
   return {people: P, carts: [], extra: [], cars: [], meters: Mt, things: {}, clock: 21 + f / 30 / 120, nStoryCars: 0, story: S};
 }
+void kitOf;

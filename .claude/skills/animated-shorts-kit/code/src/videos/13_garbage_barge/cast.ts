@@ -18,22 +18,30 @@ import {realOf, warp} from '../../engine/core/clock';
 setMouthCues(MOUTH, realOf, warp);
 
 // ---- HERO: pick this Short's torso colour
-export const HERO = 'tplhero' as Who;
-export const NOODLE_TOP = '#E35D6A';
+export const HERO = 'deckhand' as Who;
+/** Noodle's rain jacket this Short: mustard yellow (not coral, not cyan / navy). Torso colour only; every other trait stays as designed. */
+export const NOODLE_TOP = '#D9A21B';
 setNoodleOutfit(NOODLE_TOP);
 /** gives the hero's scale (1.3 = ~1.85 m, matched to the set kits); the drawing itself comes from the Noodle model */
 export const OUTFIT_ID = 'plum_vest';
 applyOutfit(LOOKS, HERO, OUTFIT_ID, {scale: 1.3});
-(SHAPES as any).tplhero = {w: 1.0, h: 0.99, jaw: 0.02, sq: 2.15, sk: 0, lean: 0, tilt: 0.06};
+(SHAPES as any).deckhand = {w: 1.0, h: 0.99, jaw: 0.02, sq: 2.15, sk: 0, lean: 0, tilt: 0.06};
 
-// ---- SUPPORT: the 'tallCoat' preset (officials, bosses, experts). New colours every Short; glasses / tie / tag text are free.
-export const SIDE = 'tplside' as Who;
-export const SIDE_COAT = '#85786A';
-tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#E2A72E'});
-(SHAPES as any).tplside = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
+// ---- SUPPORT: the 'tallCoat' preset, fresh colours this Short. No real person is depicted: both are generic fictional characters.
+/** the harbour official (stamps NO): dark slate-green coat, brick-red tie (NOT mustard: that is Noodle's jacket) */
+export const SIDE = 'official' as Who;
+export const SIDE_COAT = '#3F5B52';
+tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#B5483A', shirt: '#E9EEF0', tag: 'PORT', glasses: true});
+(SHAPES as any).official = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
+/** the house-party host (s07 analogy): same preset, wine coat + butter shirt + a paper party hat drawn in set.tsx; never in a shot with the official */
+export const HOST = 'host' as Who;
+export const HOST_COAT = '#7A2E4A';
+tallCoat(LOOKS, HOST, {coat: HOST_COAT, tie: '#F2C94C', shirt: '#F7EFD8', tag: 'HOST', glasses: false});
+(SHAPES as any).host = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
 /** main colour of every supporting character (CAST gate: must not repeat the previous Short's) */
-export const SUPPORT_COLOURS = [SIDE_COAT];
+export const SUPPORT_COLOURS = [SIDE_COAT, HOST_COAT];
 
 type Fit = {accessories: Accessories; zl: number};
 export const HERO_FIT: Fit = {accessories: {}, zl: 10};
 export const SIDE_FIT: Fit = {accessories: {}, zl: 10};
+export const HOST_FIT: Fit = {accessories: {}, zl: 10};

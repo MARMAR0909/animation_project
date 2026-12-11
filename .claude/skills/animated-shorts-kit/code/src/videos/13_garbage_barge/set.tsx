@@ -7,69 +7,65 @@ import * as THREE from 'three';
 import {AbsoluteFill} from 'remotion';
 import type {Tod} from '../../engine/look/look';
 import {CINE_KITS} from '../../engine/kits/cine';
-import {NoxbitPillHUD, AnalogyCutaway, makeThumbnail} from '../../engine/noxbit/NoxbitFX';   // also available: Sparks, BreakerSnap, RevokedStamp, Clipboard, StatBoard3D, XRayCutaway
-// STUDIO V3 (CLAUDE.md s10, gate V3): ProceduralMaterials on every major wall / floor, >= 2 comic accents, XRayShell for engineering cutaways.
-// Reusing a shared set? import it from ENVIRONMENTS' `source` and ALWAYS pass v3: <BankLobby v3 /> (textures + sunbeams; engine/noxbit/reuseSkins.tsx).
-import {SpeedLines, RadialStarburst, VolumetricSunbeam, XRayShell} from '../../engine/noxbit/NoxbitFX';
-import {brickWall, woodPlank, metalRivet, cobblestone, carpetPattern, plasterWall} from '../../engine/look/ProceduralMaterials';
-import {THUMBNAIL, ANALOGY, SHOT_START, LIGHT_SHIFT} from './timeline';
-import {SHOCK_P, ANALOGY_P, CAT_P, THUMB, OFFER_P, kitOf, spotOf} from './layout';
+import {NoxbitPillHUD, makeThumbnail, SpeedLines, RadialStarburst, VolumetricSunbeam, Clipboard, RevokedStamp, NoxbitCat} from '../../engine/noxbit/NoxbitFX';
+import {StickCrowd} from '../../engine/environment/StickCrowd';
+import {THUMBNAIL, ANALOGY, SHOT_START} from './timeline';
+import {CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
-import {NoxbitCat} from '../../engine/props/NoxbitCat';
-import {ContactAO} from '../../engine/environment/AmbientLife';
-void VolumetricSunbeam; void XRayShell; void brickWall; void metalRivet; void carpetPattern; void plasterWall; void cobblestone;   // pre-imported for story props
+import {wordF} from './cues';
+import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound} from './world';
+import {SUPPORT_COLOURS} from './cast';
 import type {Stage} from './stage';
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};   // e.g. {voice: '<id>/voice.wav', bed: '<id>/bed.wav'} (files in public/)
-/** Files that must load before frame 0 (QUICKSTART: useAsset / useAssets only). EMPTY on purpose at Step 2: nothing is listed until the file exists in public/assets
- *  and is in LICENSES.md (a missing file stops the render). Planned for Step 4 chunk 1 (see PROGRESS.md "Short #13 assets"): the barge hull, tug and any trash / crate models. */
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
+/** Files that must load before frame 0. EMPTY on purpose (decision 5): the harbour, the sea, the barge, the pile, the helicopters, the gulls and every prop are procedural,
+ *  and the kits' own HDRIs / textures (venice_sunset, brown_planks_05, Barrel_01 ...) are preloaded by the engine, so nothing here can block a render. */
 export const ASSETS: string[] = [];
 export const useSetData = () => null;
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 
-/** SLOT 1: Frame 0 VISUAL SHOCK (engine makeThumbnail: frame-0-only hero spotlight + rim light, badge, safe-box camera). Replace the stack of gold blocks with the story's absurd hero prop (bright, high contrast, huge). */
-const ShockProp: React.FC = () => (<group position={SHOCK_P}>
-  {[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[(i % 2) * 0.05, i * 0.42, 0]} castShadow><boxGeometry args={[0.9 - i * 0.1, 0.4, 0.6]} /><meshStandardMaterial color="#ffc94a" roughness={0.3} emissive="#ff9a1f" emissiveIntensity={0.25} /></mesh>)}
-  <pointLight position={[0, 1.4, 1]} color="#ffe2b0" intensity={1.2} distance={4} decay={1.5} />
-</group>);
-/** SLOT 4: ~0:35 ANALOGY. engine AnalogyCutaway scales this picture in at ANALOGY.from and out at ANALOGY.to; replace the children with a real prop / mini-scene. */
-const AnalogyProp: React.FC<{f: number}> = ({f}) => (
-  <AnalogyCutaway from={ANALOGY.from} to={ANALOGY.to} frame={f} position={ANALOGY_P} accent="cyan">
-    <mesh castShadow><boxGeometry args={[1.2, 0.8, 0.5]} /><meshStandardMaterial color="#38bdf8" roughness={0.3} /></mesh>
-  </AnalogyCutaway>
-);/** SLOT 3: the official hidden Dark Blue Cat (engine/props/NoxbitCat: #1E3A8A + toon outline, cyan blinking eyes, swishing tail, grounded at y 0).
- *  Background, low, never over the action. Put CAT_P on a floor / shelf / post top; rotationY turns it toward the camera. */
-const BlueCat: React.FC = () => <NoxbitCat position={CAT_P} rotationY={-0.5} />;
-
-/** SLOT 6: the key prop of s04 on a plank stand (filmed by takes.ts povProp over the hero's shoulder). Replace with the story's note / ticket / coin. */
-const OfferCard: React.FC = () => (<group position={[OFFER_P[0], 0, OFFER_P[2]]}>
-  <mesh position={[0, (OFFER_P[1] - 0.12) / 2, 0]} material={woodPlank({turn: true})} castShadow><boxGeometry args={[0.08, OFFER_P[1] - 0.12, 0.08]} /></mesh>
-  <mesh position={[0, 0.02, 0]} material={woodPlank()} castShadow><boxGeometry args={[0.4, 0.04, 0.4]} /></mesh>
-  <ContactAO position={[0, 0, 0]} size={[0.4, 0.4]} />
-  <mesh position={[0, OFFER_P[1], 0]} rotation={[0, Math.PI / 2, 0.35]} castShadow><boxGeometry args={[0.32, 0.22, 0.02]} /><meshStandardMaterial color="#ffc94a" roughness={0.3} emissive="#ff9a1f" emissiveIntensity={0.3} /></mesh>
-</group>);
-
-const TH = makeThumbnail({...THUMB, prop: {...THUMB.prop, node: <ShockProp />}, badge: THUMBNAIL.headline});
+// frame 0: the world already holds the hero prop (the pile + barge), so the thumbnail's own prop node is empty
+const TH = makeThumbnail({...THUMB, prop: {...THUMB.prop, node: <group />}, badge: THUMBNAIL.headline});
 
 export const SetBefore: React.FC<P> = ({f, st, cam}) => {
-  const shot = f < 0.5 ? 's01' : shotAt(f).name, Kit = CINE_KITS[kitOf(shot)].Set, here = spotOf(shot);
+  const shot = f < 0.5 ? 's01' : shotAt(f).name, kit = kitOf(shot), here = spotOf(shot);
+  const hf = wordF('s05', 'helicopters'), n0 = wordF('s05', 'no', 0), n1 = wordF('s05', 'no', 1);
   return (<>
-    <Kit f={f} cam={cam} talk={kitOf(shot) === 'cosyInterior'} />
-    {/* the prop only: frame 0 is lit by look.ts CINE (TH.Scene's own key light would sit inside a kit's walls) */}
-    {st.story.thumb && <ShockProp />}
-    {st.story.analogy && <AnalogyProp f={f} />}
-    {st.story.cat && <BlueCat />}
-    {st.story.offer && <OfferCard />}
-    {/* SLOT 7: comic accent 2 (3D) behind the hero on the twist punch (story frames; the crash itself is takes.ts PUNCH.twist) */}
-    <RadialStarburst position={[here[0], 1.6, here[2]]} revealFrame={SHOT_START.s16 + 4} hideFrame={SHOT_START.s17} style="comic" radius={1.3} frame={f} />
+    {kit === 'harbourNight' && <>
+      <HarbourWorld f={f} shot={shot} />
+      {(shot === 's02' || shot === 's03' || shot === 's05') && <group position={CLIPBOARD_P}><Clipboard /></group>}
+      {shot === 's05' && <>
+        <RevokedStamp position={add(CLIPBOARD_P, [0, 0.07, 0.03])} hitFrame={n0} text="NO" sub="" width={0.22} frame={f} />
+        <RevokedStamp position={add(CLIPBOARD_P, [0.01, -0.07, 0.03])} hitFrame={n1} text="NO" sub="" width={0.22} frame={f} />
+        <Helicopters f={f} base={HELI_C} />
+        <StickCrowd frame={f} cam={cam} layout={{kind: 'area', center: CROWD_C, size: [5, 3], count: 24}} action="watch" face={add(BARGE_H, [0, 1, 0])} react={hf} palette={SUPPORT_COLOURS.concat(['#2b3a67', '#d8d3c6'])} hats={{color: '#1b1b1b', share: 0.3}} />
+      </>}
+    </>}
+    {kit === 'bargeSea' && <>
+      <SeaWorld f={f} shot={shot} cam={cam} />
+      {shot === 's09' && <Tshirt />}
+      {shot !== 's04' && shot !== 's06' && <VolumetricSunbeam from={add(SEA_O, [-14, 16, 10])} to={add(SEA_O, [3, 0, -2])} width={3} spread={1.6} shafts={5} intensity={0.28} color="#ffd9a0" frame={f} />}
+    </>}
+    {kit === 'cosyInterior' && <>
+      <CINE_KITS.cosyInterior.Set f={f} cam={cam} talk />
+      <PartyDress f={f} />
+      <VolumetricSunbeam from={add(here, [2.6, 2.6, -1.4])} to={add(here, [0.4, 0, 0.2])} width={0.9} spread={1.5} shafts={4} intensity={0.22} color="#7aa8ff" frame={f} />
+    </>}
+    {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><Incinerator f={f} /></>}
+    {kit === 'autumnPark' && <>
+      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><Mound />
+      <RadialStarburst position={add(here, [0, 1.6, -0.2])} revealFrame={wordF('s11', 'exact') + 4} hideFrame={SHOT_START.s12} style="comic" radius={1.3} frame={f} />
+    </>}
+    {st.story.cat && <NoxbitCat position={CAT_P} rotationY={-0.5} scale={0.75} />}
   </>);
 };
 export const SetAfter: React.FC<P> = () => null;
 
-/** 2D overlay. SLOT 1: badge on frame 0 (2-4 bold words, top safe zone, never over the face / prop). SLOT 4: status pill during the analogy. */
+/** 2D overlay: the frame-0 badge, speed lines on the hook crash, the analogy pill */
 export const Overlay: React.FC<{f: number; rt: number; width: number; height: number}> = ({f, rt, width}) => (<AbsoluteFill style={{pointerEvents: 'none'}}>
   <TH.Badge f={f} width={width} />
-  {/* SLOT 7: comic accent 1 (2D): speed lines on the hook crash zoom (real frames, same as CAM_FX) */}
   <SpeedLines startFrame={PUNCH.hook} tone="light" flash frame={Math.round(rt * 30)} />
-  {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IT'S LIKE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
+  <SpeedLines startFrame={PUNCH.belize} tone="amber" frame={Math.round(rt * 30)} />
+  {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IMAGINE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
 </AbsoluteFill>);
+void HARBOUR_O;
