@@ -17,6 +17,7 @@ import {SHOCK_P, ANALOGY_P, CAT_P, THUMB, OFFER_P, kitOf, spotOf} from './layout
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {NoxbitCat} from '../../engine/props/NoxbitCat';
+import {ActionFX} from '../../engine/noxbit/ActionFX';   // dust on jump landings, impact stars on hits (pairs with ACTION_SFX)
 import {ContactAO} from '../../engine/environment/AmbientLife';
 import {FlatGround, FLAT_GROUND_COLOURS} from '../../engine/environment/FlatGround';
 void VolumetricSunbeam; void XRayShell; void brickWall; void metalRivet; void carpetPattern; void plasterWall; void cobblestone;   // pre-imported for story props
@@ -58,6 +59,7 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     {/* the prop only: frame 0 is lit by look.ts CINE (TH.Scene's own key light would sit inside a kit's walls) */}
     {st.story.thumb && <ShockProp />}
     {st.story.analogy && <AnalogyProp f={f} />}
+    <ActionFX f={f} people={st.people} cam={cam} />
     {st.story.cat && <BlueCat />}
     {st.story.offer && <OfferCard />}
     {/* SLOT 7: comic accent 2 (3D) behind the hero on the twist punch (story frames; the crash itself is takes.ts PUNCH.twist) */}

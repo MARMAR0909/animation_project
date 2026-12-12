@@ -386,7 +386,7 @@ export const Incinerator: React.FC<{f: number}> = ({f}) => {
 };
 /** Islip landfill (s11 / s12): a low capped mound of ash-grey earth, barrels, a bulldozer */
 export const Mound: React.FC = () => {
-  const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 70, 61, ['#6f6c66', '#8b8a86', '#5b5a56', '#3b3a38', '#7a6f5c', '#4a5a42']), []);
+  const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 70, 61, ['#9a978f', '#b5b3ad', '#868580', '#7f8a96', '#a39a85', '#7d8f72']), []);
   const real = useMemo(() => blobs(0, 0, 3.9, 2.7, 2.3, 0.45, 80, 91).map((b, i) => ({id: ['trashbag', 'compost_bag_02', 'cardboard_box_01', 'trashbag'][i % 4], p: b.p, yaw: b.r[1], sc: 1.5 + hash(i * 2.3) * 0.7})), []);
   return (<group position={MOUND_P}>
     {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} />)}

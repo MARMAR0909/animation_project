@@ -752,3 +752,5 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 
 ## Kit upgrade 1: ACTION SFX (user: "help me make my kit better")
 - engine audio/sfxSync `actionTriggers` (opt-in `export const ACTION_SFX = true` in set.tsx; Video.tsx reads it): jump = quiet whoosh on take-off + thud on landing; impact = thud + pop; bang / question / sweatDrop / redFace overlays = soft pop. Short #13: +43 cues (about one every 1.3 s). On in 13 and _template; older Shorts unchanged. Gates 13 / _template / 12 PASS. LOUD (-14 LUFS) must be re-checked on Windows.
+- Kit upgrade 2: engine noxbit/ActionFX.tsx (opt-in, mounted in 13 + _template SetBefore): dust ring on every jump landing, comic impact star (beside the body, never over the face) on every impact. Still checked (s05 stamp).
+- User sheets of 60b24a6: heap + T-shirt fixed; landfill still navy blobs -> cool fill light on the mound + lighter mound filler. Still checked: bags readable, reveal "!" reads.

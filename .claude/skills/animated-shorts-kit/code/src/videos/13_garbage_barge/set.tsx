@@ -8,9 +8,10 @@ import {AbsoluteFill} from 'remotion';
 import type {Tod} from '../../engine/look/look';
 import {CINE_KITS} from '../../engine/kits/cine';
 import {NoxbitPillHUD, makeThumbnail, SpeedLines, RadialStarburst, VolumetricSunbeam, Clipboard, RevokedStamp, NoxbitCat} from '../../engine/noxbit/NoxbitFX';
+import {ActionFX} from '../../engine/noxbit/ActionFX';   // dust on jump landings, impact stars on hits
 import {StickCrowd} from '../../engine/environment/StickCrowd';
 import {THUMBNAIL, ANALOGY, SHOT_START} from './timeline';
-import {CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
+import {MOUND_P, CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {wordF} from './cues';
@@ -55,7 +56,11 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><FlatGround at={here} color="#6d6460" size={40} /><Incinerator f={f} /></>}
     {kit === 'autumnPark' && <>
       <CINE_KITS.autumnPark.Set f={f} cam={cam} /><FlatGround at={here} color="#4f8a62" /><Mound /><Bin />
+      {/* the mound sits in the low sun's shadow: a soft cool fill so its bags read instead of going navy */}
+      <pointLight position={add(MOUND_P, [0.5, 3.2, 5.5])} intensity={18} distance={16} decay={1.3} color="#dfe6ff" />
     </>}
+    <ActionFX f={f} people={st.people} cam={cam} />
+    <ActionFX f={f} people={st.people} cam={cam} />
     {st.story.cat && <NoxbitCat position={CAT_P} rotationY={-0.5} scale={0.75} />}
   </>);
 };
