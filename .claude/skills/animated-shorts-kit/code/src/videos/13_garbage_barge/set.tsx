@@ -21,7 +21,7 @@ export const AUDIO: {voice: string | null; bed: string | null} = {voice: '13_gar
 /** Files that must load before frame 0. EMPTY on purpose (decision 5): the harbour, the sea, the barge, the pile, the helicopters, the gulls and every prop are procedural,
  *  and the kits' own HDRIs / textures (venice_sunset, brown_planks_05, Barrel_01 ...) are preloaded by the engine, so nothing here can block a render. */
 const PH = (id: string) => `assets/models/polyhaven/${id}/${id}_1k.gltf`;
-export const ASSETS: string[] = ['trashbag', 'compost_bags', 'compost_bag_02', 'cardboard_box_01', 'old_tyre'].map(PH);
+export const ASSETS: string[] = ['trashbag', 'compost_bags', 'compost_bag_02', 'cardboard_box_01', 'old_tyre', 'lifebuoy', 'ocean_buoy', 'street_rat'].map(PH);
 export const useSetData = () => null;
 type P = {d: unknown; f: number; st: Stage; cam: THREE.Vector3; vel: (THREE.Vector3 | null)[]; tod: Tod};
 

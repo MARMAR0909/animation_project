@@ -100,7 +100,7 @@ export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
     let u = hash(i * 3.7 + 1), id = REAL_JUNK[0][0], sc = REAL_JUNK[0][2];
     for (const [n, w, s] of REAL_JUNK) { if (u < w) { id = n; sc = s; break; } u -= w; }
     return {id, p: b.p, yaw: b.r[1], sc: sc * (0.8 + hash(i * 5.1) * 0.5)};
-  }), []);
+  }).filter((r) => !(Math.hypot(r.p[0] - 0.1, r.p[2] - 0.0) < 1.9 && r.p[1] > PILE_TOP - 1.6)), []);   // plateau + cat clear zone
   return (<group position={[PILE_C[0], 0, PILE_C[2]]} rotation={[0, 0, shift]}>
     <mesh position={[0, PILE_TOP / 2, 0]} scale={[1, 1, 0.575]} material={std('#20232b', {roughness: 1})} castShadow><cylinderGeometry args={[0.95, 4.7, PILE_TOP, 20]} /></mesh>
     <Instanced items={items} />
@@ -247,7 +247,10 @@ export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => 
     {[-3.4, 7.6, 12.4].map((x, i) => <Cyl key={i} p={[x, 0.22, 0.45]} r={0.2} h={0.44} m={M.dark} />)}
     {[[-5, 6.4], [-4.4, 6.5], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} />)}
     <Model url={PHM('Barrel_01')} position={[-7.5, 0, 5.4]} scale={1.3} /><Model url={PHM('Barrel_01')} position={[-8.6, 0, 6.2]} scale={1.3} />
-    <Model url={PHM('metal_trash_can')} position={[7.4, 0, 6.2]} /><Model url={PHM('fire_hydrant')} position={[1.6, 0, 5.2]} rotationY={0.4} />
+    <Model url={PHM('metal_trash_can')} position={[7.4, 0, 6.2]} />
+    <Model url="assets/models/polyhaven/lifebuoy/lifebuoy_1k.gltf" position={[3.2, 0.1, 6.8]} rotationY={0.6} scale={1.4} />
+    <Model url="assets/models/polyhaven/ocean_buoy/ocean_buoy_1k.gltf" position={[-12.5, 0, 5.6]} scale={1.2} />
+    <Model url="assets/models/polyhaven/street_rat/street_rat_1k.gltf" position={[4.6, 0, 4.2]} rotationY={-2.2} scale={3.2} /><Model url={PHM('fire_hydrant')} position={[1.6, 0, 5.2]} rotationY={0.4} />
     <Model url={PHM('painted_wooden_bench')} position={[11, 0, 6.6]} rotationY={Math.PI} scale={1.25} />
     <Model url={KEN('city-kit-commercial/building-e')} position={[-44, 0, 12]} rotationY={0} fit={20} axis="y" envIntensity={0.4} />
     <Model url={KEN('city-kit-commercial/building-h')} position={[40, 0, 14]} rotationY={0} fit={26} axis="y" envIntensity={0.4} />
@@ -267,7 +270,7 @@ export const SeaWorld: React.FC<{f: number; shot: string; cam: THREE.Vector3}> =
   const storm = shot === 's04' || shot === 's06';
   const O = SEA_O;
   return (<group position={O}>
-    <Sea f={f} amp={storm ? 0.34 : 0.16} color={storm ? '#3a74a6' : '#2e5a78'} />
+    <Sea f={f} amp={storm ? 0.34 : 0.16} color={storm ? '#2f5f8f' : '#2e5a78'} />
     <Barge /><TrashPile />
     <Wheelhouse><Scoreboard f={f} /></Wheelhouse>
     <RouteMap f={f} />
@@ -354,16 +357,8 @@ export const PartyDress: React.FC<{f: number}> = ({f}) => {
     {[[-1.6, '#e84a5f'], [-1.35, '#38bdf8'], [1.5, '#ffc23d'], [1.78, '#e84a5f']].map(([x, col], i) => { const y = 1.55 + Math.sin(f * 0.04 + i) * 0.04; return (<group key={i} position={[c[0] + (x as number), 0, c[2] - 0.7]}>
       <mesh position={[0, y, 0]} scale={[0.19, 0.24, 0.19]} material={std(col as string, {roughness: 0.3})}><sphereGeometry args={[1, 12, 10]} /></mesh><Cyl p={[0, y / 2 - 0.1, 0]} r={0.004} h={y - 0.1} m={M.white} seg={4} /></group>); })}
     <group position={bag} rotation={[0.1, 0.5, -0.08]}>
-      {/* body: a slumped bag made of overlapping lumps (folds), glossy dark plastic */}
-      <mesh scale={[0.16, 0.2, 0.135]} material={BAG}><sphereGeometry args={[1, 16, 12]} /></mesh>
-      {[[-0.1, -0.04, 0.06, 0.09], [0.11, -0.07, 0.04, 0.08], [0.03, -0.12, -0.08, 0.09], [-0.06, 0.07, 0.1, 0.07], [0.09, 0.06, -0.07, 0.07]].map(([x, y, z, r], i) => <mesh key={i} position={[x, y, z]} scale={[r, r * 1.25, r]} material={BAG}><sphereGeometry args={[1, 10, 8]} /></mesh>)}
-      {/* creases: thin lighter ribs running down the plastic */}
-      {[-0.07, 0.01, 0.08].map((x, i) => <mesh key={i} position={[x, -0.01, 0.125 - Math.abs(x) * 0.4]} rotation={[0, x * 3, 0.15 - i * 0.12]} scale={[0.008, 0.17, 0.008]} material={BAG_RIB}><sphereGeometry args={[1, 6, 6]} /></mesh>)}
-      {/* gathered neck, the tie, two ears of plastic */}
-      <mesh position={[0, 0.2, 0]} material={BAG}><cylinderGeometry args={[0.03, 0.075, 0.1, 10]} /></mesh>
-      <mesh position={[0, 0.245, 0]} rotation={[Math.PI / 2, 0, 0]} material={BAG_TIE}><torusGeometry args={[0.034, 0.011, 6, 12]} /></mesh>
-      <mesh position={[0.035, 0.31, 0]} rotation={[0, 0, -0.5]} scale={[1, 1, 0.45]} material={BAG}><coneGeometry args={[0.04, 0.12, 6]} /></mesh>
-      <mesh position={[-0.03, 0.3, 0.01]} rotation={[0, 0, 0.6]} scale={[1, 1, 0.45]} material={BAG}><coneGeometry args={[0.035, 0.1, 6]} /></mesh>
+      {/* the REAL Poly Haven bin bag (knotted neck, folds); the leak below stays procedural */}
+      <Model url="assets/models/polyhaven/trashbag/trashbag_1k.gltf" position={[0, -0.27, 0]} scale={0.85} />
       {/* the leak: a wet stain + drips */}
       <mesh position={[0.02, -0.13, 0.11]} scale={[0.07, 0.05, 0.02]} material={LEAK}><sphereGeometry args={[1, 8, 6]} /></mesh>
       {[0, 1, 2].map((i) => { const t = ((f - at) * 0.045 + i / 3) % 1; return <mesh key={i} position={[0.02 + 0.03 * (i - 1), -0.2 - t * 0.55, 0.1]} scale={[1, 1.7, 1]} material={LEAK}><sphereGeometry args={[0.024, 6, 6]} /></mesh>; })}
@@ -387,8 +382,10 @@ export const Incinerator: React.FC<{f: number}> = ({f}) => {
 };
 /** Islip landfill (s11 / s12): a low capped mound of ash-grey earth, barrels, a bulldozer */
 export const Mound: React.FC = () => {
-  const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 110, 61, ['#6f6c66', '#8b8a86', '#5b5a56', '#3b3a38', '#7a6f5c', '#4a5a42']), []);
+  const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 70, 61, ['#6f6c66', '#8b8a86', '#5b5a56', '#3b3a38', '#7a6f5c', '#4a5a42']), []);
+  const real = useMemo(() => blobs(0, 0, 3.9, 2.7, 2.3, 0.45, 80, 91).map((b, i) => ({id: ['trashbag', 'compost_bag_02', 'cardboard_box_01', 'trashbag'][i % 4], p: b.p, yaw: b.r[1], sc: 1.5 + hash(i * 2.3) * 0.7})), []);
   return (<group position={MOUND_P}>
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} />)}
     <mesh position={[0, 1.1, 0]} scale={[1, 1, 0.69]} material={M.ash}><cylinderGeometry args={[0.8, 3.8, 2.2, 18]} /></mesh><Instanced items={items} />
     {[[-3.6, 1.6], [-3.0, 2.2], [4.2, 1.2]].map(([x, z], i) => <Cyl key={i} p={[x, 0.45, z]} r={0.32} h={0.9} m={std(['#2f5a8a', '#8a2f2a', '#3f6b52'][i])} />)}
     <group position={[3.9, 0, 2.2]} rotation={[0, -0.6, 0]}><Box p={[0, 0.7, 0]} s={[2.4, 0.8, 1.5]} m={M.yellow} /><Box p={[0.3, 1.3, 0]} s={[1.2, 0.8, 1.3]} m={M.yellow} /><Box p={[-1.4, 0.5, 0]} s={[0.2, 0.9, 1.9]} m={M.steel} /><Box p={[0, 0.25, 0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /><Box p={[0, 0.25, -0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /></group>

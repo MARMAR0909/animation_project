@@ -17,7 +17,21 @@ export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: C
 
 /** scarf wind per shot (CLAUDE.md plan): sea 0.6-0.8, harbour / outdoors 0.3, interior = the indoor draught (unset) */
 const WIND: Record<string, number | undefined> = {s01: 0.3, s02: 0.3, s03: 0.3, s04: 0.8, s05: 0.3, s06: 0.8, s07: undefined, s08: 0.6, s09: 0.6, s10: 0.3, s11: 0.3, s12: 0.3, s13: 0.3};
-const sorted = (b: Beat[]): Beat[] => [...b].sort((x, y) => x[0] - y[0]);
+/** LIVELINESS: story-side only. Every key drifts a little more in its hold (drift 3) and snaps with a bit more anticipation; and wherever two keys
+ *  sit > 40 frames apart a small weight-shift (tilt + lean, smooth) is inserted halfway, alternating sides, so nobody freezes like a statue. */
+const sorted = (b: Beat[]): Beat[] => {
+  const k = [...b].sort((x, y) => x[0] - y[0]).map(([t, p, o]): Beat => [t, p, {drift: 3, ...(typeof p === 'string' && o?.ant === undefined ? {ant: 0.17} : {}), ...o}]);
+  const out: Beat[] = []; let side = 1;
+  k.forEach((e, i) => {
+    out.push(e);
+    const nx = k[i + 1];
+    if (nx && nx[0] - e[0] > 40 && e[0] > 0) {
+      const gap = nx[0] - e[0], n = gap > 90 ? 2 : 1;
+      for (let j = 1; j <= n; j++) { side = -side; out.push([e[0] + Math.round((gap * j) / (n + 1)) - 6, {tilt: 0.07 * side, lean: 0.04 * side, hy: 0.02 * side} as any, {ease: 'smooth', d: 22, drift: 2}]); }
+    }
+  });
+  return out;
+};
 
 export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [], Mt: MeterP[] = [], S: Story = {};
