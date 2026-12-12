@@ -17,7 +17,7 @@ import {wordF} from './cues';
 import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin} from './world';
 import {SUPPORT_COLOURS} from './cast';
 import type {Stage} from './stage';
-export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
+export const AUDIO: {voice: string | null; bed: string | null} = {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
 /** Files that must load before frame 0. EMPTY on purpose (decision 5): the harbour, the sea, the barge, the pile, the helicopters, the gulls and every prop are procedural,
  *  and the kits' own HDRIs / textures (venice_sunset, brown_planks_05, Barrel_01 ...) are preloaded by the engine, so nothing here can block a render. */
 export const ASSETS: string[] = [];
