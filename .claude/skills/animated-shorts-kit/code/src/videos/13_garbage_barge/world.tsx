@@ -54,7 +54,7 @@ export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp
 
 // ============================================================== TRASH (instanced bags on a cone)
 type Blob = {p: V3; s: V3; r: V3; c: string};
-const TRASH = ['#5d6573', '#4f5a68', '#6b7280', '#566456', '#7a7566', '#8a8f99', '#4a5262', '#6a5a4a'];
+const TRASH = ['#4a5260', '#3f4a40', '#5a616d', '#c8cbc4', '#4f5866', '#5d5748', '#3a4250'];
 /** bags / boxes / bottles over a frustum: centre (x,z), base radii, height, top radius (plateau), n pieces */
 const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: number, n: number, seed: number, palette = TRASH): Blob[] => {
   const out: Blob[] = [];
@@ -94,8 +94,8 @@ const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
-const BAG_COLS = ['#8a93a3', '#7f9187', '#a09a8a', '#a7aab4', '#76829a', '#c9ccd2'];
-const junkTune = (id: string, i: number) => /bag/.test(id) ? [{match: /./, color: BAG_COLS[i % BAG_COLS.length], noMap: true, roughness: 0.9, envIntensity: 0.4}] : id.startsWith('cardboard') ? [{match: /./, color: '#b39a72', noMap: true, roughness: 0.95}] : undefined;   // flat cartoon bag colours (real bags are black = unreadable)
+const BAG_COLS = ['#56606e', '#4b5e4f', '#e1e3dc', '#646c7a', '#3f4856', '#6d7a63'];   // bin-bag colours: slate, dark green, white (no pinks)
+const junkTune = (id: string, i: number) => /bag/.test(id) ? [{match: /./, color: BAG_COLS[i % BAG_COLS.length], noMap: true, roughness: 0.9, envIntensity: 0.4}] : id.startsWith('cardboard') ? [{match: /./, color: '#8a7556', noMap: true, roughness: 0.95}] : undefined;   // flat cartoon bag colours (real bags are black = unreadable)
 const REAL_JUNK: [string, number, number][] = [['trashbag', 0.5, 1.9], ['compost_bag_02', 0.2, 2.0], ['compost_bags', 0.1, 1.6], ['cardboard_box_01', 0.12, 1.9], ['old_tyre', 0.08, 1.8]];
 /** the heap: a dark frustum core + procedural filler + ~240 REAL Poly Haven bags / boxes / tyres on its surface. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
@@ -249,7 +249,7 @@ export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => 
     <Box p={[0, -0.05, 0.08]} s={[150, 0.12, 0.3]} m={M.concrete} shadow={false} />
     {[-6, 3.4, 10].map((x, i) => <Lamp key={i} x={x} z={i === 0 ? 3.4 : 3.2} />)}
     {[-3.4, 7.6, 12.4].map((x, i) => <Cyl key={i} p={[x, 0.22, 0.45]} r={0.2} h={0.44} m={M.dark} />)}
-    {[[-5, 6.4], [-4.4, 6.5], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} tune={[{match: /./, color: '#a67c4e', noMap: true}]} />)}
+    {[[-9.5, 3.2], [-8.9, 3.4], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} tune={[{match: /./, color: '#a67c4e', noMap: true}]} />)}
     <Model url={PHM('Barrel_01')} position={[-7.5, 0, 5.4]} scale={1.3} /><Model url={PHM('Barrel_01')} position={[-8.6, 0, 6.2]} scale={1.3} />
     <Model url={PHM('metal_trash_can')} position={[7.4, 0, 6.2]} />
     <Model url="assets/models/polyhaven/lifebuoy/lifebuoy_1k.gltf" position={[3.2, 0.1, 6.8]} rotationY={0.6} scale={1.4} />

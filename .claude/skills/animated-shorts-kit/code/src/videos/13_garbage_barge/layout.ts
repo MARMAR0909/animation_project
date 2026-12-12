@@ -78,7 +78,7 @@ export const MAP_S: V3 = S([5.4, 1.55, -2.42]);
 export const CAT_S: V3 = S(CAT_LOCAL);
 export const TUG_S: V3 = S([-26, 0, -3.8]);                   // the tug pulling the barge, off the bow (-x)
 /** the T-shirt (s09): Noodle holds it up on the deck */
-export const SHIRT_S: V3 = S([3.4, 1.4, -0.42]);
+export const SHIRT_S: V3 = S([3.95, 1.3, -0.62]);   // held out at Noodle's side, not in front of his face
 
 // ---- PARTY (s07, cosyInterior; the same two-shot staging as _template s09-s12)
 export const PARTY_HERO: V3 = KIT_DATA.cosyInterior.spot;
