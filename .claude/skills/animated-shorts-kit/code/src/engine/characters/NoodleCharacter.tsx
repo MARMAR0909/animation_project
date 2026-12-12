@@ -554,7 +554,8 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
   };
   // ---- face: signature squint built per eye from the expression + blink
   const turn = side ? 1.15 : p.turn, fk = K.FK, lidB = P.blink ? 1 : cl(P.lid);
-  const spec = EYES[P.eyeK] ?? EYES.lid, talking = p.mv !== undefined;
+  // TOON CAST: a grin smiles with the eyes too (happy arcs); the rig's 'wide' grin eyes + an open mouth read as surprise on the toon face
+  const spec = (TS && P.mouthK === 'grin' && !p.mv ? EYES.happy : EYES[P.eyeK]) ?? EYES.lid, talking = p.mv !== undefined;
   const round = TS?.eyes === 'round';   // TOON CAST: both eyes the same (no squint)
   const eyeOf = (s: number): {shape: EyeShape; lid: number} => {
     const shape = s < 0 || round ? spec[0] : spec[2], base = s < 0 || round ? spec[1] : spec[3];

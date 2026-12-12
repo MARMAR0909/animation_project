@@ -788,3 +788,5 @@ From the 6 competitor reference sheets: their bodies barely move; the camera, th
 - Fixes: outfit grade clamp only holds the hero's colour now (it pulled the official / host clothes to mustard). NOODLE gate accepts a
   toon-cast hero. Framing: 13 s02 lowHero el -1. Gates: 13 PASS (6 warnings: + CAPT s07 eyes under caption at its end),
   _template PASS (118 warnings: + EDGE face at frame edge on 4 shots, the wider head; placeholder shots).
+
+- Toon smile fix (user: "why is the smile like that"): the face track's `grin` drew a tiny flat-topped open "D" under the rig's WIDE grin eyes, so it read as "oh". Toon `grin` is now a wide open crescent (top lip curves up into raised corners, dark inside, tongue, dimple ticks) and toon grins use happy arc eyes; `smile` (smug) is a wider upturned U with dimples. Fixed the grin outline stroking the tongue path (a stray oval under the mouth). Checked on stills f1110 (grin) and f1460 (smug). Gates: 13 PASS, _template PASS, 12 PASS.
