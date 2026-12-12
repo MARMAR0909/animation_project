@@ -801,3 +801,9 @@ From the 6 competitor reference sheets: their bodies barely move; the camera, th
   - Frame 0: a low MS on Noodle on the pile top (head 14 % -> 22 % of the width), face clear of the badge.
   - Note: the contact sheet's "0.0s" cell is frame ~14 (ffmpeg fps=1 picks the last frame of each second), not the thumbnail.
   - Gates PASS (hard 0). New warnings: SIZE s110 / t000 (the gate's single MS head target 46 % is from the old small-headed cast).
+
+- Second sheet review (toon cast render 2): s02 / s10 / s11 / s12 / thumbnail fixes confirmed on the user's sheet. Then:
+  - s07 two-shot: tighter (fov 44, fit 1.0, centred; `twoShot` takes a `fit`): heads 30-36 % of the width instead of ~16 %, feet leave the frame during the push. The heads stay apart.
+  - s03: a wide-lens single on Noodle (head 33-39 %) with the loaded barge behind him, instead of a tiny figure walking in front of the barge.
+  - s08 pile top (after "garbage"): no sunbeam and exposure x0.58, so the junk reads as bags / boxes / a tyre instead of a flat yellow wash.
+  - Gates PASS (hard 0, warnings 53: the extra ones are SIZE per frame on s03 / s11, the old 46 % head target).

@@ -49,7 +49,7 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     {kit === 'bargeSea' && <>
       <SeaWorld f={f} shot={shot} cam={cam} />
       {shot === 's09' && <Tshirt />}
-      {shot !== 's04' && shot !== 's06' && <VolumetricSunbeam from={add(SEA_O, [-14, 16, 10])} to={add(SEA_O, [3, 0, -2])} width={3} spread={1.6} shafts={5} intensity={0.28} color="#ffd9a0" frame={f} />}
+      {shot !== 's04' && shot !== 's06' && !(shot === 's08' && f >= wordF('s08', 'garbage')) && <VolumetricSunbeam from={add(SEA_O, [-14, 16, 10])} to={add(SEA_O, [3, 0, -2])} width={3} spread={1.6} shafts={5} intensity={0.28} color="#ffd9a0" frame={f} />}
     </>}
     {kit === 'cosyInterior' && <>
       <CINE_KITS.cosyInterior.Set f={f} cam={cam} talk />

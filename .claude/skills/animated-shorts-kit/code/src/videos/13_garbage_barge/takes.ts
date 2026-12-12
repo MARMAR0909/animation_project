@@ -69,8 +69,8 @@ export const REVEAL = {shot: 's11'};
 const AZ = (shot: string, off = 0) => azOf(shot) + off;
 const beat = (name: string, why: string, who: string | string[], size: 'MS' | 'MCU' | 'FS', az: number, push: number, o: Record<string, unknown> = {}): Take =>
   take(name, why, pushIn(R[name], who, size, AZ(name, az), {push, fov: 40, ...o}));
-const twoShot = (name: string, why: string, az: number, push: number, fov = 36): Take =>
-  take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov, fit: 0.83, sx: -0.06, sy: -0.2, smooth: 0}));
+const twoShot = (name: string, why: string, az: number, push: number, fov = 36, fit = 0.83): Take =>
+  take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov, fit, sx: 0.02, sy: -0.2, smooth: 0}));
 export const TAKES: Take[] = [
   take('t00', 'frame 0 only: the thumbnail, Noodle on top of the trash pile, bright, no captions',
     K(0, [HERO], 'MS', AZ('s01', -24), -4, 44, {fit: 0.48, sy: -0.3, push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
@@ -80,7 +80,7 @@ export const TAKES: Take[] = [
   take('s02', 'landfills are full: from the landfill mound drifting to the official + deckhand, one slow push',
     lowHero(R.s02, [HERO, SIDE], {az: AZ('s02', 12), fit: 0.9, el: -1})),
   take('s03', 'the barge is loaded and sent south: a low push on Noodle waving it off, the barge behind',
-    lowHero(R.s03, [HERO, 'prop:bargeH'], {az: AZ('s03', -28), fit: 0.9, sx: -0.12})),
+    closeWide(R.s03, [HERO], {size: 'MS', az: AZ('s03', -18), fit: 0.7, el: 4, sx: -0.1, sy: -0.25})),   // Noodle big in front, the loaded barge fills the frame behind him
   take('s04', 'open sea, "Easy, right?" then the rumour: wide-lens close orbit on Noodle, the deck behind',
     closeWide(R.s04, [HERO, 'prop:deckS'], {size: 'MS', az: AZ('s04', 6), fit: 0.95, el: 9, sy: 0.06})),
   take('s05', 'the stamp: over the official, then a whip to the helicopters + reporters',
@@ -88,7 +88,7 @@ export const TAKES: Take[] = [
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
     lowHero(R.s06, [HERO, 'prop:scoreboardS'], {az: AZ('s06', 8), fit: 0.9})),
-  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1, 52),
+  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1, 44, 1.0),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
     K(ws('s08', 'garbage') + 0.1, 'prop:pileS', 'MS', AZ('s08', -14), 10, 44, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts

@@ -7,6 +7,7 @@ import type {CineLook, CineLight} from '../../engine/render/cinematic/cine';
 import {cosyTalkLook} from '../../engine/kits/cine/looks';
 import {CINE_KITS} from '../../engine/kits/cine';
 import {LIGHT_SHIFT} from './timeline';
+import {wordF} from './cues';
 import {kitOf, add, HARBOUR_O, SEA_O, BOARD_LOCAL, WHEEL_C, TOP_LOCAL, type SetId} from './layout';
 import {HDRIS} from '../../engine/kits/cine/assets';
 import type {V3} from '../../engine/core/clock';
@@ -60,6 +61,8 @@ export const CINE = (shot: string, f: number): CineLook => {
   const C = lookOf(f < 0.5 ? 's01' : shot);
   // frame 0 = the thumbnail: lifted hard (gate FRAME0: mean luminance >= 85)
   if (f < 0.5) return {...C, exposure: (C.exposure ?? 1) * 2.5, fill: C.fill ? {...C.fill, i: C.fill.i * 1.6} : C.fill, pool: {i: 16, kelvin: 4800, radius: 1.8, height: 6.5}, grade: {...C.grade, vignette: 0.06, lift: 0.01}, dof: {range: 6, bokeh: 1}};
+  // s08 after the cut onto the pile top: the golden key + the sunbeam washed the junk into flat yellow blobs; pull it down so it reads as garbage
+  if (shot === 's08' && f >= wordF('s08', 'garbage')) return {...C, exposure: (C.exposure ?? 1) * 0.58, grade: {...C.grade, hiTint: [1.0, 0.97, 0.9], sat: 0.95, vib: 0.45}};
   return C;
 };
 void BOARD_LOCAL;
