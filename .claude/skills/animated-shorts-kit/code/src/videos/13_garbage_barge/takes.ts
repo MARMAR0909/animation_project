@@ -41,7 +41,7 @@ export const CAM_FX: CamFx[] = [
   crashZoom(PUNCH.shirts, 1.15, {hold: 20}),         // the T-shirts
   crashZoom(PUNCH.exact, 1.12, {hold: 24}),           // the REVEAL: the exact landfill it left
   handheldDrift(1.5, rf(R.s04), rf(R.s06)),          // a nervous sway while the storm and the rejections stack up
-  irisWipe(rf(R.s13), 10),                           // the closing iris back to the harbour (the loop)
+  irisWipe(rf(R.s13), 6),                           // the closing iris back to the harbour (the loop)
 ];
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
 export const LINE_PROPS = [
@@ -84,7 +84,7 @@ export const TAKES: Take[] = [
     pushIn(R.s05, [SIDE, 'prop:stamp'], 'MS', AZ('s05', -10), {push: 1.05, fov: 38, fit: 0.9}),
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.04, el: 6})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
-    pushIn(R.s06, [HERO, 'prop:scoreboardS'], 'MS', AZ('s06', 8), {push: 1.05, fov: 40, fit: 0.9})),
+    pushIn(R.s06, [HERO, 'prop:scoreboardS'], 'MS', AZ('s06', 8), {push: 1.05, fov: 34, fit: 0.85})),
   twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),

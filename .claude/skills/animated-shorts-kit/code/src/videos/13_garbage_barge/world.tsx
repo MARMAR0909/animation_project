@@ -83,8 +83,8 @@ const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
       list.forEach((b, i) => { d.position.set(...b.p); d.scale.set(...b.s); d.rotation.set(...b.r); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(b.c)); });
       m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.frustumCulled = false; return m;
     };
-    const bags = items.filter((_, i) => i % 5 !== 4), junk = items.filter((_, i) => i % 5 === 4).map((b) => ({...b, c: ['#5e4d38', '#6b5d48', '#55524b', '#7d796d'][Math.floor(Math.abs(b.r[1]) * 3) % 4], s: [b.s[0] * 0.8, b.s[1] * 0.6, b.s[2] * 0.8] as V3}));
-    return [mk(BAG_GEO, bags, 0.32), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
+    const bags = items.filter((_, i) => i % 5 !== 4), junk = items.filter((_, i) => i % 5 === 4).map((b) => ({...b, c: ['#40362a', '#4a4034', '#3d3b36', '#57534a'][Math.floor(Math.abs(b.r[1]) * 3) % 4], s: [b.s[0] * 0.8, b.s[1] * 0.6, b.s[2] * 0.8] as V3}));
+    return [mk(BAG_GEO, bags, 0.48), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
   }, [items]);
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
