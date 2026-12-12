@@ -516,10 +516,8 @@ const crouchLegs = (p: Pose, c: number, view: View) => {
   if (view === 'side') for (const k of ['lL', 'lR'] as const) { const l = p[k]; p[k] = [l[0] + 0.5 * c, l[1] - 1.0 * c, l[2] + 0.5 * c, l[3]]; }
   else for (const k of ['lL', 'lR'] as const) { const l = p[k]; p[k] = [l[0] + 0.05 * c, l[1], l[2], Math.max(l[3], 0.32 * c)]; }   // front: knees toward the camera = the hips drop (ground solve)
 };
-/** ACTION SIZE (opt-in, video-wide; set it in cast.ts like SMEAR.amount): jumpH = hop height in metres, squash = how much the body squashes /
- *  stretches on jumps and hits (1 = the old amount), impact = how far a hit knocks the head and shoves the body. Defaults = the old values,
- *  so Shorts #1-#12 are unchanged. Short #13 / _template: {jumpH: 0.8, squash: 1.8, impact: 2.5} (the old moves were too small to read on a phone). */
-export const ACTION_STYLE = {jumpH: 0.3, squash: 1, impact: 1};
+import {ACTION_STYLE} from './actionStyle';   // video-wide jump / squash / hit size (leaf module: see there)
+export {ACTION_STYLE};
 const sqK = (v: number) => 1 + (v - 1) * ACTION_STYLE.squash;
 export const JUMP_LEN = 26;
 const JUMP_SQ: [number, number][] = [[0, 1], [4, 0.85], [6, 0.88], [8, 1.16], [12, 1.05], [16, 1], [18, 1.08], [20, 0.8], [23, 1.04], [26, 1]];

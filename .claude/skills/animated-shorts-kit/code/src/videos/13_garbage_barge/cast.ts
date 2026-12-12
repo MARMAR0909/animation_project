@@ -12,9 +12,8 @@ import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
 setCharModel('noodle');
 // BIG ACTIONS (CLAUDE.md s14): jumps, squash and hits sized to read on a phone (engine defaults are 0.3 m / 1 / 1)
-import {ACTION_STYLE} from '../../engine/chars/rig';
+import {ACTION_STYLE, HOLD_STYLE} from '../../engine/chars/actionStyle';
 Object.assign(ACTION_STYLE, {jumpH: 0.8, squash: 1.8, impact: 2.5});
-import {HOLD_STYLE} from '../../engine/chars/acting';
 HOLD_STYLE.drift = 2.2;   // held poses visibly settle and tilt instead of freezing
 // real lip sync: audio.cmd writes ./mouth.ts from the finished voice (Rhubarb); `talk: true` only on whoever SAYS the line.
 import {setMouthCues} from '../../engine/chars/lipsync';

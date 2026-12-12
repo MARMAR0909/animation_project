@@ -52,8 +52,8 @@ export type Beat = [number, PoseName | KeyPose, BeatOpts?];
 export type BeatTrack = {at: number; keys: Beat[]; smear?: number};
 /** STUDIO V5 smear frames: video-wide strength (cast.ts: SMEAR.amount = 0 turns them off, 1.3 = stronger) */
 export const SMEAR = {amount: 1};
-/** HOLD SIZE (opt-in, video-wide like SMEAR): drift = how far a held pose's head tilts / body sinks while it holds (1 = the old hair-width) */
-export const HOLD_STYLE = {drift: 1};
+import {HOLD_STYLE} from './actionStyle';   // video-wide hold drift size (leaf module: see there)
+export {HOLD_STYLE};
 /** a faint copy of an arm a frame or two behind a fast snap (drawn by the 3D bodies; the 2D card rig only gets the stretch) */
 export type SmearGhost = {a: Arm; st: number; dz: number; o: number};
 /** PersonP.beats helper: key times are frames after `at` (usually the shot start: f - lf, or SHOT_START.sXX) */
