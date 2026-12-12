@@ -37,8 +37,8 @@ const harbourLook = (): CineLook => {
 /** open sea. 'storm' = low blue light + heavy fog, 'golden' = the venice_sunset HDRI + a low amber sun */
 const seaLook = (mood: 'storm' | 'golden'): CineLook => {
   const O = SEA_O, at = add(O, [3.6, 1.2, -2.2]);
-  if (mood === 'storm') return {...BASE, hdri: HDRIS.moon, bg: '#1a2640', fog: {color: '#28344f', density: 0.03}, fill: {sky: '#6f88b8', ground: '#252a36', i: 1.2}, exposure: 1.9,
-    lights: [{kind: 'spot', p: add(O, [4.5, 9, 6]), target: at, color: '#9fb4e8', i: 360, angle: 0.95, penumbra: 0.9, key: true, shadow: {map: 2048, radius: 5}},
+  if (mood === 'storm') return {...BASE, hdri: HDRIS.moon, bg: '#22304e', fog: {color: '#3b4c70', density: 0.02}, fill: {sky: '#86a0cf', ground: '#2c3342', i: 1.5}, exposure: 2.05,
+    lights: [{kind: 'spot', p: add(O, [4.5, 9, 6]), target: at, color: '#b4c6f0', i: 520, angle: 1.05, penumbra: 0.9, key: true, shadow: {map: 2048, radius: 5}},
       {kind: 'point', p: add(O, [WHEEL_C[0], 3.9, WHEEL_C[2] + 1.8]), kelvin: 2900, i: 9}, dirAt(at, [0.2, 0.7, 0.7], 0.6, '#8fa9e0')],
     rim: {color: '#b9cdf5', i: 0.3}, silRim: {from: add(O, [4.5, 9, 6]), color: '#b9cdf5', i: 0.4}, pool: {i: 4.2, kelvin: 4500, radius: 1.3}, dof: {range: 4.5, bokeh: 1.4},
     grade: {...GRADE, shadowTint: [0.82, 0.94, 1.2], vib: 0.9, warm: 0.3}};

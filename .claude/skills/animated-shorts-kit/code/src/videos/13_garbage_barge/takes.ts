@@ -18,6 +18,7 @@ export const PROPS: Props = {
   deckS: [add(SEA_O, [1.4, 1.5, -2.4]), [3.2, 1.5, 1.3]],
   bargeH: [BARGE_H, [8.5, 2.4, 3.6]], bargeS: [BARGE_S, [8.5, 2.4, 3.6]],
   scoreboardH: [SCOREBOARD_H, [1.2, 0.95, 0.15]], scoreboardS: [SCOREBOARD_S, [1.2, 0.95, 0.15]],  // PLACES THAT SAID NO
+  pileTop: [[HARBOUR_O[0] + PILE_C[0] + 0.1, 3.5, HARBOUR_O[2] + PILE_C[2]], [1.7, 1.5, 1.3]],   // Noodle + the plateau of the heap
   stamp: [CLIPBOARD_P, [0.4, 0.3, 0.12]],
   heli: [HELI_C, [4, 1.8, 3]],
   crowd: [CROWD_C, [3.4, 1.6, 2.6]],
@@ -44,7 +45,7 @@ export const CAM_FX: CamFx[] = [
 ];
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
 export const LINE_PROPS = [
-  {from: R.s01, to: R.s02, prop: 'hookwide'},                         // "This barge carried three thousand tons of garbage"
+  {from: R.s01, to: R.s02, prop: 'pileTop'},                         // "This barge carried three thousand tons of garbage"
   {from: R.s02, to: R.s04, prop: 'bargeH'},                           // "rents a barge called the Mobro 4000, loads it with Long Island trash"
   {from: R.s04, to: R.s05, prop: 'deckS'},                           // "hospital waste on board"
   {from: R.s05, to: ws('s05', 'helicopters'), prop: 'stamp'},         // "North Carolina says no. Louisiana says no."
@@ -67,17 +68,17 @@ const AZ = (shot: string, off = 0) => azOf(shot) + off;
 const beat = (name: string, why: string, who: string | string[], size: 'MS' | 'MCU' | 'FS', az: number, push: number, o: Record<string, unknown> = {}): Take =>
   take(name, why, pushIn(R[name], who, size, AZ(name, az), {push, fov: 40, ...o}));
 const twoShot = (name: string, why: string, az: number, push: number): Take =>
-  take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov: 36, fit: 0.83, sx: -0.06, sy: -0.2}));
+  take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov: 36, fit: 0.83, sx: -0.06, sy: -0.2, smooth: 0}));
 export const TAKES: Take[] = [
   take('t00', 'frame 0 only: the thumbnail, Noodle on top of the trash pile, bright, no captions',
     K(0, 'prop:shock', 'FS', AZ('s01', -24), 5, 36, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
   take('s01', 'HOOK: low wide on the pile, then a whip onto Noodle at the top (the loop: s13 ends on this first key)',
     K(s(1), 'prop:hookwide', 'FS', AZ('s01'), -4, 46, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true}),
-    whipPan(s(30), [HERO, 'prop:hookwide'], 'MS', AZ('s01', 8), {push: 1.05, el: 4, fit: 0.9})),
+    whipPan(s(30), [HERO, 'prop:pileTop'], 'MS', AZ('s01', 8), {push: 1.05, el: 4, fit: 0.95})),
   take('s02', 'landfills are full: from the landfill mound drifting to the official + deckhand, one slow push',
-    pushIn(R.s02, [HERO, SIDE], 'MS', AZ('s02', 12), {push: 1.06, fov: 40, fit: 0.9})),
+    pushIn(R.s02, [HERO, SIDE], 'MS', AZ('s02', 12), {push: 1.06, fov: 40, fit: 0.9, el: 12})),
   take('s03', 'the barge is loaded and sent south: pull up and out over the quay',
-    pullBack(R.s03, 'prop:bargeH', 'FS', AZ('s03', 18), {el: 12, fov: 40})),
+    pullBack(R.s03, 'prop:bargeH', 'FS', AZ('s03', 18), {el: 20, fov: 42})),
   beat('s04', 'open sea, "Easy, right?" then the rumour: push onto the worried deckhand, the barge behind', [HERO, 'prop:deckS'], 'MS', 6, 1.05, {fit: 0.9}),
   take('s05', 'the stamp: over the official, then a whip to the helicopters + reporters',
     pushIn(R.s05, [SIDE, 'prop:stamp'], 'MS', AZ('s05', -10), {push: 1.05, fov: 38, fit: 0.9}),
@@ -86,7 +87,7 @@ export const TAKES: Take[] = [
     pushIn(R.s06, [HERO, 'prop:scoreboardS'], 'MS', AZ('s06', 8), {push: 1.05, fov: 40, fit: 0.9})),
   twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.03),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
-    povProp(R.s08, 'map', {who: HERO, mode: 'ots', side: -1, smooth: 1}),
+    povProp(R.s08, 'map', {who: HERO, mode: 'ots', side: -1, smooth: 0}),
     K(ws('s08', 'garbage') + 0.08, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     pushIn(R.s09, [HERO, 'prop:tshirt'], 'MCU', AZ('s09', 6), {push: 1.06, fov: 36, fit: 0.9})),
@@ -95,10 +96,13 @@ export const TAKES: Take[] = [
     pullBack(R.s11, [HERO, 'prop:landfill'], 'MS', AZ('s11', -8), {fit: 0.85, push: 0.97})),
   beat('s12', 'there is no "away": MS slow push-in with the bin beside him, the aside to the camera', [HERO, 'prop:bin'], 'MS', 4, 1.05, {fit: 0.9}),
   take('s13', 'back to the barge: iris in, then pull to the s01 first-key framing (the loop)',
-    K(R.s13, [HERO, 'prop:hookwide'], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.9}),
+    K(R.s13, [HERO, 'prop:pileTop'], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.95}),
     K(R.s13 + 1.6, 'prop:hookwide', 'FS', AZ('s13'), -4, 46, {move: 'dolly', lead: 0.1, dur: 1.2, push: 1, occOK: true})),
 ];
 void ANALOGY; void SIDE; void highPullBack; void thumbnailCamera; void povProp;
+// The engine averages the framed subject over +-4 frames (Setup.track); on the last frames of a shot that window reaches the NEXT shot, where Noodle stands
+// in another set 170-500 m away, so the lens aimed into the void (BLACK FRAME at f984, end of s07). One sample per frame (track 0) keeps every frame inside its own shot.
+for (const t of TAKES) for (const k of t.keys) if (k.track === undefined) k.track = 0;
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];

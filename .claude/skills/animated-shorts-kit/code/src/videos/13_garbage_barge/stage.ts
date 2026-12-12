@@ -37,15 +37,15 @@ export function stage(f: number): Stage {
     case 's01':                                               // HOOK (loop frame 1): Noodle on the pile; the gull lands ~1.8 s, the pile shifts, "nobody" shrug
       P.push(hero({p: TOP_H, act: 'idle', expr: 'neutral', beats: b([[-30, 'handsOnHips', {expr: 'smug', d: 1}], [52, 'recoil', {expr: 'surprised', d: 5, ant: 0.2}], [96, 'armsWide', {expr: 'worried', d: 8}]])})); break;
     case 's02':                                               // landfills are full, the businessman (the harbour official) hands over the rent paper to the deckhand
-      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}]])}));
-      P.push(official({gaze: add(QUAY_NOODLE_P, [0, 1.6, 0]), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}]])})); break;
+      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}], [160, 'chin', {expr: 'worried'}]])}));
+      P.push(official({gaze: add(QUAY_NOODLE_P, [0, 1.6, 0]), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
     case 's03':                                               // loaded with Long Island trash by crane, sent south: Noodle waves the tug off
       P.push(hero({p: QUAY_NOODLE_P, act: 'idle', turn: -0.3, beats: b([[-8, 'neutral', {expr: 'smug'}], [30, 'wave', {expr: 'happy'}], [66, 'thumbsUp', {expr: 'smug'}], [96, 'neutral', {expr: 'happy'}]])})); break;
     case 's04':                                               // open sea, storm gathering: "Easy, right?" then the rumour
       P.push(hero({p: DECK_NOODLE_S, act: 'idle', turn: 0.15, beats: b([[-8, 'thumbsUp', {expr: 'smug'}], [30, 'neutral', {expr: 'smug'}], [wordF('s04', 'rumour') - SHOT_START.s04, 'rubNeck', {expr: 'worried'}], [82, 'clutchHead', {expr: 'worried'}]])})); break;
     case 's05': {                                             // the official stamps NO twice; reporters + helicopters; Noodle watches from the deck
       const n0 = rel(wordF('s05', 'no', 0)), n1 = rel(wordF('s05', 'no', 1)), hf = rel(wordF('s05', 'helicopters'));
-      P.push(official({view: 'front', turn: 0.1, expr: 'neutral', beats: b([[-8, 'neutral', {expr: 'neutral'}], [n0 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n0 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [n1 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n1 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [hf, 'stop', {expr: 'surprised'}], [hf + 40, 'armsCrossed', {expr: 'smirk'}]])}));
+      P.push(official({view: 'front', turn: 0.1, expr: 'neutral', beats: b([[-8, 'neutral', {expr: 'neutral'}], [n0 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n0 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [n1 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n1 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [Math.round((n1 + hf) / 2), 'pointAt', {expr: 'smug'}], [hf, 'stop', {expr: 'surprised'}], [hf + 40, 'armsCrossed', {expr: 'smirk'}], [hf + 74, 'handOnChest', {expr: 'smug'}], [hf + 104, 'neutral', {expr: 'smirk'}]])}));
       P.push(hero({p: add(HARBOUR_O, [4.4, 0, -2.2]), act: 'idle', turn: 0.2, beats: b([[-8, 'neutral', {expr: 'worried'}], [n0, 'recoil', {expr: 'surprised', d: 5}], [n1 + 6, 'scratchHead', {expr: 'worried'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'clutchHead', {expr: 'worried'}]])})); break;
     }
     case 's06': {                                             // "Six states. Three countries. Even Belize said no." the board ticks to 9
@@ -63,12 +63,12 @@ export function stage(f: number): Stage {
       const faceH: V3 = [PARTY_HERO[0], 1.6, PARTY_HERO[2]], away: V3 = [PARTY_HERO[0] + 2.4, 1.6, PARTY_HERO[2] + 1.2];
       const hf = f - at, hostGaze = hf >= couch - 10 && hf < couch - 3 ? away : faceH;
       P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, scarf: {side: -1, wind: {strength: 0}}, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
-      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, punch: at + couch - 3, beats: beats(at, sorted(hostKeys))})); break;
+      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, beats: beats(at, sorted(hostKeys))})); break;
     }
     case 's08': {                                             // five months, six thousand miles (route map), the garbage cooks in the sun (the cat watches from the pile)
       S.cat = true;
       const sun = rel(wordF('s08', 'garbage'));
-      P.push(hero({p: add(SEA_O, [4.0, 0, -1.6]), act: 'idle', view: 'front', turn: -0.2, fx: {k: 'sweatDrop', at: f - lf + sun + 10, dur: 60}, beats: b([[-8, 'pointAt', {expr: 'neutral'}], [34, 'chin', {expr: 'worried'}], [sun, 'rubNeck', {expr: 'tired'}], [sun + 44, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
+      P.push(hero({p: add(SEA_O, [4.0, 0, -1.6]), act: 'idle', view: 'front', turn: -0.2, fx: {k: 'sweatDrop', at: f - lf + sun + 10, dur: 60}, beats: b([[-8, 'pointAt', {expr: 'neutral'}], [34, 'chin', {expr: 'worried'}], [Math.round((34 + sun) / 2), 'handOnChest', {expr: 'worried'}], [sun, 'rubNeck', {expr: 'tired'}], [sun + 44, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
     }
     case 's09':                                               // the souvenir T-shirt (povProp)
       P.push(hero({p: add(SEA_O, [3.2, 0, -0.9]), act: 'idle', turn: -0.15, punch: SHOT_START.s09 + rel(wordF('s09', 'shirts')), beats: b([[-8, 'neutral', {expr: 'neutral'}], ...REACT.grab(8, SHIRT_S).map(([t, p, o]) => [t, p, o] as Beat), [48, {look: 0.4}, {d: 8, expr: 'smug'}], [74, 'neutral', {expr: 'smug'}]])})); break;

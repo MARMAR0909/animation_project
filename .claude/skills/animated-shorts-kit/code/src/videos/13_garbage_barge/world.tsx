@@ -35,7 +35,7 @@ const Cyl: React.FC<{p: V3; r: number; h: number; m: THREE.Material; r2?: number
 /** CPU-displaced wave plane: amp 0.12 (calm night) .. 0.34 (storm). The waterline sits at y = BARGE.hullY. */
 export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp = 0.14, color = '#1c3b5c'}) => {
   const geo = useMemo(() => { const g = new THREE.PlaneGeometry(520, 520, 104, 104); g.rotateX(-Math.PI / 2); return g; }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({color, roughness: 0.16, metalness: 0.35, envMapIntensity: 1.1}), [color]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({color, roughness: 0.2, metalness: 0.3, envMapIntensity: 1.1, emissive: new THREE.Color(color).multiplyScalar(0.3)}), [color]);
   useMemo(() => {
     const t = f / 30, p = geo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
@@ -212,7 +212,7 @@ export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => 
   const quay = useMemo(() => woodPlank({tile: 2.4}), []);
   const O = HARBOUR_O, shift = shot === 's01' && f >= 52 ? Math.exp(-(f - 52) / 7) * Math.sin((f - 52) * 1.1) * 0.012 : 0, g = hookGull(f);
   return (<group position={O}>
-    <Sea f={f} amp={0.1} color="#1a3556" />
+    <Sea f={f} amp={0.12} color="#25507c" />
     <mesh position={[0, -1.5, 22.5]} material={quay} receiveShadow><boxGeometry args={[150, 3, 45]} /></mesh>
     <Box p={[0, -0.05, 0.08]} s={[150, 0.12, 0.3]} m={M.concrete} shadow={false} />
     {[-6, 3.4, 10].map((x, i) => <Lamp key={i} x={x} z={i === 0 ? 3.4 : 3.2} />)}
@@ -233,7 +233,7 @@ export const SeaWorld: React.FC<{f: number; shot: string; cam: THREE.Vector3}> =
   const storm = shot === 's04' || shot === 's06';
   const O = SEA_O;
   return (<group position={O}>
-    <Sea f={f} amp={storm ? 0.34 : 0.16} color={storm ? '#1c3552' : '#2e5a78'} />
+    <Sea f={f} amp={storm ? 0.34 : 0.16} color={storm ? '#2a5078' : '#2e5a78'} />
     <Barge /><TrashPile />
     <Wheelhouse><Scoreboard f={f} /></Wheelhouse>
     <RouteMap f={f} />
@@ -295,6 +295,10 @@ export const Tshirt: React.FC = () => {
   </group>);
 };
 /** party dressing (s07, cosyInterior): a couch, string lights, balloons, the leaky bag */
+const BAG = std('#1b2233', {roughness: 0.28, metalness: 0.15});
+const BAG_RIB = std('#46506a', {roughness: 0.3});
+const BAG_TIE = std('#e0a82a', {roughness: 0.5});
+const LEAK = std('#6f8f3a', {emissive: new THREE.Color('#2a3a10'), emissiveIntensity: 0.6, roughness: 0.2});
 export const PartyDress: React.FC<{f: number}> = ({f}) => {
   const c = COUCH_P, bag = add(PARTY_HERO, [0.4, 0.92, 0.36]), at = SHOT_START.s07;
   const cush = std('#7a2e4a', {roughness: 0.9});
@@ -309,10 +313,20 @@ export const PartyDress: React.FC<{f: number}> = ({f}) => {
       return <mesh key={i} position={[x, y, c[2] - 0.55]} material={std(['#ffd27a', '#7fd0ff', '#ff8a8a'][i % 3], {emissive: new THREE.Color(['#ffb040', '#3aa6ff', '#ff5a5a'][i % 3]), emissiveIntensity: 1.6})}><sphereGeometry args={[0.055, 8, 6]} /></mesh>; })}
     {[[-1.6, '#e84a5f'], [-1.35, '#38bdf8'], [1.5, '#ffc23d'], [1.78, '#e84a5f']].map(([x, col], i) => { const y = 1.55 + Math.sin(f * 0.04 + i) * 0.04; return (<group key={i} position={[c[0] + (x as number), 0, c[2] - 0.7]}>
       <mesh position={[0, y, 0]} scale={[0.19, 0.24, 0.19]} material={std(col as string, {roughness: 0.3})}><sphereGeometry args={[1, 12, 10]} /></mesh><Cyl p={[0, y / 2 - 0.1, 0]} r={0.004} h={y - 0.1} m={M.white} seg={4} /></group>); })}
-    <group position={bag}>
-      <mesh scale={[0.15, 0.2, 0.13]} material={std('#17191f', {roughness: 0.35, metalness: 0.1})}><sphereGeometry args={[1, 14, 12]} /></mesh>
-      <mesh position={[0, 0.3, 0]} material={std('#17191f')}><coneGeometry args={[0.05, 0.14, 8]} /></mesh>
-      {[0, 1, 2].map((i) => { const t = ((f - at) * 0.045 + i / 3) % 1; return <mesh key={i} position={[0.04 * (i - 1), -0.22 - t * 0.55, 0.02]} scale={[1, 1.6, 1]} material={std('#6f8f3a', {emissive: new THREE.Color('#2a3a10'), emissiveIntensity: 0.6})}><sphereGeometry args={[0.022, 6, 6]} /></mesh>; })}
+    <group position={bag} rotation={[0.1, 0.5, -0.08]}>
+      {/* body: a slumped bag made of overlapping lumps (folds), glossy dark plastic */}
+      <mesh scale={[0.16, 0.2, 0.135]} material={BAG}><sphereGeometry args={[1, 16, 12]} /></mesh>
+      {[[-0.1, -0.04, 0.06, 0.09], [0.11, -0.07, 0.04, 0.08], [0.03, -0.12, -0.08, 0.09], [-0.06, 0.07, 0.1, 0.07], [0.09, 0.06, -0.07, 0.07]].map(([x, y, z, r], i) => <mesh key={i} position={[x, y, z]} scale={[r, r * 1.25, r]} material={BAG}><sphereGeometry args={[1, 10, 8]} /></mesh>)}
+      {/* creases: thin lighter ribs running down the plastic */}
+      {[-0.07, 0.01, 0.08].map((x, i) => <mesh key={i} position={[x, -0.01, 0.125 - Math.abs(x) * 0.4]} rotation={[0, x * 3, 0.15 - i * 0.12]} scale={[0.008, 0.17, 0.008]} material={BAG_RIB}><sphereGeometry args={[1, 6, 6]} /></mesh>)}
+      {/* gathered neck, the tie, two ears of plastic */}
+      <mesh position={[0, 0.2, 0]} material={BAG}><cylinderGeometry args={[0.03, 0.075, 0.1, 10]} /></mesh>
+      <mesh position={[0, 0.245, 0]} rotation={[Math.PI / 2, 0, 0]} material={BAG_TIE}><torusGeometry args={[0.034, 0.011, 6, 12]} /></mesh>
+      <mesh position={[0.035, 0.31, 0]} rotation={[0, 0, -0.5]} scale={[1, 1, 0.45]} material={BAG}><coneGeometry args={[0.04, 0.12, 6]} /></mesh>
+      <mesh position={[-0.03, 0.3, 0.01]} rotation={[0, 0, 0.6]} scale={[1, 1, 0.45]} material={BAG}><coneGeometry args={[0.035, 0.1, 6]} /></mesh>
+      {/* the leak: a wet stain + drips */}
+      <mesh position={[0.02, -0.13, 0.11]} scale={[0.07, 0.05, 0.02]} material={LEAK}><sphereGeometry args={[1, 8, 6]} /></mesh>
+      {[0, 1, 2].map((i) => { const t = ((f - at) * 0.045 + i / 3) % 1; return <mesh key={i} position={[0.02 + 0.03 * (i - 1), -0.2 - t * 0.55, 0.1]} scale={[1, 1.7, 1]} material={LEAK}><sphereGeometry args={[0.024, 6, 6]} /></mesh>; })}
     </group>
   </group>);
 };
