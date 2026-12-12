@@ -177,3 +177,5 @@ photographic 3D models next to the inked Noodle make a video look cheap. `_templ
    shifts inserted between keys more than 40 frames apart.
 6. **Check stills before a full render:** render 2-3 dev stills of any changed set (a full preview takes ~5 min); look for black blobs,
    candy colours, empty ground filling >35 % of the frame, props hiding faces.
+7. **A sound on every action:** set.tsx `export const ACTION_SFX = true` (template does): jumps, impacts and comic head overlays get their
+   whoosh / thud / pop automatically. Give every line a physical action (`jump`, `impact`, a walk, `fx`), not only an arm pose.

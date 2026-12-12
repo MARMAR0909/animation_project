@@ -38,7 +38,7 @@ export const stampSlamSfx = (frame: number, gainDb?: number): SfxCue => ({frame,
 export const slideWhistleSfx = (frame: number, gainDb?: number): SfxCue => ({frame, sound: 'slideWhistle', gainDb});   // fails, twists
 export const recordScratchSfx = (frame: number, gainDb?: number): SfxCue => ({frame, sound: 'recordScratch', gainDb});  // freeze / tension break
 
-type PersonLike = {punch?: number | number[]; fx?: unknown; who?: string; beats?: {at: number; keys: [number, unknown, {d?: number; ease?: string; sfx?: string | false; sfxDb?: number}?][]}};
+type PersonLike = {punch?: number | number[]; jump?: number | number[]; impact?: number | number[]; fx?: unknown; who?: string; beats?: {at: number; keys: [number, unknown, {d?: number; ease?: string; sfx?: string | false; sfxDb?: number}?][]}};
 /** STUDIO V5 pose sounds: story frame -> cue (dedup key `${who}@${frame}:${sound}`) */
 type PoseCue = {f: number; who: string; sound: SfxName; gainDb: number};
 /** story-frame triggers of reactionPunch / shockLines on one person */
@@ -59,6 +59,16 @@ function beatTriggers(p: PersonLike, out: Map<string, PoseCue>) {
     out.set(`${who}@${f}:whoosh`, {f, who, sound: 'whoosh', gainDb: -18 + vary});
   }
 }
+/** ACTION SFX (opt-in: set.tsx `export const ACTION_SFX = true`; _template + Short #13 on): every body action gets its sound.
+ *  jump = a quiet whoosh on take-off + a thud on the landing squash (trigger + 20); impact = thud + pop on the hit;
+ *  comic head overlays bang / question / sweatDrop / redFace = a soft pop when they appear. */
+function actionTriggers(p: PersonLike, out: {f: number; sound: SfxName; gainDb: number}[]) {
+  const arr = (v: number | number[] | undefined) => v === undefined ? [] : Array.isArray(v) ? v : [v];
+  for (const t of arr(p.jump)) { out.push({f: t, sound: 'whoosh', gainDb: -17}); out.push({f: t + 20, sound: 'thud', gainDb: -10}); }
+  for (const t of arr(p.impact)) { out.push({f: t, sound: 'thud', gainDb: -7}); out.push({f: t, sound: 'pop', gainDb: -12}); }
+  const fx = p.fx === undefined ? [] : Array.isArray(p.fx) ? p.fx : [p.fx];
+  for (const r of fx) if (r && typeof r === 'object' && ['bang', 'question', 'sweatDrop', 'redFace'].includes((r as any).k) && typeof (r as any).at === 'number') out.push({f: (r as any).at, sound: 'pop', gainDb: -15});
+}
 function personTriggers(p: PersonLike, out: {pop: Set<number>; sting: Set<number>}) {
   if (p.punch !== undefined) for (const t of Array.isArray(p.punch) ? p.punch : [p.punch]) out.pop.add(t);
   const fx = p.fx === undefined ? [] : Array.isArray(p.fx) ? p.fx : [p.fx];
@@ -67,7 +77,7 @@ function personTriggers(p: PersonLike, out: {pop: Set<number>; sting: Set<number
 
 /** Build the cue list. `stage(f)` = story stage at story frame f; `storyF(r)` = story frame at real frame r; `total` = real frames. */
 export function collectSfx(o: {camFx: readonly CamFx[]; total: number; storyF: (r: number) => number; stage?: (f: number) => {people: PersonLike[]};
-  extra?: readonly SfxCue[]; poseSfx?: boolean}): SfxCue[] {
+  extra?: readonly SfxCue[]; poseSfx?: boolean; actionSfx?: boolean}): SfxCue[] {
   const cues: SfxCue[] = [];
   for (const e of o.camFx) {
     if (e.k === 'crash') cues.push({frame: e.at, sound: 'crash_hit'});
@@ -76,12 +86,13 @@ export function collectSfx(o: {camFx: readonly CamFx[]; total: number; storyF: (
     else if (e.k === 'shake') cues.push({frame: e.at, sound: 'thud'});
   }
   if (o.stage) {
-    const trig = {pop: new Set<number>(), sting: new Set<number>()}, pose = new Map<string, PoseCue>();
+    const trig = {pop: new Set<number>(), sting: new Set<number>()}, pose = new Map<string, PoseCue>(), act: {f: number; sound: SfxName; gainDb: number}[] = [];
     const fs: number[] = [];
-    for (let r = 1; r < o.total; r++) { const f = o.storyF(r); fs.push(f); for (const p of o.stage(f).people) { personTriggers(p, trig); if (o.poseSfx) beatTriggers(p, pose); } }   // r = 0 is the thumbnail
+    for (let r = 1; r < o.total; r++) { const f = o.storyF(r); fs.push(f); for (const p of o.stage(f).people) { personTriggers(p, trig); if (o.poseSfx) beatTriggers(p, pose); if (o.actionSfx) actionTriggers(p, act); } }   // r = 0 is the thumbnail
     const toReal = (t: number) => { for (let i = 0; i < fs.length; i++) if (fs[i] >= t - 1e-6) return i + 1; return -1; };
     for (const t of trig.pop) { const r = toReal(t); if (r > 0) cues.push({frame: r, sound: 'pop'}); }
     for (const t of trig.sting) { const r = toReal(t); if (r > 0) cues.push({frame: r, sound: 'sting'}); }
+    for (const c of act) { const r = toReal(c.f); if (r > 0) cues.push({frame: r, sound: c.sound, gainDb: c.gainDb}); }
     // pose whooshes: at most one per character every 10 frames, and none within 4 frames of a camera whoosh / crash / punch pop (no doubling)
     const loud = cues.map((c) => c.frame), last = new Map<string, number>();
     for (const c of [...pose.values()].sort((a, b) => a.f - b.f)) {

@@ -69,3 +69,6 @@ export const Overlay: React.FC<{f: number; rt: number; width: number; height: nu
   {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IMAGINE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
 </AbsoluteFill>);
 void HARBOUR_O;
+
+/** every body action gets its sound (jump whoosh + landing thud, impact thud + pop, head-overlay pops): engine audio/sfxSync actionTriggers */
+export const ACTION_SFX = true;

@@ -37,6 +37,8 @@ const SFX_EVENTS = ((STORY_SET as any)['SFX_EVENTS'] as SfxCue[] | undefined) ??
 const AUTO_SFX = (STORY_SET as any)['AUTO_SFX'] !== false;
 /** STUDIO V5: pose snap / contact sounds from PersonP.beats (sfxSync beatTriggers). set.tsx POSE_SFX = false turns them off. */
 const POSE_SFX = (STORY_SET as any)['POSE_SFX'] !== false;
+/** ACTION SFX (opt-in): set.tsx `export const ACTION_SFX = true` = sounds on jump / impact / comic head overlays (sfxSync actionTriggers) */
+const ACTION_SFX = (STORY_SET as any)['ACTION_SFX'] === true;
 const storyFrameAt = (r: number) => warp(r / 30) * 30;
 import {moodAt} from '../kits/grocery/store';
 import {moodPaletteAt, type ToonLight} from '../look/studio';   // Studio v3.5: MOOD target palette (noirBlue = the pre-v3.5 constants)
@@ -347,7 +349,7 @@ const Inner: React.FC<{f: number; rt: number; width: number; height: number}> = 
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       {voice && AUDIO.voice && <Audio src={staticFile(AUDIO.voice)} />}
       {AUDIO.bed && <Audio src={staticFile(AUDIO.bed)} />}
-      {AUTO_SFX && <SfxTrack camFx={CAM_FX} total={TOTAL} storyF={storyFrameAt} stage={stage} extra={SFX_EVENTS} poseSfx={POSE_SFX} />}
+      {AUTO_SFX && <SfxTrack camFx={CAM_FX} total={TOTAL} storyF={storyFrameAt} stage={stage} extra={SFX_EVENTS} poseSfx={POSE_SFX} actionSfx={ACTION_SFX} />}
       <div style={{position: 'absolute', inset: 0, filter: cc.blur > 0.5 ? `blur(${cc.blur}px)` : undefined, transform: cc.blur > 0.5 ? `scale(${1 + cc.blur * 0.004})` : undefined}}>
       <ThreeCanvas width={width} height={height} shadows="percentage" gl={{antialias: false}} camera={{fov: 38, near: 0.05, far: 450}}>
         <color attach="background" args={[bg]} />
