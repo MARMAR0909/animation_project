@@ -24,6 +24,7 @@ import * as LOOKMOD from '@story/look';
 import * as CASTMOD from '@story/cast';
 import {computePose} from '../chars/rig';
 import {NOODLE_STYLE, isNoodle} from '../characters/NoodleCharacter';
+import {toonOf} from '../characters/toonStyle';
 import {realOf} from '../core/clock';
 import * as OUT from '../chars/outfits';
 import {TOTAL} from '../core/clock';
@@ -416,13 +417,16 @@ const vfiles = walk(VDIR, /\.(ts|tsx)$/);
   if (hsl.s > 0.35 && hue >= 170 && hue <= 205) bad.push(`torso ${NOODLE_STYLE.top} is cyan (merges with the scarf)`);
   if (hsl.l < 0.3 && hue >= 205 && hue <= 260 && hsl.s > 0.25) bad.push(`torso ${NOODLE_STYLE.top} is navy (merges with the ink)`);
   if (!hero) bad.push('cast.ts exports no HERO');
+  // TOON CAST (CLAUDE.md s15): a hero with a setToon() look is the new design: no scarf rule; every other person on the Noodle renderer
+  // needs their OWN toon look (else they would draw as a second hero / a classic Noodle)
+  const toonHero = !!toonOf(hero);
   let seen = 0, noScarf = -1, notNoodle = -1, clone = '', recolour = -1, noStride = -1;
   for (let f = 0; f < TOTAL; f += 3) for (const p of stage(f).people) {
     const noodle = isNoodle(p.model, p.who);
-    if (p.who !== hero) { if (noodle && !clone) clone = `${p.who} at f${f}`; continue; }
+    if (p.who !== hero) { if (noodle && !(toonHero && toonOf(p.who)) && !clone) clone = `${p.who} at f${f}`; continue; }
     seen++;
     if (!noodle && notNoodle < 0) notNoodle = f;
-    if (!p.scarf && noScarf < 0) noScarf = f;
+    if (!p.scarf && noScarf < 0 && !toonHero) noScarf = f;
     const sc: any = p.scarf; if (sc && (sc.color || sc.back || sc.ink) && recolour < 0) recolour = f;
     if (p.act === 'walk' && p.walkStyle !== 'stride' && noStride < 0) noStride = f;
   }
@@ -432,7 +436,7 @@ const vfiles = walk(VDIR, /\.(ts|tsx)$/);
   if (recolour >= 0) bad.push(`hero scarf recoloured at f${recolour}`);
   if (noStride >= 0) bad.push(`hero walks without walkStyle 'stride' at f${noStride}`);
   if (clone) bad.push(`a second Noodle: ${clone} (give supporting cast their own model, e.g. tallCoat + model 'clerk')`);
-  if (bad.length) bad.forEach((m) => fail(G, m)); else ok(G, `cinematic look; hero = Noodle + scarf on ${seen} sampled frames; torso ${NOODLE_STYLE.top}`);
+  if (bad.length) bad.forEach((m) => fail(G, m)); else ok(G, toonHero ? `cinematic look; toon cast, hero ${hero} on ${seen} sampled frames` : `cinematic look; hero = Noodle + scarf on ${seen} sampled frames; torso ${NOODLE_STYLE.top}`);
 
   // ---- TALK (dialogue staging). Default = 3/4 two-shot, knees up, slow push-in. A single close shot only for the punchline / a big reaction.
   G = 'TALK';

@@ -26,7 +26,8 @@ import {CHAR_MODEL, type CharModel} from './NoxbitCharacter';
 import type {Look, View, HandK, PartTex} from '../chars_full/charparts';
 import type {Pose} from '../chars_full/rig';
 import {talkMouthTex, jawScale} from './mouths';   // full Rhubarb mouth set (navy ink)
-import {noodleHang, STRIDE, setStrideOutline} from '../chars/stride';   // round 5: arms hang close to the body; toe-out
+import {noodleHang, STRIDE, setStrideOutline} from '../chars/stride';
+import {toonOf, type ToonStyle} from './toonStyle';   // TOON CAST (CLAUDE.md s15): per-character look on the cartoon build   // round 5: arms hang close to the body; toe-out
 
 type V3 = [number, number, number];
 type G = CanvasRenderingContext2D;
@@ -123,14 +124,17 @@ export function mkTex(key: string, w: number, h: number, ax: number, ay: number,
   const p = {key, tex: t, w, h, ax, ay}; TEX.set(key, p); return p;
 }
 const K = NOODLE_SK;
+/** TOON CAST: the look of the person being drawn RIGHT NOW (set at the top of NoodleHero, cleared once its JSX is built: render is
+ *  synchronous, so the texture factories below read it). TK = its texture-cache suffix. null = the classic Noodle look. */
+let TS: ToonStyle | null = null, TK = '';
 /** egg outline (y up): a little wider at the crown */
 const eggPts = (rx: number, ry: number) => { const pts: [number, number][] = [];
   for (let i = 0; i < 72; i++) { const t = (i / 72) * Math.PI * 2, s = Math.sin(t); pts.push([rx * Math.cos(t) * (1 + 0.06 * s), ry * s]); } return pts; };
 const path = (g: G, pts: [number, number][]) => { g.beginPath(); g.moveTo(pts[0][0], -pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], -q[1]); g.closePath(); };
 const HEAD_INK = 0.014;   // round 2: 30 % thinner (was 0.02)
 // CARTOON BUILD: the big head keeps a heavy outline (1.6x), like the reference cartoons
-const headTexN = () => mkTex('headN:egg', K.RX * 2.3 + 0.05, K.RY * 2 + 0.05, K.RX * 1.15 + 0.025, K.RY + 0.025, 1600, (g) => {
-  path(g, eggPts(K.RX, K.RY)); g.fillStyle = NOODLE_STYLE.head; g.fill(); g.lineWidth = HEAD_INK * (NOODLE_BUILD.egg ? 1.6 : 1); g.strokeStyle = INK(); g.stroke();
+const headTexN = () => mkTex('headN:egg' + TK, K.RX * 2.3 + 0.05, K.RY * 2 + 0.05, K.RX * 1.15 + 0.025, K.RY + 0.025, 1600, (g) => {
+  path(g, eggPts(K.RX, K.RY)); g.fillStyle = TS ? TS.skin : NOODLE_STYLE.head; g.fill(); g.lineWidth = HEAD_INK * (NOODLE_BUILD.egg ? 1.6 : 1); g.strokeStyle = INK(); g.stroke();
 });
 /** cowlick: a tapered ink curl, base at the origin, rising and curling forward (+x) over the top */
 const curlTex = () => mkTex('headN:curl', 0.1, 0.13, 0.03, 0.105, 1800, (g) => {
@@ -195,10 +199,11 @@ export function torsoHalfW(y: number): number {
 }
 setStrideOutline(torsoHalfW);
 // the card is as wide as the build's shoulders (a fixed 0.44 m card clipped a wide torso flat at the sides)
-const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 'side' ? 'side' : NOODLE_BUILD.egg && view === 'back' ? 'back' : 'front'}:${col}`, Math.max(0.44, 2 * TORSO.sh + 0.08), K.TOP + K.BOT + 0.06, Math.max(0.22, TORSO.sh + 0.04), K.TOP + 0.03, 1100, (g) => {
+const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 'side' ? 'side' : NOODLE_BUILD.egg && view === 'back' ? 'back' : 'front'}:${col}${TK}`, Math.max(0.44, 2 * TORSO.sh + 0.08), K.TOP + K.BOT + 0.06, Math.max(0.22, TORSO.sh + 0.04), K.TOP + 0.03, 1100, (g) => {
   const pts = torsoPts(view);
   path(g, pts); g.fillStyle = col; g.fill();
-  if (NOODLE_BUILD.egg) {   // CARTOON BUILD costume: trousers under a belt, placket + 2 buttons, chest pocket with a cyan pen (front only)
+  if (TS) toonCostume(g, pts, view, TS);
+  else if (NOODLE_BUILD.egg) {   // CARTOON BUILD costume: trousers under a belt, placket + 2 buttons, chest pocket with a cyan pen (front only)
     const dk = darker(col, 0.72), ink = INK(), front = view === 'front';
     g.save(); path(g, pts); g.clip();
     g.fillStyle = darker(col, 0.8); g.fillRect(-0.5, 0.0, 1, 0.2);                       // trousers (below the hips)
@@ -214,9 +219,113 @@ const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 
   } else { g.save(); path(g, pts); g.clip(); g.fillStyle = darker(col, 0.74); g.fillRect(-0.5, -0.03, 1, 0.1); g.restore(); }   // hem band
   path(g, pts); g.lineWidth = 0.015; g.strokeStyle = INK(); g.stroke();
 }), col);
+// ---------------- TOON CAST parts (CLAUDE.md s15). Canvas y = DOWN = -world y; head parts are anchored at the head centre. ----------------
+const ink = (g: G, w: number) => { g.lineWidth = w; g.strokeStyle = INK(); g.stroke(); };
+/** the costume on the egg body (front view gets the details; side / back only the trousers + waistband) */
+function toonCostume(g: G, pts: [number, number][], view: View, T: ToonStyle) {
+  const front = view === 'front', dk = darker(T.top, 0.74);
+  g.save(); path(g, pts); g.clip();
+  g.fillStyle = T.bottom; g.fillRect(-0.6, 0.0, 1.2, 0.3);                                                   // trousers below the hips
+  if (T.costume === 'hoodie') {
+    g.fillStyle = darker(T.top, 0.84); g.fillRect(-0.6, -0.045, 1.2, 0.045);                                 // ribbed waistband
+    if (front) {
+      g.beginPath(); g.moveTo(-0.12, -0.055); g.lineTo(0.12, -0.055); g.lineTo(0.088, -0.135); g.quadraticCurveTo(0, -0.15, -0.088, -0.135); g.closePath();
+      g.fillStyle = darker(T.top, 0.9); g.fill(); g.lineWidth = 0.007; g.strokeStyle = dk; g.stroke();          // kangaroo pocket
+      g.lineCap = 'round'; g.strokeStyle = T.accent ?? '#F4F4F0'; g.lineWidth = 0.008;
+      for (const x of [-0.035, 0.035]) { g.beginPath(); g.moveTo(x, -0.255); g.quadraticCurveTo(x * 1.2, -0.21, x * 1.1, -0.17); g.stroke(); }   // drawstrings
+      g.fillStyle = INK(); for (const x of [-0.0385, 0.0385]) { g.beginPath(); g.arc(x, -0.165, 0.007, 0, Math.PI * 2); g.fill(); }
+    }
+  } else if (T.costume === 'shirt') {
+    g.fillStyle = '#5B4636'; g.fillRect(-0.6, -0.045, 1.2, 0.045);                                           // belt
+    if (front) {
+      g.fillStyle = '#D9C27A'; g.fillRect(-0.022, -0.042, 0.044, 0.039);
+      g.strokeStyle = dk; g.lineWidth = 0.007; g.beginPath(); g.moveTo(0, -0.27); g.lineTo(0, -0.05); g.stroke();
+      g.fillStyle = dk; for (const y of [0.1, 0.18]) { g.beginPath(); g.arc(0.022, -y, 0.011, 0, Math.PI * 2); g.fill(); }
+      g.beginPath(); g.moveTo(-0.15, -0.19); g.lineTo(-0.065, -0.19); g.lineTo(-0.07, -0.125); g.quadraticCurveTo(-0.107, -0.11, -0.145, -0.125); g.closePath(); g.fill();
+    }
+  } else {   // suit / vest: shirt V + tie / bow tie, lapel lines, 2 buttons
+    g.fillStyle = darker(T.top, 0.85); g.fillRect(-0.6, -0.03, 1.2, 0.03);
+    if (front) {
+      const vy = T.costume === 'suit' ? -0.12 : -0.08;
+      g.beginPath(); g.moveTo(-0.085, -0.3); g.lineTo(0.085, -0.3); g.lineTo(0, vy); g.closePath(); g.fillStyle = T.shirt ?? '#F2F2EE'; g.fill();
+      g.lineWidth = 0.007; g.strokeStyle = dk; g.beginPath(); g.moveTo(-0.085, -0.3); g.lineTo(0, vy); g.lineTo(0.085, -0.3); g.stroke();
+      g.beginPath(); g.moveTo(-0.075, -0.27); g.lineTo(-0.11, -0.2); g.lineTo(-0.02, vy - 0.01); g.stroke();    // left lapel
+      g.beginPath(); g.moveTo(0.075, -0.27); g.lineTo(0.11, -0.2); g.lineTo(0.02, vy - 0.01); g.stroke();       // right lapel
+      g.fillStyle = T.tie ?? '#B5483A';
+      if (T.costume === 'suit') { g.beginPath(); g.moveTo(-0.014, -0.255); g.lineTo(0.014, -0.255); g.lineTo(0.02, vy + 0.03); g.lineTo(0, vy + 0.005); g.lineTo(-0.02, vy + 0.03); g.closePath(); g.fill(); }
+      else { g.beginPath(); g.moveTo(0, -0.24); g.lineTo(-0.042, -0.262); g.lineTo(-0.042, -0.218); g.closePath(); g.moveTo(0, -0.24); g.lineTo(0.042, -0.262); g.lineTo(0.042, -0.218); g.closePath(); g.fill();
+        g.beginPath(); g.arc(0, -0.24, 0.011, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = dk; for (const y of [vy + 0.06, vy + 0.115]) if (-y > 0.03) { g.beginPath(); g.arc(0, y, 0.01, 0, Math.PI * 2); g.fill(); }
+    }
+  }
+  g.restore();
+}
+/** hoodie: the hood bunched round the base of the head (a thick collar; the head covers its middle) */
+const hoodTex = (col: string) => mkTex(`toonHood:${col}${TK}`, 2 * TORSO.sh + 0.06, 0.16, TORSO.sh + 0.03, 0.08, 1100, (g) => {
+  g.beginPath(); g.ellipse(0, 0, TORSO.sh * 0.88, 0.062, 0, 0, Math.PI * 2); g.fillStyle = darker(col, 0.88); g.fill(); ink(g, 0.012);
+  g.beginPath(); g.ellipse(0, -0.006, TORSO.sh * 0.6, 0.03, 0, 0, Math.PI); g.lineWidth = 0.006; g.strokeStyle = darker(col, 0.7); g.stroke();
+});
+/** hair in front of the head, under the hat: tufts (at the temples), slick (a side-parted cap), spiky (zigzag crown), bob */
+const hairTex = (kind: string, col: string) => mkTex(`toonHair:${kind}:${col}${TK}`, K.RX * 2.6, K.RY * 2.6, K.RX * 1.3, K.RY * 1.4, 1400, (g) => {
+  const RX = K.RX, RY = K.RY; g.fillStyle = col;
+  const fillInk = () => { g.fill(); ink(g, 0.009); };
+  if (kind === 'tufts') for (const s of [-1, 1]) {
+    g.beginPath(); g.moveTo(s * RX * 0.8, -RY * 0.5); g.lineTo(s * RX * 1.12, -RY * 0.36); g.lineTo(s * RX * 0.96, -RY * 0.27); g.lineTo(s * RX * 1.1, -RY * 0.16);
+    g.lineTo(s * RX * 0.94, -RY * 0.08); g.lineTo(s * RX * 0.86, -RY * 0.3); g.closePath(); fillInk();
+  } else if (kind === 'slick' || kind === 'bob') {
+    const low = kind === 'bob' ? -0.05 : 0.3;
+    g.beginPath(); g.moveTo(-RX * 1.02, -RY * low);
+    for (let i = 0; i <= 40; i++) { const a = Math.PI + (i / 40) * Math.PI; g.lineTo(RX * 1.03 * Math.cos(a), RY * 1.04 * Math.sin(a) * (1 - 0.0) ); }
+    g.lineTo(RX * 1.02, -RY * low); g.quadraticCurveTo(RX * 0.4, -RY * (low + 0.3), -RX * 0.2, -RY * (low + 0.08)); g.quadraticCurveTo(-RX * 0.7, -RY * (low + 0.2), -RX * 1.02, -RY * low); g.closePath(); fillInk();
+    g.beginPath(); g.moveTo(-RX * 0.3, -RY * 1.0); g.quadraticCurveTo(-RX * 0.25, -RY * 0.7, -RX * 0.2, -RY * (low + 0.1)); g.lineWidth = 0.008; g.strokeStyle = darker(col, 0.6); g.stroke();   // the parting
+  } else {   // spiky
+    g.beginPath(); g.moveTo(-RX * 0.95, -RY * 0.4);
+    const n = 7; for (let i = 0; i <= n; i++) { const a = Math.PI * (1 + i / n), r = i % 2 ? 1.22 : 1.0; g.lineTo(RX * r * Math.cos(a), RY * r * Math.sin(a)); }
+    g.lineTo(RX * 0.95, -RY * 0.4); g.quadraticCurveTo(0, -RY * 0.62, -RX * 0.95, -RY * 0.4); g.closePath(); fillInk();
+  }
+});
+/** hats (front view; the side view reuses it, shifted back): beanie / peaked cap / party cone / bowler */
+const hatTex = (h: NonNullable<ToonStyle['hat']>) => mkTex(`toonHat:${h.kind}:${h.col}${TK}`, K.RX * 2.8, K.RY * 3.2, K.RX * 1.4, K.RY * 2.1, 1400, (g) => {
+  const RX = K.RX, RY = K.RY;
+  if (h.kind === 'beanie') {
+    g.beginPath(); g.moveTo(-RX * 1.04, -RY * 0.3); for (let i = 0; i <= 40; i++) { const a = Math.PI + (i / 40) * Math.PI; g.lineTo(RX * 1.04 * Math.cos(a), -RY * 0.3 + RY * 0.82 * Math.sin(a)); }
+    g.closePath(); g.fillStyle = h.col; g.fill(); ink(g, 0.012);
+    g.lineWidth = 0.006; g.strokeStyle = darker(h.col, 0.8); for (const x of [-0.5, -0.17, 0.17, 0.5]) { g.beginPath(); g.moveTo(RX * x, -RY * 0.5); g.quadraticCurveTo(RX * x * 1.1, -RY * 0.85, RX * x * 0.7, -RY * 1.02); g.stroke(); }   // knit lines
+    g.beginPath(); g.roundRect(-RX * 1.07, -RY * 0.5, RX * 2.14, RY * 0.27, RY * 0.1); g.fillStyle = h.band; g.fill(); ink(g, 0.011);   // folded band
+    g.lineWidth = 0.005; g.strokeStyle = darker(h.band, 0.78); for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(RX * 0.15 * i, -RY * 0.47); g.lineTo(RX * 0.15 * i, -RY * 0.26); g.stroke(); }
+    if (h.pom) { g.beginPath(); g.arc(0, -RY * 1.14, RY * 0.17, 0, Math.PI * 2); g.fillStyle = h.pom; g.fill(); ink(g, 0.011); }
+  } else if (h.kind === 'cap') {
+    g.beginPath(); g.moveTo(-RX * 0.86, -RY * 0.52); g.lineTo(-RX * 1.06, -RY * 1.02); g.quadraticCurveTo(0, -RY * 1.22, RX * 1.06, -RY * 1.02); g.lineTo(RX * 0.86, -RY * 0.52); g.closePath();
+    g.fillStyle = h.col; g.fill(); ink(g, 0.012);
+    g.beginPath(); g.roundRect(-RX * 0.9, -RY * 0.72, RX * 1.8, RY * 0.22, RY * 0.04); g.fillStyle = h.band; g.fill(); ink(g, 0.01);
+    g.beginPath(); g.ellipse(0, -RY * 0.5, RX * 0.98, RY * 0.13, 0, 0, Math.PI); g.fillStyle = '#16181C'; g.fill(); ink(g, 0.01);   // visor
+    if (h.badge) { g.beginPath(); g.arc(0, -RY * 0.84, RY * 0.09, 0, Math.PI * 2); g.fillStyle = h.badge; g.fill(); ink(g, 0.006); }
+  } else if (h.kind === 'party') {
+    const by = -RY * 0.72, ty = -RY * 1.95, w = RX * 0.48;
+    g.save(); g.beginPath(); g.moveTo(-w, by); g.lineTo(0, ty); g.lineTo(w, by); g.quadraticCurveTo(0, by + RY * 0.08, -w, by); g.closePath(); g.fillStyle = h.col; g.fill(); g.clip();
+    g.strokeStyle = h.stripe; g.lineWidth = RY * 0.12; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(-w * 1.5, by - RY * 0.3 * i - RY * 0.2); g.lineTo(w * 1.5, by - RY * 0.3 * i - RY * 0.55); g.stroke(); }
+    g.restore(); g.beginPath(); g.moveTo(-w, by); g.lineTo(0, ty); g.lineTo(w, by); g.quadraticCurveTo(0, by + RY * 0.08, -w, by); g.closePath(); ink(g, 0.011);
+    if (h.pom) { g.beginPath(); g.arc(0, ty, RY * 0.12, 0, Math.PI * 2); g.fillStyle = h.pom; g.fill(); ink(g, 0.009); }
+  } else {   // bowler
+    g.beginPath(); g.ellipse(0, -RY * 0.62, RX * 1.12, RY * 0.12, 0, 0, Math.PI * 2); g.fillStyle = h.col; g.fill(); ink(g, 0.011);
+    g.beginPath(); g.moveTo(-RX * 0.78, -RY * 0.64); g.bezierCurveTo(-RX * 0.8, -RY * 1.35, RX * 0.8, -RY * 1.35, RX * 0.78, -RY * 0.64); g.closePath(); g.fillStyle = h.col; g.fill(); ink(g, 0.011);
+    g.beginPath(); g.rect(-RX * 0.78, -RY * 0.8, RX * 1.56, RY * 0.13); g.fillStyle = h.band; g.fill();
+  }
+});
+/** moustache (face units, under the eyes) and round glasses (around both eyes) */
+const tacheTex = () => mkTex(`toonTache${TK}`, 0.14, 0.06, 0.07, 0.03, 2000, (g) => {
+  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 0.024, 0.002, 0.028, 0.012, s * 0.25, 0, Math.PI * 2); g.fillStyle = TS?.tache ?? '#555'; g.fill(); ink(g, 0.005); }
+});
+const specsTex = () => mkTex(`toonSpecs${TK}`, 0.28, 0.1, 0.14, 0.05, 2000, (g) => {
+  g.strokeStyle = TS?.specs ?? '#222'; g.lineWidth = 0.007;
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(s * EX, 0.004, 0.036, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fill(); g.stroke(); }
+  g.beginPath(); g.moveTo(-EX + 0.036, 0); g.quadraticCurveTo(0, -0.012, EX - 0.036, 0); g.stroke();
+});
 /** round 5: marks the torso card as the OUTFIT (its colour): the cinematic finish keeps it within +-10 % of that colour's saturation and
  *  brightness, so the warm grade / vibrance cannot push coral to pure red (post.ts FinishEffect + CardRimEffect mask) */
-function outfitTag(p: PartTex, col: string): PartTex { (p.tex.userData as any).outfit = col; return p; }
+function outfitTag(p: PartTex, col: string): PartTex {
+  if (TS && col !== NOODLE_STYLE.top) return p;   // TOON CAST: the grade clamp holds ONE outfit colour (the hero's); other costumes grade freely
+  (p.tex.userData as any).outfit = col; return p; }
 /** tapered navy limb hanging down from its joint (k < 1 = the far leg, that much darker) */
 export const limbTexN = (w0: number, w1: number, len: number, k = 1) => mkTex(`limbN:${w0}:${w1}:${len.toFixed(3)}${k < 1 ? ':d' + k : ''}`, w0 + 0.02, len + w0 + 0.02, w0 / 2 + 0.01, w0 / 2 + 0.01, 1000, (g) => {
   g.fillStyle = k < 1 ? darker(INK(), k) : INK(); g.beginPath(); g.moveTo(-w0 / 2, 0); g.lineTo(w0 / 2, 0); g.lineTo(w1 / 2, len); g.lineTo(-w1 / 2, len); g.closePath(); g.fill();
@@ -245,14 +354,14 @@ const shapes = (g: G, list: Sh[], grow: number, col: string) => {
   }
 };
 /** round white mitt at the wrist (canvas +y = down the arm) */
-export const mittTex = (k: HandK) => mkTex(`accN:mitt:${k}`, 0.13, 0.15, 0.065, 0.025, 1400, (g) => {
+export const mittTex = (k: HandK) => mkTex(`accN:mitt:${k}${TK}`, 0.13, 0.15, 0.065, 0.025, 1400, (g) => {
   const r = 0.028, L: Sh[] = [];
   if (k === 'fist') L.push({c: [0, 0.027, r]});
   if (k === 'open') L.push({e: [0.026, 0.02, 0.011, 0.018, -0.6]}, {e: [0, 0.032, 0.029, 0.035, 0]});
   if (k === 'point') L.push({k: [0, 0.03, 0, 0.072, 0.019]}, {c: [0, 0.026, r * 0.96]});   // round 2: shorter finger (pointing arm = the other arm's length)
   // round 3: a short THICK thumb off to one side of a wider fist + knuckle creases on the other side (the centred thin stub read as a raised finger)
   if (k === 'thumb') L.push({k: [-0.013, 0.03, -0.015, 0.07, 0.024]}, {e: [0.002, 0.027, 0.031, 0.027, 0]});
-  shapes(g, L, 0.0085, INK()); shapes(g, L, 0, NOODLE_STYLE.mitt);
+  shapes(g, L, 0.0085, INK()); shapes(g, L, 0, TS ? TS.mitt ?? TS.skin : NOODLE_STYLE.mitt);
   if (k === 'fist') { g.beginPath(); g.arc(0.006, 0.03, 0.012, -0.4, 1.4); g.lineWidth = 0.004; g.strokeStyle = INK(); g.stroke(); }
   if (k === 'thumb') {
     g.lineWidth = 0.0042; g.strokeStyle = INK();
@@ -263,7 +372,7 @@ export const mittTex = (k: HandK) => mkTex(`accN:mitt:${k}`, 0.13, 0.15, 0.065, 
 /** big rounded cyan shoe, anchor = ankle; the sole sits FH below it (planted). Round 4: ~15 % bigger and rounder (a plump oval like the
  *  reference, only a little flatter underneath), thin darker sole crescent; the bottom stays at the same height (no sinking). The side
  *  shoe's heel / toe ground points (-0.068 / +0.128 m from the ankle) are the stride walk's roll pivots (chars/stride STRIDE.heelX / toeX). */
-const shoeTex = (side: boolean, k = 1) => mkTex(`footN4:${side ? 'side' : 'front'}${k < 1 ? ':d' + k : ''}`, 0.27, 0.11, 0.11, 0.03, 1400, (g) => {
+const shoeTex = (side: boolean, k = 1) => mkTex(`footN4:${side ? 'side' : 'front'}${k < 1 ? ':d' + k : ''}${TK}`, 0.27, 0.11, 0.11, 0.03, 1400, (g) => {
   // superellipse-ish oval: exponent 2 on top (round), 2.6 underneath (sits flat-ish on the floor)
   const cx = side ? 0.03 : 0, cy = 0.0185, rx = side ? 0.098 : 0.083, ryT = 0.0355, ryB = 0.0355;
   const outline = () => {
@@ -276,8 +385,8 @@ const shoeTex = (side: boolean, k = 1) => mkTex(`footN4:${side ? 'side' : 'front
     g.closePath();
   };
   const dk = (c: string) => (k < 1 ? darker(c, k) : c);
-  outline(); g.fillStyle = dk(NOODLE_STYLE.shoe); g.fill();
-  g.save(); g.clip(); g.fillStyle = dk(NOODLE_STYLE.sole); g.fillRect(-0.12, 0.045, 0.3, 0.03);
+  outline(); g.fillStyle = dk(TS ? TS.shoe : NOODLE_STYLE.shoe); g.fill();
+  g.save(); g.clip(); g.fillStyle = dk(TS ? TS.sole : NOODLE_STYLE.sole); g.fillRect(-0.12, 0.045, 0.3, 0.03);
   g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(side ? 0.075 : -0.026, 0.006, side ? 0.019 : 0.021, 0.007, side ? 0.3 : -0.2, 0, Math.PI * 2); g.fill(); g.restore();
   outline(); g.lineWidth = 0.012; g.strokeStyle = dk(INK()); g.stroke();
 });
@@ -291,7 +400,7 @@ const EX = 0.075;
 const FS = 1.15;
 /** smallest lid of the squint eye while talking */
 const TALK_SQUINT = 0.42;
-export const eyeTex = (shape: EyeShape, lid: number, s: number, glint: boolean) => mkTex(`eyesN:${shape}:${lid.toFixed(1)}:${s}:${glint ? 1 : 0}`, 0.1, 0.1, 0.05, 0.05, 2000, (g) => {
+export const eyeTex = (shape: EyeShape, lid: number, s: number, glint: boolean) => mkTex(`eyesN:${shape}:${lid.toFixed(1)}:${s}:${glint ? 1 : 0}${TK}`, 0.1, 0.1, 0.05, 0.05, 2000, (g) => {
   g.fillStyle = INK(); g.strokeStyle = INK();
   if (shape === 'happy' || shape === 'closed' || shape === 'line') {
     const flat = s > 0 ? 0.6 : 1;   // the squint eye's arc is flatter (trace of the signature)
@@ -307,7 +416,8 @@ export const eyeTex = (shape: EyeShape, lid: number, s: number, glint: boolean) 
   g.save(); g.beginPath(); g.moveTo(-0.05, lidY(-0.05)); g.lineTo(0.05, lidY(0.05)); g.lineTo(0.05, 0.05); g.lineTo(-0.05, 0.05); g.closePath(); g.clip();
   g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
   const gx = -0.0062, gy = -0.0085, gr = 0.0088;   // round 2: bigger cyan glint (reads at 540x960)
-  if (glint && gy - gr * 0.3 > lidY(gx)) { g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.fillStyle = NOODLE_STYLE.glint; g.fill(); }
+  const gc = TS ? TS.glint : NOODLE_STYLE.glint;
+  if (glint && gc && gy - gr * 0.3 > lidY(gx)) { g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.fillStyle = gc; g.fill(); }
   if (0.008 > lidY(0.006)) { g.beginPath(); g.arc(0.0062, 0.008, 0.0026, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.9)'; g.fill(); }
   g.restore();
   if (lid > 0.04) { g.beginPath(); g.moveTo(-rx * 1.45, lidY(-rx * 1.45)); g.lineTo(rx * 1.45, lidY(rx * 1.45)); g.lineWidth = 0.011; g.strokeStyle = INK(); g.stroke(); }
@@ -354,6 +464,8 @@ export function noodleSway(lagA: number, lagY: number, speed: number, side: bool
 }
 
 export type NoodleProps = {
+  /** the person's id: a TOON CAST style (toonStyle.ts) for this id replaces the Noodle look */
+  who?: string;
   p: Pose; L: Look; f: number; seed: number; view: View; dir: number; yaw: number; pos: V3; pk: number; zl: number;
   Part: React.FC<{p: PartTex; x?: number; y?: number; z?: number; sx?: number; sy?: number; far?: boolean}>;
   /** expression eye kind (rig EXPR), procedural lid 0..1 (capsuleBlink), pose blink */
@@ -372,9 +484,10 @@ const ZT: Record<View, {lL: number; lR: number; body: number; aL: number; aR: nu
 type Leg = [number, number, number, number];
 
 export const NoodleHero: React.FC<NoodleProps> = (P) => {
+  TS = toonOf(P.who); TK = TS ? ':' + P.who : '';   // TOON CAST look of this person (cleared below once the JSX is built)
   const {f, view, Part, L, p} = P, S = L.scale ?? 1, zl = P.zl, dir = P.dir;
   const side = view === 'side', back = view === 'back', sg = side ? 1 : -1, Z = ZT[view];
-  const top = ((L as any).noodleTop as string | undefined) ?? NOODLE_STYLE.top;
+  const top = TS ? TS.top : ((L as any).noodleTop as string | undefined) ?? NOODLE_STYLE.top;
   // ---- contrapposto: weight on one leg (seeded side), the free knee bends in and forward, its hip drops, torso + head counter-tilt
   const lL = [...p.lL] as Leg, lR = [...p.lR] as Leg, st = cl(P.stance), w = h01(P.seed * 3.1) > 0.5 ? 1 : -1, k = side ? 0.4 : 1;
   let px = p.x, rot = 0, hd = p.hd;
@@ -441,11 +554,12 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
   // ---- face: signature squint built per eye from the expression + blink
   const turn = side ? 1.15 : p.turn, fk = K.FK, lidB = P.blink ? 1 : cl(P.lid);
   const spec = EYES[P.eyeK] ?? EYES.lid, talking = p.mv !== undefined;
+  const round = TS?.eyes === 'round';   // TOON CAST: both eyes the same (no squint)
   const eyeOf = (s: number): {shape: EyeShape; lid: number} => {
-    const shape = s < 0 ? spec[0] : spec[2], base = s < 0 ? spec[1] : spec[3];
+    const shape = s < 0 || round ? spec[0] : spec[2], base = s < 0 || round ? spec[1] : spec[3];
     if (shape !== 'oval' && shape !== 'wide') return {shape: lidB >= 0.7 ? 'line' : shape, lid: 0};
     // the squint stays while he TALKS, whatever the expression: the right eye keeps at least a 0.42 lid (wide-eyed kinds only have 0.2)
-    const lid = Math.max(talking && s > 0 ? Math.max(base, TALK_SQUINT) : base, lidB);
+    const lid = Math.max(talking && s > 0 && !round ? Math.max(base, TALK_SQUINT) : base, lidB);
     return lid >= 0.88 ? {shape: 'line', lid: 0} : {shape, lid: Math.round(lid * 10) / 10};
   };
   const browAt = (s: number): [number, number, number] => {
@@ -466,6 +580,8 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
       {sides.map((s) => { const [yi, yo, pin] = browAt(s), x = side ? 0.035 : s * (EX - pin), ang = Math.atan2(yo - yi, 0.05) * (side ? 1 : s);
         return <group key={`b${s}`} position={[x + p.look * 0.014, 0.071 + (yi + yo) / 2 + lift, 0.0015 * zl]} rotation={[0, 0, ang]}><Part p={browTexN()} sx={(side ? -1 : s) * FS} sy={FS} /></group>; })}
       <Part p={p.mv ? talkMouthTex(p.mv, P.mouthK) : P.mouth} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.114} z={0.001 * zl} sx={FS} sy={FS * (p.mv ? jawScale(p.mv, p.jaw) : 1)} />
+      {TS?.tache && <Part p={tacheTex()} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.078} z={0.0016 * zl} sx={side ? 0.6 : 1} />}
+      {TS?.specs && <Part p={specsTex()} x={eyeX * 0.6 + (side ? 0.035 : 0)} y={-0.004} z={0.002 * zl} sx={side ? 0.5 : 1} />}
     </group>);
   // ---- contact shadows (round 4: a lifted foot's shadow SHRINKS and fades; stride walk: on the shoe's real ground spot, depth included)
   const fgs = gyM && p.fg ? p.fg : null;
@@ -475,7 +591,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
     const g = 1 - 0.45 * cl(q.h / 0.12);
     return <mesh key={key} geometry={unitPlane} material={shadowMat(o)} position={[q.x, 0.004, q.z]} rotation={[-Math.PI / 2, 0, 0]} scale={[(side ? 0.23 : 0.175) * g, 0.085 * g, 1]} layers-mask={SHADOW_LAYERS} frustumCulled={false} renderOrder={-1} />;
   };
-  return (
+  const out = (
     <group position={P.pos} rotation={[0, P.yaw, 0]}>
       <group position={[piv * sr, p.hw * S * Math.abs(sr), 0]} rotation={[0, 0, p.rz]} scale={[dir * S * P.pk * p.sx / Math.sqrt(p.sq), S * P.pk * p.sq, S * P.pk]}>
         {shadow(fl, 'shL')}{shadow(fr, 'shR')}
@@ -485,15 +601,18 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
           <group position={[px, 0, 0]} rotation={[0, 0, torsoRot]}>
             {/* round 5: the stride's torso twist toward the swinging leg = the wedge slides a little that way and narrows (round 6: the shoulders slide with it) */}
             <Part p={bodyTexN(view, top)} x={0.16 * tw} z={Z.body} sx={tws} sy={p.tsy} />
+            {TS?.costume === 'hoodie' && <Part p={hoodTex(top)} x={0.16 * tw} y={(K.NECK + K.HC - K.RY + 0.035) * p.tsy} z={Z.body + 0.004} sx={tws} />}
             {arm(p.aL, sg, shx[0] * tws + 0.16 * tw, Z.aL, side, p.stL, p.hL, false)}
             {arm(p.aR, 1, shx[1] * tws + 0.16 * tw, Z.aR, false, p.stR, p.hR, !!P.basket)}
             <group position={[0, K.NECK * p.tsy + p.sh * 0.6 + p.hy, Z.head]} rotation={[0, 0, hd]}>
               {/* short ink neck (0.15 head): from inside the head down into the torso, behind both */}
               {NOODLE_BUILD.neck > 0 && <Part p={neckTex()} y={K.HC - K.RY + 0.025} z={-0.03} />}
               <group position={[0, K.HC, 0]}>
-                <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} sy={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} /></group>
+                {!TS && <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} sy={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} /></group>}
                 <Part p={headTexN()} />
                 {face}
+                {TS?.hair && <Part p={hairTex(TS.hair.kind, TS.hair.col)} x={side ? -0.02 : 0} z={0.0025} sx={side ? 0.9 : 1} />}
+                {TS?.hat && <group rotation={[0, 0, (TS.hat.kind === 'party' ? 0.2 : 0) + P.sway * 0.3]}><Part p={hatTex(TS.hat)} x={side ? -0.015 : 0} z={0.003} /></group>}
                 {P.headFx}
               </group>
             </group>
@@ -502,4 +621,6 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
       </group>
     </group>
   );
+  TS = null; TK = '';   // TOON CAST: textures built after this (e.g. by the Clerk) get the classic look again
+  return out;
 };

@@ -77,7 +77,7 @@ export const TAKES: Take[] = [
     K(s(1), 'prop:hookwide', 'FS', AZ('s01'), -4, 46, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true}),
     closeWide(s(30), [HERO, 'prop:pileTop'], {size: 'MS', az: AZ('s01', 8), move: 'whip', lead: 0.1, dur: 0.4, blur: 1, fit: 0.95})),
   take('s02', 'landfills are full: from the landfill mound drifting to the official + deckhand, one slow push',
-    lowHero(R.s02, [HERO, SIDE], {az: AZ('s02', 12), fit: 0.9})),
+    lowHero(R.s02, [HERO, SIDE], {az: AZ('s02', 12), fit: 0.9, el: -1})),
   take('s03', 'the barge is loaded and sent south: a low push on Noodle waving it off, the barge behind',
     lowHero(R.s03, [HERO, 'prop:bargeH'], {az: AZ('s03', -28), fit: 0.9, sx: -0.12})),
   take('s04', 'open sea, "Easy, right?" then the rumour: wide-lens close orbit on Noodle, the deck behind',

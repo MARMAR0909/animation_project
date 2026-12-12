@@ -22,6 +22,7 @@ export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: C
 
 /** scarf wind per shot (CLAUDE.md plan): sea 0.6-0.8, harbour / outdoors 0.3, interior = the indoor draught (unset) */
 const WIND: Record<string, number | undefined> = {s01: 0.3, s02: 0.3, s03: 0.3, s04: 0.8, s05: 0.3, s06: 0.8, s07: undefined, s08: 0.6, s09: 0.6, s10: 0.3, s11: 0.3, s12: 0.3, s13: 0.3};
+void WIND;
 /** LIVELINESS: story-side only. Every key drifts a little more in its hold (drift 3) and snaps with a bit more anticipation; and wherever two keys
  *  sit > 40 frames apart a small weight-shift (tilt + lean, smooth) is inserted halfway, alternating sides, so nobody freezes like a statue. */
 const sorted = (b: Beat[]): Beat[] => {
@@ -41,12 +42,10 @@ const sorted = (b: Beat[]): Beat[] => {
 export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [], Mt: MeterP[] = [], S: Story = {};
   const rel = (abs: number) => abs - SHOT_START[s.name];                 // an absolute story frame -> frames after this shot's start
-  const wind = WIND[s.name];
-  // the hero always wears the scarf: wind per shot, light draught indoors
-  const hero = (rest: Partial<PersonP>): PersonP => ({who: HERO, ...HERO_FIT, p: spotOf(s.name), view: 'front', seed: 1,
-    scarf: {side: -1, wind: wind === undefined ? undefined : {dir: [0.64, -0.77], strength: wind, gust: wind > 0.5 ? 0.45 : 0.3}}, ...rest});
-  const official = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, model: 'clerk', p: OFFICIAL_P, view: 'front', seed: 2, ...rest});
-  const host = (rest: Partial<PersonP>): PersonP => ({who: HOST, ...HOST_FIT, model: 'clerk', p: partnerOf('s07'), view: 'front', seed: 3, ...rest});
+  // TOON CAST hero (cast.ts setToon): no scarf (that was Noodle's); WIND stays for a later cloth prop
+  const hero = (rest: Partial<PersonP>): PersonP => ({who: HERO, ...HERO_FIT, p: spotOf(s.name), view: 'front', seed: 1, ...rest});
+  const official = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, p: OFFICIAL_P, view: 'front', seed: 2, ...rest});
+  const host = (rest: Partial<PersonP>): PersonP => ({who: HOST, ...HOST_FIT, p: partnerOf('s07'), view: 'front', seed: 3, ...rest});
   const b = (keys: Beat[]) => beats(f - lf, sorted(keys));
   // ACTION PASS: every line gets a physical action (jump / impact / walk), not just an arm pose. A(t) = absolute frame of a shot-relative t
   const A = (t: number) => f - lf + t;
@@ -86,7 +85,7 @@ export function stage(f: number): Stage {
       // the host's gaze: on Noodle, flicks away for the double take, snaps back
       const faceH: V3 = [PARTY_HERO[0], 1.6, PARTY_HERO[2]], away: V3 = [PARTY_HERO[0] + 2.4, 1.6, PARTY_HERO[2] + 1.2];
       const hf = f - at, hostGaze = hf >= couch - 10 && hf < couch - 3 ? away : faceH;
-      P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, scarf: {side: -1, wind: {strength: 0}}, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
+      P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
       P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, jump: at + couch - 2, fx: {k: 'redFace', at: at + couch + 4, dur: 40}, brows: {k: 'furrow', at: at + couch}, beats: beats(at, sorted(hostKeys))})); break;
     }
     case 's08': {                                             // five months, six thousand miles (route map), the garbage cooks in the sun (the cat watches from the pile)

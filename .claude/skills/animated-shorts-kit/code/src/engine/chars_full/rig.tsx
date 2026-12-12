@@ -710,7 +710,7 @@ const characterBody = ({c, f, cam, vel}: CharArgs): React.ReactElement => {
     let lagA = 0, lagY = 0;
     for (const [k, w] of [[2, 0.4], [4, 0.3], [6, 0.2], [8, 0.1]]) { const q = computePose(c, Math.max(0, f - k), view, dir, cam); lagA += w * (A(q) - A(p)); lagY += w * (Y(q) - Y(p)); }
     const bm = browMoodAt(c.brows, f);
-    const nEl = <NoodleHero p={p} L={L} f={f} seed={bs} view={view} dir={dir} yaw={yaw + (c.bodyYaw ?? 0)} pos={c.p} pk={pk} zl={zl} Part={Part}
+    const nEl = <NoodleHero who={c.who} p={p} L={L} f={f} seed={bs} view={view} dir={dir} yaw={yaw + (c.bodyYaw ?? 0)} pos={c.p} pk={pk} zl={zl} Part={Part}
       eyeK={ex.e} lid={lid} blink={p.blink} mouth={mouthTex(ex.m, p.vis, c.face?.crisp)} mouthK={ex.m} brow={bm ? bm.k : ex.b} browFrom={bm ? bm.from : undefined} browT={bm ? bm.t : undefined}
       showFace={!back} headFx={<>{p.sweat > 0.5 && !back && <Part p={sweatTex()} x={rx * 0.92} y={ry * 0.45 - drip} z={0.008} />}{!back && fxl.length > 0 && fxParts(fxl, f, hk * 0.75, rx, ry, 0.05, zl, side || turn >= 0 ? 1 : -1)}</>}
       sway={noodleSway(lagA, lagY, sp, side, f, bs)} stance={stance} basket={c.basket ? basketTex() : null} />;

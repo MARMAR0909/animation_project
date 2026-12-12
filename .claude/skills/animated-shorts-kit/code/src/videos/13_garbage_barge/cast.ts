@@ -1,14 +1,13 @@
-// TEMPLATE cast (LOCKED LOOK, CLAUDE.md s13; never edit the engine from a video: older Shorts must keep their looks).
-// HERO = Noodle 2.0, the recurring protagonist. His traits are fixed (cowlick, squint + cyan glint, wedge torso, cyan scarf, long tapered
-// limbs, big cyan shoes); the ONLY thing that changes per Short is the torso colour (setNoodleOutfit below; never cyan or navy).
-// SUPPORT = fresh every Short in colours and outfit. Give each supporting person their own model in stage.ts (tallCoat -> model 'clerk');
-// a person without one would render as a second Noodle (gate NOODLE fails).
+// 13_garbage_barge cast: the TOON CAST (CLAUDE.md s15; the user scratched Noodle for a new design like the reference cartoons).
+// Everyone is built the same way (big round head over an egg body, thin ink limbs: NOODLE_CARTOON skeleton); who is who comes from the
+// costume set with setToon(): hat / hair, face, outfit kind and colours. Inspired by the references' construction, never their characters.
 import {LOOKS, SHAPES, setFaceStyle, type Who} from '../../engine/chars/charparts';
 import type {Accessories} from '../../engine/chars/wardrobe';
 import {applyOutfit} from '../../engine/chars/outfits';
 import {setCharModel} from '../../engine/characters/NoxbitCharacter';
 import {setNoodleOutfit, setNoodleBuild, NOODLE_CARTOON} from '../../engine/characters/NoodleCharacter';
-setNoodleBuild(NOODLE_CARTOON);   // CARTOON BUILD (CLAUDE.md s15): big round head over an egg body, thin ink limbs
+import {setToon} from '../../engine/characters/toonStyle';
+setNoodleBuild(NOODLE_CARTOON);   // the toon cast's skeleton: big round head over an egg body, thin ink limbs
 import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
 setCharModel('noodle');
@@ -24,24 +23,32 @@ setMouthCues(MOUTH, realOf, warp);
 
 // ---- HERO: pick this Short's torso colour
 export const HERO = 'deckhand' as Who;
-/** Noodle's rain jacket this Short: mustard yellow (not coral, not cyan / navy). Torso colour only; every other trait stays as designed. */
+/** the hero's hoodie this Short: mustard yellow (changes per Short; never cyan: that is his beanie) */
 export const NOODLE_TOP = '#D9A21B';
 setNoodleOutfit(NOODLE_TOP);
+/** THE HERO (new design): Noxbit-cyan knit beanie with a pom-pom over dark hair tufts, a hoodie (pouch pocket + drawstrings) in this
+ *  Short's colour, navy jeans, white sneakers; deadpan lopsided squint (one eye open, one half-lidded). Fixed every Short except the hoodie. */
+setToon(HERO, {skin: '#F5E4CF', top: NOODLE_TOP, bottom: '#3A4864', shoe: '#F3F3EE', sole: '#AEB6C0', costume: 'hoodie', accent: '#F3F3EE',
+  hat: {kind: 'beanie', col: '#22D3EE', band: '#0EA5C4', pom: '#F3F3EE'}, hair: {kind: 'tufts', col: '#3A2A22'}, eyes: 'squint', glint: '#FFFFFF'});
 /** gives the hero's scale (1.3 = ~1.85 m, matched to the set kits); the drawing itself comes from the Noodle model */
 export const OUTFIT_ID = 'plum_vest';
 applyOutfit(LOOKS, HERO, OUTFIT_ID, {scale: 1.3});
 (SHAPES as any).deckhand = {w: 1.0, h: 0.99, jaw: 0.02, sq: 2.15, sk: 0, lean: 0, tilt: 0.06};
 
 // ---- SUPPORT: the 'tallCoat' preset, fresh colours this Short. No real person is depicted: both are generic fictional characters.
-/** the harbour official (stamps NO): dark slate-green coat, brick-red tie (NOT mustard: that is Noodle's jacket) */
+/** the harbour official (stamps NO): slate-green suit + peaked cap, brick-red tie, grey moustache, glasses */
 export const SIDE = 'official' as Who;
 export const SIDE_COAT = '#3F5B52';
-tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#B5483A', shirt: '#E9EEF0', tag: 'PORT', glasses: true});
+tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#B5483A', shirt: '#E9EEF0', tag: 'PORT', glasses: true}, 1.38);   // the Look gives the scale
+setToon(SIDE, {skin: '#EBD3BC', top: SIDE_COAT, bottom: '#26322F', shoe: '#2B2622', sole: '#141210', costume: 'suit', shirt: '#E9EEF0', tie: '#B5483A',
+  hat: {kind: 'cap', col: '#2E4842', band: '#1B2724', badge: '#E3C46A'}, eyes: 'round', glint: '#FFFFFF', tache: '#7A7A7A', specs: '#2A2A2A'});
 (SHAPES as any).official = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
-/** the house-party host (s07 analogy): same preset, wine coat + butter shirt + a paper party hat drawn in set.tsx; never in a shot with the official */
+/** the house-party host (s07 analogy): wine vest + butter bow tie + a striped paper party hat; never in a shot with the official */
 export const HOST = 'host' as Who;
 export const HOST_COAT = '#7A2E4A';
-tallCoat(LOOKS, HOST, {coat: HOST_COAT, tie: '#F2C94C', shirt: '#F7EFD8', tag: 'HOST', glasses: false});
+tallCoat(LOOKS, HOST, {coat: HOST_COAT, tie: '#F2C94C', shirt: '#F7EFD8', tag: 'HOST', glasses: false}, 1.33);
+setToon(HOST, {skin: '#F0D8C0', top: HOST_COAT, bottom: '#2C2836', shoe: '#3A2A22', sole: '#140F0C', costume: 'vest', shirt: '#F7EFD8', tie: '#F2C94C',
+  hat: {kind: 'party', col: '#F2C94C', stripe: '#38BDF8', pom: '#E35D6A'}, hair: {kind: 'slick', col: '#2A2A2E'}, eyes: 'round', glint: '#FFFFFF'});
 (SHAPES as any).host = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
 /** main colour of every supporting character (CAST gate: must not repeat the previous Short's) */
 export const SUPPORT_COLOURS = [SIDE_COAT, HOST_COAT];

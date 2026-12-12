@@ -1,14 +1,14 @@
-// TEMPLATE cast (LOCKED LOOK, CLAUDE.md s13; never edit the engine from a video: older Shorts must keep their looks).
-// HERO = Noodle 2.0, the recurring protagonist. His traits are fixed (cowlick, squint + cyan glint, wedge torso, cyan scarf, long tapered
-// limbs, big cyan shoes); the ONLY thing that changes per Short is the torso colour (setNoodleOutfit below; never cyan or navy).
-// SUPPORT = fresh every Short in colours and outfit. Give each supporting person their own model in stage.ts (tallCoat -> model 'clerk');
-// a person without one would render as a second Noodle (gate NOODLE fails).
+// TEMPLATE cast: the TOON CAST (CLAUDE.md s15; never edit the engine from a video: older Shorts must keep their looks).
+// Everyone is built the same way (big round head over an egg body, thin ink limbs: NOODLE_CARTOON skeleton); who is who comes from the
+// costume, set with setToon(): hat / hair, face, outfit kind and colours. The HERO's look is fixed except the hoodie colour (HERO_TOP).
+// SUPPORT = a fresh toon look every Short (hat, face, outfit, colours). Everyone on stage needs a setToon() look (gate NOODLE).
 import {LOOKS, SHAPES, setFaceStyle, type Who} from '../../engine/chars/charparts';
 import type {Accessories} from '../../engine/chars/wardrobe';
 import {applyOutfit} from '../../engine/chars/outfits';
 import {setCharModel} from '../../engine/characters/NoxbitCharacter';
 import {setNoodleOutfit, setNoodleBuild, NOODLE_CARTOON} from '../../engine/characters/NoodleCharacter';
-setNoodleBuild(NOODLE_CARTOON);   // CARTOON BUILD (CLAUDE.md s15): big round head over an egg body, thin ink limbs
+import {setToon} from '../../engine/characters/toonStyle';
+setNoodleBuild(NOODLE_CARTOON);   // the toon cast's skeleton: big round head over an egg body, thin ink limbs
 import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
 setCharModel('noodle');
@@ -25,19 +25,26 @@ import {MOUTH} from './mouth';
 import {realOf, warp} from '../../engine/core/clock';
 setMouthCues(MOUTH, realOf, warp);
 
-// ---- HERO: pick this Short's torso colour
+// ---- HERO: pick this Short's hoodie colour (never cyan: that is his beanie; never the previous Short's)
 export const HERO = 'tplhero' as Who;
 export const NOODLE_TOP = '#E35D6A';
 setNoodleOutfit(NOODLE_TOP);
+/** THE HERO: Noxbit-cyan knit beanie with a pom-pom over dark hair tufts, a hoodie in this Short's colour, navy jeans, white sneakers,
+ *  deadpan lopsided squint. Only `top` changes per Short. */
+setToon(HERO, {skin: '#F5E4CF', top: NOODLE_TOP, bottom: '#3A4864', shoe: '#F3F3EE', sole: '#AEB6C0', costume: 'hoodie', accent: '#F3F3EE',
+  hat: {kind: 'beanie', col: '#22D3EE', band: '#0EA5C4', pom: '#F3F3EE'}, hair: {kind: 'tufts', col: '#3A2A22'}, eyes: 'squint', glint: '#FFFFFF'});
 /** gives the hero's scale (1.3 = ~1.85 m, matched to the set kits); the drawing itself comes from the Noodle model */
 export const OUTFIT_ID = 'plum_vest';
 applyOutfit(LOOKS, HERO, OUTFIT_ID, {scale: 1.3});
 (SHAPES as any).tplhero = {w: 1.0, h: 0.99, jaw: 0.02, sq: 2.15, sk: 0, lean: 0, tilt: 0.06};
 
-// ---- SUPPORT: the 'tallCoat' preset (officials, bosses, experts). New colours every Short; glasses / tie / tag text are free.
+// ---- SUPPORT: a toon look per role (hat or hair = the silhouette: cap, bowler, party hat, slick / spiky / bob hair; costume suit /
+// vest / shirt / hoodie; round eyes, moustache, glasses). New look every Short. tallCoat() only gives the Look its scale here.
 export const SIDE = 'tplside' as Who;
 export const SIDE_COAT = '#85786A';
-tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#E2A72E'});
+tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#E2A72E'}, 1.36);
+setToon(SIDE, {skin: '#EBD3BC', top: SIDE_COAT, bottom: '#2F2B28', shoe: '#2B2622', sole: '#141210', costume: 'suit', shirt: '#F2F2EE', tie: '#E2A72E',
+  hat: {kind: 'bowler', col: '#2A2622', band: '#5B4636'}, eyes: 'round', glint: '#FFFFFF', tache: '#4A3A30'});
 (SHAPES as any).tplside = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
 /** main colour of every supporting character (CAST gate: must not repeat the previous Short's) */
 export const SUPPORT_COLOURS = [SIDE_COAT];

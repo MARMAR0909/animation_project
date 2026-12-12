@@ -31,10 +31,9 @@ export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: C
 export function stage(f: number): Stage {
   const s = shotAt(f), lf = s.lf, P: PersonP[] = [], Mt: MeterP[] = [], S: Story = {};
   const here = spotOf(s.name), there = partnerOf(s.name), outdoors = !(kitOf(s.name) === 'cosyInterior');
-  // the hero always wears the scarf: light wind outdoors, drapes indoors
-  const hero = (rest: Partial<PersonP>): PersonP => ({who: HERO, ...HERO_FIT, p: here, view: 'front', seed: 1,
-    scarf: {side: -1, wind: outdoors ? {dir: [0.64, -0.77], strength: 0.25, gust: 0.3} : undefined}, ...rest});
-  const side = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, model: 'clerk', p: there, view: 'front', seed: 2, ...rest});
+  // TOON CAST hero (cast.ts setToon); no scarf
+  const hero = (rest: Partial<PersonP>): PersonP => ({who: HERO, ...HERO_FIT, p: here, view: 'front', seed: 1, ...rest});
+  const side = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, p: there, view: 'front', seed: 2, ...rest});
   const faceH: V3 = [here[0], 1.6, here[2]], faceS: V3 = [there[0], 1.8, there[2]];
   if (f < 0.5) {                                              // SLOT 1: frame 0 thumbnail: hero mid-reaction beside the absurd prop (set.tsx ShockProp)
     S.thumb = true;
@@ -64,8 +63,7 @@ export function stage(f: number): Stage {
       const waits = (t: number): Beat[] => [[t || -8, 'neutral', {...cr, expr: 'neutral'}], [t + 34, 'armsCrossed', {expr: 'neutral'}], [t + 66, 'neutral', {...cr, expr: 'smirk'}]];
       const answers = (t: number): Beat[] => [[t, 'neutral', {...cr, expr: 'neutral'}], [t + 18, 'shrug', {aL: OUT, aR: CR, hL: 'open', hR: 'fist', expr: 'neutral'}], [t + 52, 'handOnChest', {aL: CR, expr: 'smug'}]];
       // bodyYaw = both bodies turned ~30 deg toward each other (hero screen left, tall coat right); gaze adds the head turn + eyes
-      // the scarf drapes still here: the indoor draught blows its tail out of the left frame edge in this framing
-      P.push(hero({act: 'idle', talk: heroSpeaks, gaze: faceS, bodyYaw: TALK_YAW, scarf: {side: -1, wind: {strength: 0}}, beats: beats(at, [...asks(0), ...hears(L2), ...asks(L3), ...hears(L4)])}));
+      P.push(hero({act: 'idle', talk: heroSpeaks, gaze: faceS, bodyYaw: TALK_YAW, beats: beats(at, [...asks(0), ...hears(L2), ...asks(L3), ...hears(L4)])}));
       P.push(side({act: 'idle', talk: !heroSpeaks, gaze: faceH, bodyYaw: -TALK_YAW, beats: beats(at, [...waits(0), ...answers(L2), ...waits(L3), ...answers(L4)])}));
       break;
     }
