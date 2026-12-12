@@ -54,7 +54,7 @@ export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp
 
 // ============================================================== TRASH (instanced bags on a cone)
 type Blob = {p: V3; s: V3; r: V3; c: string};
-const TRASH = ['#101216', '#15171c', '#1a1d23', '#20242b', '#262b33', '#2b313b', '#33403a', '#3a3a3a', '#4a3f33', '#5b5a52', '#6a3b36'];
+const TRASH = ['#5d6573', '#4f5a68', '#6b7280', '#566456', '#7a7566', '#8a8f99', '#4a5262', '#6a5a4a'];
 /** bags / boxes / bottles over a frustum: centre (x,z), base radii, height, top radius (plateau), n pieces */
 const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: number, n: number, seed: number, palette = TRASH): Blob[] => {
   const out: Blob[] = [];
@@ -94,7 +94,8 @@ const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
-const BAG_COLS = ['#7d8aa3', '#6f8a78', '#8f8a78', '#8e8e9a', '#5f6f8c'];   // flat cartoon bag colours (real bags are black = unreadable)
+const BAG_COLS = ['#8a93a3', '#7f9187', '#a09a8a', '#a7aab4', '#76829a', '#c9ccd2'];
+const junkTune = (id: string, i: number) => /bag/.test(id) ? [{match: /./, color: BAG_COLS[i % BAG_COLS.length], noMap: true, roughness: 0.9, envIntensity: 0.4}] : id.startsWith('cardboard') ? [{match: /./, color: '#b39a72', noMap: true, roughness: 0.95}] : undefined;   // flat cartoon bag colours (real bags are black = unreadable)
 const REAL_JUNK: [string, number, number][] = [['trashbag', 0.5, 1.9], ['compost_bag_02', 0.2, 2.0], ['compost_bags', 0.1, 1.6], ['cardboard_box_01', 0.12, 1.9], ['old_tyre', 0.08, 1.8]];
 /** the heap: a dark frustum core + procedural filler + ~240 REAL Poly Haven bags / boxes / tyres on its surface. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
@@ -107,7 +108,7 @@ export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
   return (<group position={[PILE_C[0], 0, PILE_C[2]]} rotation={[0, 0, shift]}>
     <mesh position={[0, PILE_TOP / 2, 0]} scale={[1, 1, 0.575]} material={std('#20232b', {roughness: 1})} castShadow><cylinderGeometry args={[0.95, 4.7, PILE_TOP, 20]} /></mesh>
     <Instanced items={items} />
-    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={/bag/.test(r.id) ? [{match: /./, color: BAG_COLS[i % 5], noMap: true, roughness: 0.9, envIntensity: 0.4}] : undefined} />)}
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} />)}
   </group>);
 };
 
@@ -248,7 +249,7 @@ export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => 
     <Box p={[0, -0.05, 0.08]} s={[150, 0.12, 0.3]} m={M.concrete} shadow={false} />
     {[-6, 3.4, 10].map((x, i) => <Lamp key={i} x={x} z={i === 0 ? 3.4 : 3.2} />)}
     {[-3.4, 7.6, 12.4].map((x, i) => <Cyl key={i} p={[x, 0.22, 0.45]} r={0.2} h={0.44} m={M.dark} />)}
-    {[[-5, 6.4], [-4.4, 6.5], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} />)}
+    {[[-5, 6.4], [-4.4, 6.5], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} tune={[{match: /./, color: '#a67c4e', noMap: true}]} />)}
     <Model url={PHM('Barrel_01')} position={[-7.5, 0, 5.4]} scale={1.3} /><Model url={PHM('Barrel_01')} position={[-8.6, 0, 6.2]} scale={1.3} />
     <Model url={PHM('metal_trash_can')} position={[7.4, 0, 6.2]} />
     <Model url="assets/models/polyhaven/lifebuoy/lifebuoy_1k.gltf" position={[3.2, 0.1, 6.8]} rotationY={0.6} scale={1.4} />
@@ -388,7 +389,7 @@ export const Mound: React.FC = () => {
   const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 70, 61, ['#6f6c66', '#8b8a86', '#5b5a56', '#3b3a38', '#7a6f5c', '#4a5a42']), []);
   const real = useMemo(() => blobs(0, 0, 3.9, 2.7, 2.3, 0.45, 80, 91).map((b, i) => ({id: ['trashbag', 'compost_bag_02', 'cardboard_box_01', 'trashbag'][i % 4], p: b.p, yaw: b.r[1], sc: 1.5 + hash(i * 2.3) * 0.7})), []);
   return (<group position={MOUND_P}>
-    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} />)}
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} />)}
     <mesh position={[0, 1.1, 0]} scale={[1, 1, 0.69]} material={M.ash}><cylinderGeometry args={[0.8, 3.8, 2.2, 18]} /></mesh><Instanced items={items} />
     {[[-3.6, 1.6], [-3.0, 2.2], [4.2, 1.2]].map(([x, z], i) => <Cyl key={i} p={[x, 0.45, z]} r={0.32} h={0.9} m={std(['#2f5a8a', '#8a2f2a', '#3f6b52'][i])} />)}
     <group position={[3.9, 0, 2.2]} rotation={[0, -0.6, 0]}><Box p={[0, 0.7, 0]} s={[2.4, 0.8, 1.5]} m={M.yellow} /><Box p={[0.3, 1.3, 0]} s={[1.2, 0.8, 1.3]} m={M.yellow} /><Box p={[-1.4, 0.5, 0]} s={[0.2, 0.9, 1.9]} m={M.steel} /><Box p={[0, 0.25, 0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /><Box p={[0, 0.25, -0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /></group>
