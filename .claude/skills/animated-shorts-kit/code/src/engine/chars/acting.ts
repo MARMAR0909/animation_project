@@ -52,6 +52,8 @@ export type Beat = [number, PoseName | KeyPose, BeatOpts?];
 export type BeatTrack = {at: number; keys: Beat[]; smear?: number};
 /** STUDIO V5 smear frames: video-wide strength (cast.ts: SMEAR.amount = 0 turns them off, 1.3 = stronger) */
 export const SMEAR = {amount: 1};
+/** HOLD SIZE (opt-in, video-wide like SMEAR): drift = how far a held pose's head tilts / body sinks while it holds (1 = the old hair-width) */
+export const HOLD_STYLE = {drift: 1};
 /** a faint copy of an arm a frame or two behind a fast snap (drawn by the 3D bodies; the 2D card rig only gets the stretch) */
 export type SmearGhost = {a: Arm; st: number; dz: number; o: number};
 /** PersonP.beats helper: key times are frames after `at` (usually the shot start: f - lf, or SHOT_START.sXX) */
@@ -304,8 +306,8 @@ export function applyBeats<P extends PoseLike>(p: P, tr: BeatTrack, f: number, s
     const u = (t - t0) / d, w = weight(u, k.ease, k.ant ?? 0.12);
     let v = from + (T[i][c] - from) * w;
     // moving hold: after landing, a slow drift (head tilt + a touch of sink) instead of any loop
-    if (u > 1 && c === 25) v += (k.drift ?? 1) * sgn * 0.022 * sm((t - t0 - d) / 50);
-    if (u > 1 && c === 23) v -= (k.drift ?? 1) * 0.006 * sm((t - t0 - d) / 60);
+    if (u > 1 && c === 25) v += (k.drift ?? 1) * HOLD_STYLE.drift * sgn * 0.022 * sm((t - t0 - d) / 50);
+    if (u > 1 && c === 23) v -= (k.drift ?? 1) * HOLD_STYLE.drift * 0.006 * sm((t - t0 - d) / 60);
     return v;
   };
   const seg = (t: number) => { let ii = 0; while (ii + 1 < K.length && K[ii + 1][0] <= t) ii++; return ii; };

@@ -27,7 +27,7 @@ const sorted = (b: Beat[]): Beat[] => {
     const nx = k[i + 1];
     if (nx && nx[0] - e[0] > 40 && e[0] > 0) {
       const gap = nx[0] - e[0], n = gap > 90 ? 2 : 1;
-      for (let j = 1; j <= n; j++) { side = -side; out.push([e[0] + Math.round((gap * j) / (n + 1)) - 6, {tilt: 0.07 * side, lean: 0.04 * side, hy: 0.02 * side} as any, {ease: 'smooth', d: 22, drift: 2}]); }
+      for (let j = 1; j <= n; j++) { side = -side; out.push([e[0] + Math.round((gap * j) / (n + 1)) - 6, {tilt: 0.12 * side, lean: 0.07 * side, hy: 0.035 * side} as any, {ease: 'smooth', d: 22, drift: 2}]); }
     }
   });
   return out;
