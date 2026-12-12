@@ -25,7 +25,8 @@ import * as THREE from 'three';
 import {CHAR_MODEL, type CharModel} from './NoxbitCharacter';
 import type {Look, View, HandK, PartTex} from '../chars_full/charparts';
 import type {Pose} from '../chars_full/rig';
-import {talkMouthTex, jawScale} from './mouths';   // full Rhubarb mouth set (navy ink)
+import {talkMouthTex, jawScale} from './mouths';
+import {toonMouthTex} from './toonMouths';   // TOON CAST: small simple mouths   // full Rhubarb mouth set (navy ink)
 import {noodleHang, STRIDE, setStrideOutline} from '../chars/stride';
 import {toonOf, type ToonStyle} from './toonStyle';   // TOON CAST (CLAUDE.md s15): per-character look on the cartoon build   // round 5: arms hang close to the body; toe-out
 
@@ -579,7 +580,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
         return <Part key={`e${s}`} p={eyeTex(e.shape, e.lid, s, s < 0)} x={x + eyeX} y={-0.004} z={0.001 * zl} sx={FS} sy={FS} />; })}
       {sides.map((s) => { const [yi, yo, pin] = browAt(s), x = side ? 0.035 : s * (EX - pin), ang = Math.atan2(yo - yi, 0.05) * (side ? 1 : s);
         return <group key={`b${s}`} position={[x + p.look * 0.014, 0.071 + (yi + yo) / 2 + lift, 0.0015 * zl]} rotation={[0, 0, ang]}><Part p={browTexN()} sx={(side ? -1 : s) * FS} sy={FS} /></group>; })}
-      <Part p={p.mv ? talkMouthTex(p.mv, P.mouthK) : P.mouth} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.114} z={0.001 * zl} sx={FS} sy={FS * (p.mv ? jawScale(p.mv, p.jaw) : 1)} />
+      <Part p={TS ? toonMouthTex(p.mv ? 'T' + p.mv : P.mouthK ?? 'line') : p.mv ? talkMouthTex(p.mv, P.mouthK) : P.mouth} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.114} z={0.001 * zl} sx={FS} sy={FS * (p.mv ? jawScale(p.mv, p.jaw) : 1)} />
       {TS?.tache && <Part p={tacheTex()} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.078} z={0.0016 * zl} sx={side ? 0.6 : 1} />}
       {TS?.specs && <Part p={specsTex()} x={eyeX * 0.6 + (side ? 0.035 : 0)} y={-0.004} z={0.002 * zl} sx={side ? 0.5 : 1} />}
     </group>);
