@@ -58,7 +58,7 @@ export const BARGE_H: V3 = H([0, 2.2, -3.9]);               // centre of the bar
 /** the harbour official stands on the quay with the clipboard (s02 hands the rent paper, s05 stamps NO) */
 export const OFFICIAL_P: V3 = H([-2.4, 0, 3.2]);
 export const CLIPBOARD_P: V3 = H([-2.0, 1.28, 3.55]);        // chest height, in front of the official's right hand
-export const QUAY_NOODLE_P: V3 = H([2.6, 0, 1.6]);
+export const QUAY_NOODLE_P: V3 = H([-0.5, 0, 2.1]);
 /** reporters: a crowd along the quay (s05) */
 export const CROWD_C: V3 = H([11.0, 0, 6.5]);
 export const HELI_C: V3 = H([4, 10.5, -17]);                 // news helicopters hover above the water beyond the barge
@@ -72,6 +72,7 @@ export const TOP_S: V3 = S(TOP_LOCAL);
 export const BARGE_S: V3 = S([0, 2.2, -3.9]);
 export const SCOREBOARD_S: V3 = S(BOARD_LOCAL);
 export const DECK_NOODLE_S: V3 = S([3.9, 0, -1.8]);
+export const BOARD_NOODLE_S: V3 = S([5.2, 0, -1.5]);   // s06: close to the scoreboard so both fit one MS
 /** the route chart pinned to the wheelhouse (s08 povProp) */
 export const MAP_S: V3 = S([5.4, 1.55, -2.42]);
 export const CAT_S: V3 = S(CAT_LOCAL);

@@ -49,7 +49,7 @@ export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp
 
 // ============================================================== TRASH (instanced bags on a cone)
 type Blob = {p: V3; s: V3; r: V3; c: string};
-const TRASH = ['#15171c', '#1c1f26', '#23262e', '#2b313b', '#3a4252', '#4a3f33', '#5a4630', '#6b6f5a', '#7a2f2a', '#a8a291', '#2f5a52'];
+const TRASH = ['#101216', '#15171c', '#1a1d23', '#20242b', '#262b33', '#2b313b', '#33403a', '#3a3a3a', '#4a3f33', '#5b5a52', '#6a3b36'];
 /** bags / boxes / bottles over a frustum: centre (x,z), base radii, height, top radius (plateau), n pieces */
 const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: number, n: number, seed: number, palette = TRASH): Blob[] => {
   const out: Blob[] = [];
@@ -63,14 +63,30 @@ const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: 
   }
   return out;
 };
+/** one shared bin-bag shape: a fat sack, pinched into a knotted neck, with creases (deterministic, built once) */
+const BAG_GEO = (() => {
+  const g = new THREE.SphereGeometry(0.5, 14, 11), p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const a = Math.atan2(z, x), rip = 1 + 0.09 * Math.sin(a * 5 + y * 9) + 0.05 * Math.sin(a * 9 - y * 5);
+    const pinch = y > 0.12 ? Math.max(0.42, 1 - (y - 0.12) * 1.5) : 1;           // neck
+    x *= rip * pinch; z *= rip * pinch; if (y > 0.4) y += 0.05;                   // the knot sticks up
+    p.setXYZ(i, x, y * (y < 0 ? 0.8 : 1), z);
+  }
+  g.computeVertexNormals(); return g;
+})();
 const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
-  const mesh = useMemo(() => {
-    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.55, metalness: 0.05}), items.length);
-    const d = new THREE.Object3D(), c = new THREE.Color();
-    items.forEach((b, i) => { d.position.set(...b.p); d.scale.set(...b.s); d.rotation.set(...b.r); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(b.c)); });
-    m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.frustumCulled = false; return m;
+  const meshes = useMemo(() => {
+    const mk = (geo: THREE.BufferGeometry, list: Blob[], rough: number) => {
+      const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color: '#ffffff', roughness: rough, metalness: 0.03}), Math.max(1, list.length));
+      const d = new THREE.Object3D(), c = new THREE.Color();
+      list.forEach((b, i) => { d.position.set(...b.p); d.scale.set(...b.s); d.rotation.set(...b.r); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(b.c)); });
+      m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.frustumCulled = false; return m;
+    };
+    const bags = items.filter((_, i) => i % 5 !== 4), junk = items.filter((_, i) => i % 5 === 4).map((b) => ({...b, c: ['#5e4d38', '#6b5d48', '#55524b', '#7d796d'][Math.floor(Math.abs(b.r[1]) * 3) % 4], s: [b.s[0] * 0.8, b.s[1] * 0.6, b.s[2] * 0.8] as V3}));
+    return [mk(BAG_GEO, bags, 0.32), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
   }, [items]);
-  return <primitive object={mesh} />;
+  return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
@@ -149,8 +165,9 @@ const mapTex = (step: number): THREE.CanvasTexture => {
   const pts: [number, number][] = [[300, 80], [345, 150], [380, 230], [430, 310], [470, 360], [520, 380], [470, 300], [420, 240], [350, 170], [300, 80]], k = step / 20;
   const L = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), tot = L.reduce((a, b) => a + b, 0);
   let run = 0; g.fillStyle = '#c4160c';
-  for (let d = 0; d < tot * k; d += 14) { let seg = 0, acc = d; while (seg < L.length - 1 && acc > L[seg]) { acc -= L[seg]; seg++; } const a = pts[seg], b = pts[seg + 1], u = acc / L[seg]; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 7, 0, Math.PI * 2); g.fill(); run = d; }
+  for (let d = 0; d < tot * k; d += 22) { let seg = 0, acc = d; while (seg < L.length - 1 && acc > L[seg]) { acc -= L[seg]; seg++; } const a = pts[seg], b = pts[seg + 1], u = acc / L[seg]; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 11, 0, Math.PI * 2); g.fill(); run = d; }
   g.fillStyle = '#0b1630'; g.beginPath(); g.arc(300, 80, 15, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffbe55'; g.beginPath(); g.arc(300, 80, 8, 0, Math.PI * 2); g.fill(); void run;
+  g.fillStyle = '#10213f'; g.font = '40px "Archivo Black", Impact, sans-serif'; g.textAlign = 'left'; g.fillText('NEW YORK', 30, 72); g.fillText('6,000 MILES', 150, 392); g.fillStyle = '#2d6a3a'; g.fillText('USA', 120, 230);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (MAP_TEX[step] = t);
 };
 export const RouteMap: React.FC<{f: number}> = ({f}) => {

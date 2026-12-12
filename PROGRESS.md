@@ -720,3 +720,8 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 
 ### Audio re-run at +15% (2026-12-12)
 - Voice 56.75 s (hard limit 58 ok; target 50-54 missed by 2.75 s, word trim optional). s08 window 31.87-36.75 s, cat cut at "garbage" + 0.08 s. Gates: gates.ts PASS hard=0; ext only LOUD (sandbox has no Windows ffmpeg, run locally). s07 two-shot push 1.03 -> 1.1 so the feet leave frame after the first second (TALK).
+
+### Visual pass 1 after the +15% preview contact sheet (2026-12-12)
+- Characters larger: s02 Noodle moved next to the official (`QUAY_NOODLE_P`), s04 `deckS` prop tightened onto the deckhand, s06 new `BOARD_NOODLE_S` next to the scoreboard, s03 pull-back lower (el 12, fov 36).
+- Trash heap: pinched-neck bin-bag geometry (`BAG_GEO`) + muted cardboard boxes, duller palette. s08 map: `pov` mode, labels NEW YORK / USA / 6,000 MILES, bolder route dots.
+- Still open: helicopters/reporters (s05 22 s), s04 flat water, 46 s landfill starburst, s11 wide landfill shot, optional 10-word trim. Gates: PASS hard=0 (ext: LOUD only, Windows).

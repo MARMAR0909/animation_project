@@ -7,7 +7,7 @@ import {PersonP} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {HERO, SIDE, HOST, HERO_FIT, SIDE_FIT, HOST_FIT} from './cast';
-import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, DECK_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
+import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, DECK_NOODLE_S, BOARD_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
 import {SHOT_START} from './timeline';
 import {wordF} from './cues';
 import {beats, REACT, type Beat} from '../../engine/chars/acting';
@@ -50,7 +50,7 @@ export function stage(f: number): Stage {
     }
     case 's06': {                                             // "Six states. Three countries. Even Belize said no." the board ticks to 9
       const bz = rel(wordF('s06', 'belize'));
-      P.push(hero({p: DECK_NOODLE_S, act: 'idle', turn: 0.1, punch: SHOT_START.s06 + bz + 2, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
+      P.push(hero({p: BOARD_NOODLE_S, act: 'idle', turn: 0.1, punch: SHOT_START.s06 + bz + 2, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
     }
     case 's07': {                                             // ANALOGY: a house party door, a leaky trash bag, "Mind if I leave this on your couch?"
       S.analogy = true;
