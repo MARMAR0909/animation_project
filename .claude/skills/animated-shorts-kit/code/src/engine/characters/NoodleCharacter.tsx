@@ -55,15 +55,22 @@ export const NOODLE_SK = {T: 0.33, S: 0.32, FH: 0.05, HX: 0.056, NECK: 0.30, HC:
 const TORSO = {neck: 0.07, sh: 0.19, waist: 0.1, r: 0.03, shDrop: 0.04, shR: 0.057, bulge: 0.007};
 /** NOODLE BUILD (opt-in, set once in cast.ts BEFORE anything renders; textures are cached on first use). 1 / 1 / 1 = the classic build,
  *  so older Shorts are unchanged. head = head size (the reference look: ~3 heads tall at 1.45), body = torso width, limbs = limb thickness,
- *  legs = leg length (0.8 = the short-legged reference build), hands / feet = mitt / shoe size.
+ *  legs = leg length (0.8 = the short-legged reference build), hands / feet = mitt / shoe size, round = head width (1.2 = a circle),
+ *  torso = torso height.
  *  His signature traits (cowlick, squint + glint, wedge torso, scarf, cyan shoes) stay; only the proportions change. */
-export const NOODLE_BUILD = {head: 1, body: 1, limbs: 1, legs: 1, hands: 1, feet: 1};
+export const NOODLE_BUILD = {head: 1, body: 1, limbs: 1, legs: 1, hands: 1, feet: 1, round: 1, torso: 1, neck: 1, bean: 0};
 export const setNoodleBuild = (b: Partial<typeof NOODLE_BUILD>) => {
   Object.assign(NOODLE_BUILD, b);
-  const h = NOODLE_BUILD.head, w = NOODLE_BUILD.body, S = NOODLE_SK as Record<string, number>;
-  S.RX = 0.142 * h; S.RY = 0.172 * h; S.HC = 0.224 + 0.172 * (h - 1); S.FK = 0.78 * h; S.CURL = 0.095 * h;
-  S.SX = 0.197 * w; S.HX = 0.056 * w; S.TR = 0.16 * w; S.T = 0.33 * NOODLE_BUILD.legs; S.S = 0.32 * NOODLE_BUILD.legs;
-  Object.assign(TORSO, {neck: 0.07 * w, sh: 0.19 * w, waist: 0.1 * w, shR: 0.057 * w, bulge: 0.007 * w});
+  const B = NOODLE_BUILD, h = B.head, w = B.body, t = B.torso, S = NOODLE_SK as Record<string, number>;
+  // round = head width vs height (1 = the classic egg, ~1.2 = a circle); torso = torso height (neck, shoulders and arm roots move up with it)
+  // neck = the gap between the torso and the head (1 = classic 5 cm, 0 = the head sits ON the body, < 0 = it overlaps the collar)
+  S.RX = 0.142 * h * B.round; S.RY = 0.172 * h; S.HC = S.RY + 0.052 * B.neck; S.FK = 0.78 * h; S.CURL = 0.095 * h;
+  S.TOP = 0.30 * t; S.NECK = 0.30 * t; S.SY = 0.245 * t;
+  S.SX = 0.197 * w; S.HX = 0.056 * w; S.TR = 0.16 * w; S.T = 0.33 * B.legs; S.S = 0.32 * B.legs;
+  // bean = 0 the inverted wedge .. 1 a rounded bean (narrow rounded shoulders, full round belly: the reference cartoon body)
+  const m = (a: number, b: number) => (a + (b - a) * B.bean) * w;
+  Object.assign(TORSO, {neck: m(0.07, 0.085), sh: m(0.19, 0.155), waist: m(0.1, 0.17), r: m(0.03, 0.075), shR: m(0.057, 0.075), bulge: m(0.007, 0.02)});
+  S.SX = TORSO.sh + 0.007 * w; HALF = null;
 };
 type SkObj = Record<string, number | undefined>;
 /** every key a body skeleton may set. PX / PY (Clerk): scale of the hip-relative hand targets of the NOODLE_POSES (chars/acting), because
@@ -168,10 +175,11 @@ export function torsoHalfW(y: number): number {
   return y >= yB ? at(y) : at(yB) * Math.max(0, 1 - (yB - y) / 0.04);
 }
 setStrideOutline(torsoHalfW);
-const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 'side' ? 'side' : 'front'}:${col}`, 0.44, K.TOP + K.BOT + 0.06, 0.22, K.TOP + 0.03, 1100, (g) => {
+// the card is as wide as the build's shoulders (a fixed 0.44 m card clipped a wide torso flat at the sides)
+const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 'side' ? 'side' : 'front'}:${col}`, Math.max(0.44, 2 * TORSO.sh + 0.08), K.TOP + K.BOT + 0.06, Math.max(0.22, TORSO.sh + 0.04), K.TOP + 0.03, 1100, (g) => {
   const pts = torsoPts(view);
   path(g, pts); g.fillStyle = col; g.fill();
-  g.save(); path(g, pts); g.clip(); g.fillStyle = darker(col, 0.74); g.fillRect(-0.25, -0.03, 0.5, 0.1); g.restore();   // hem band
+  g.save(); path(g, pts); g.clip(); g.fillStyle = darker(col, 0.74); g.fillRect(-0.5, -0.03, 1, 0.1); g.restore();   // hem band
   path(g, pts); g.lineWidth = 0.015; g.strokeStyle = INK(); g.stroke();
 }), col);
 /** round 5: marks the torso card as the OUTFIT (its colour): the cinematic finish keeps it within +-10 % of that colour's saturation and

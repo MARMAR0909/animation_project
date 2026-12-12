@@ -541,7 +541,7 @@ function applyImpact(p: Pose, f: number, t: number | number[] | undefined, s: nu
   const d = trig(f, t, IMPACT_LEN); if (d < 0) return;
   const k = keyAt(IMP_KNOCK, d), hs = hash(s * 4.1) > 0.5 ? 1 : -1;
   p.sq *= sqK(keyAt(IMP_SQ, d)); p.tq *= sqK(keyAt(IMP_TQ, d)); crouchLegs(p, keyAt(IMP_CR, d), view);
-  const im = ACTION_STYLE.impact; p.hd += 0.14 * hs * k * Math.min(im, 2); p.x += 0.025 * hs * k * im * 2; p.brow -= 0.01 * pos(k);
+  const im = ACTION_STYLE.impact; p.hd += 0.14 * hs * k * Math.min(im, 2); p.x += 0.025 * hs * k * (im > 1 ? im * 2 : im); p.brow -= 0.01 * pos(k);
 }
 /** STUDIO V4 C4: eyebrow mood at frame f -> {k, from, t} (t = 0..1 blend from `from` to `k`); null = the expression's brows */
 export function browMoodAt(b: PersonP['brows'], f: number): {k: BrowMood; from: BrowMood; t: number} | null {

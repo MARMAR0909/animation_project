@@ -508,6 +508,9 @@ const crouchLegs = (p: Pose, c: number, view: View) => {
   if (view === 'side') for (const k of ['lL', 'lR'] as const) { const l = p[k]; p[k] = [l[0] + 0.5 * c, l[1] - 1.0 * c, l[2] + 0.5 * c, l[3]]; }
   else for (const k of ['lL', 'lR'] as const) { const l = p[k]; p[k] = [l[0] + 0.05 * c, l[1], l[2], Math.max(l[3], 0.32 * c)]; }   // front: knees toward the camera = the hips drop (ground solve)
 };
+import {ACTION_STYLE} from '../chars/actionStyle';   // video-wide jump / squash / hit size (leaf module: see there)
+export {ACTION_STYLE};
+const sqK = (v: number) => 1 + (v - 1) * ACTION_STYLE.squash;
 export const JUMP_LEN = 26;
 const JUMP_SQ: [number, number][] = [[0, 1], [4, 0.85], [6, 0.88], [8, 1.16], [12, 1.05], [16, 1], [18, 1.08], [20, 0.8], [23, 1.04], [26, 1]];
 const JUMP_TQ: [number, number][] = [[0, 1], [4, 0.9], [8, 1.08], [12, 1], [19, 1], [20, 0.88], [23, 1.03], [26, 1]];
@@ -516,8 +519,8 @@ const JUMP_ARM: [number, number][] = [[0, 0], [4, -0.25], [8, 1.15], [14, 0.8], 
 const JUMP_AIR = [7, 19];   // airborne frames (y > 0); touch-down + squash peak = trigger + 20
 function applyJump(p: Pose, f: number, t: number | number[] | undefined, view: View, held: boolean) {
   const d = trig(f, t, JUMP_LEN); if (d < 0) return;
-  p.sq *= keyAt(JUMP_SQ, d); p.tq *= keyAt(JUMP_TQ, d); crouchLegs(p, keyAt(JUMP_CR, d), view);
-  const u = (d - JUMP_AIR[0]) / (JUMP_AIR[1] - JUMP_AIR[0]); if (u > 0 && u < 1) { p.y += 0.3 * 4 * u * (1 - u); p.lookY += 0.012 * Math.sin(Math.PI * u); p.brow += 0.012; }
+  p.sq *= sqK(keyAt(JUMP_SQ, d)); p.tq *= sqK(keyAt(JUMP_TQ, d)); crouchLegs(p, keyAt(JUMP_CR, d), view);
+  const u = (d - JUMP_AIR[0]) / (JUMP_AIR[1] - JUMP_AIR[0]); if (u > 0 && u < 1) { p.y += ACTION_STYLE.jumpH * 4 * u * (1 - u); p.lookY += 0.012 * Math.sin(Math.PI * u); p.brow += 0.012; }
   if (held) return; const a = keyAt(JUMP_ARM, d);
   p.aL = [p.aL[0] + 0.95 * a, p.aL[1] + 0.3 * Math.abs(a), p.aL[2]]; p.aR = [p.aR[0] + 0.95 * a, p.aR[1] + 0.3 * Math.abs(a), p.aR[2]];
 }
@@ -529,8 +532,8 @@ const IMP_KNOCK: [number, number][] = [[0, 1], [3, -0.3], [7, 0.1], [11, 0], [16
 function applyImpact(p: Pose, f: number, t: number | number[] | undefined, s: number, view: View) {
   const d = trig(f, t, IMPACT_LEN); if (d < 0) return;
   const k = keyAt(IMP_KNOCK, d), hs = hash(s * 4.1) > 0.5 ? 1 : -1;
-  p.sq *= keyAt(IMP_SQ, d); p.tq *= keyAt(IMP_TQ, d); crouchLegs(p, keyAt(IMP_CR, d), view);
-  p.hd += 0.14 * hs * k; p.x += 0.025 * hs * k; p.brow -= 0.01 * pos(k);
+  p.sq *= sqK(keyAt(IMP_SQ, d)); p.tq *= sqK(keyAt(IMP_TQ, d)); crouchLegs(p, keyAt(IMP_CR, d), view);
+  const im = ACTION_STYLE.impact; p.hd += 0.14 * hs * k * Math.min(im, 2); p.x += 0.025 * hs * k * (im > 1 ? im * 2 : im); p.brow -= 0.01 * pos(k);
 }
 /** STUDIO V4 C4: eyebrow mood at frame f -> {k, from, t} (t = 0..1 blend from `from` to `k`); null = the expression's brows */
 export function browMoodAt(b: PersonP['brows'], f: number): {k: BrowMood; from: BrowMood; t: number} | null {
