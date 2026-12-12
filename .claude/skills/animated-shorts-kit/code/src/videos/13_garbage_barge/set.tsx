@@ -14,7 +14,7 @@ import {CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, a
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {wordF} from './cues';
-import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin} from './world';
+import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin, FlatGround} from './world';
 import {SUPPORT_COLOURS} from './cast';
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
@@ -52,9 +52,9 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
       <PartyDress f={f} />
       <VolumetricSunbeam from={add(here, [2.6, 2.6, -1.4])} to={add(here, [0.4, 0, 0.2])} width={0.9} spread={1.5} shafts={4} intensity={0.22} color="#7aa8ff" frame={f} />
     </>}
-    {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><Incinerator f={f} /></>}
+    {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><FlatGround at={here} color="#6d6460" size={40} /><Incinerator f={f} /></>}
     {kit === 'autumnPark' && <>
-      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><Mound /><Bin />
+      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><FlatGround at={here} color="#4f8a62" /><Mound /><Bin />
     </>}
     {st.story.cat && <NoxbitCat position={CAT_P} rotationY={-0.5} scale={0.75} />}
   </>);

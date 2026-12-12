@@ -241,7 +241,7 @@ const Landfill: React.FC = () => {
   </group>);
 };
 export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => {
-  const quay = usePBRMaterial(PBR.COBBLE, [150 / 2.2, 45 / 2.2], {tint: '#b9b0a2', envIntensity: 0.5, roughness: 0.9});
+  const quay = useMemo(() => new THREE.MeshStandardMaterial({color: '#8c7b6c', roughness: 1, metalness: 0}), []);   // flat cartoon paving (was photo cobble)
   const O = HARBOUR_O, shift = shot === 's01' && f >= 52 ? Math.exp(-(f - 52) / 7) * Math.sin((f - 52) * 1.1) * 0.012 : 0, g = hookGull(f);
   return (<group position={O}>
     <Sea f={f} amp={0.12} color="#25507c" />
@@ -400,3 +400,8 @@ export const Bin: React.FC = () => (<group position={BIN_P}>
   <Cyl p={[0, 0.45, 0]} r={0.3} r2={0.34} h={0.9} m={M.steel} /><Cyl p={[0, 0.93, 0]} r={0.36} h={0.07} m={M.dark} /><mesh position={[0, 0.05, 0]} scale={[1.2, 0.2, 1.2]} material={std('#3a3f48')}><dodecahedronGeometry args={[0.3, 0]} /></mesh>
   <ContactAO position={[0, 0, 0]} size={[0.9, 0.9]} />
 </group>);
+
+/** a flat cartoon ground laid just over a realistic kit floor (park lawn / alley) so it matches the inked cast */
+export const FlatGround: React.FC<{at: [number, number, number]; color: string; size?: number}> = ({at, color, size = 80}) => (
+  <mesh position={[at[0], 0.03, at[2]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[size, size]} /><meshStandardMaterial color={color} roughness={1} metalness={0} /></mesh>
+);
