@@ -11,12 +11,12 @@ import {NoxbitPillHUD, makeThumbnail, SpeedLines, RadialStarburst, VolumetricSun
 import {ActionFX} from '../../engine/noxbit/ActionFX';   // dust on jump landings, impact stars on hits
 import {StickCrowd} from '../../engine/environment/StickCrowd';
 import {THUMBNAIL, ANALOGY, SHOT_START} from './timeline';
-import {MOUND_P, CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, OFFICIAL_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
+import {parkWalk, DROP, MOUND_P, CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, OFFICIAL_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {BurstHit, burstSfx} from '../../engine/noxbit/BurstHit';
 import {wordF} from './cues';
-import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin, FlatGround} from './world';
+import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin, FlatGround, ParkGround, Dog, Leash} from './world';
 import {SUPPORT_COLOURS, SIDE} from './cast';
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
@@ -58,7 +58,9 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     </>}
     {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><FlatGround at={here} color="#6d6460" size={40} /><Incinerator f={f} /></>}
     {kit === 'autumnPark' && <>
-      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><FlatGround at={here} color="#4f8a62" /><Mound /><Bin />
+      <CINE_KITS.autumnPark.Set f={f} cam={cam} /><ParkGround at={here} /><Mound /><Bin />
+      {(() => { const w = parkWalk(f, SHOT_START.s11), u = w.dir, n: [number, number] = [-u[1], u[0]], d = add(w.p, [u[0] * 0.75 + n[0] * 0.55, 0, u[1] * 0.75 + n[1] * 0.55]);
+        return <><Dog f={f} p={d} yaw={Math.atan2(-u[1], u[0])} /><Leash a={add(w.p, [n[0] * 0.3 + u[0] * 0.1, 0.7, n[1] * 0.3 + u[1] * 0.1])} b={add(d, [u[0] * 0.27, 0.47, u[1] * 0.27])} /></>; })()}
       {/* the mound sits in the low sun's shadow: a soft cool fill so its bags read instead of going navy */}
       <pointLight position={add(MOUND_P, [0.5, 3.2, 5.5])} intensity={18} distance={16} decay={1.3} color="#dfe6ff" />
     </>}
@@ -84,4 +86,5 @@ void HARBOUR_O;
 /** every body action gets its sound (jump whoosh + landing thud, impact thud + pop, head-overlay pops): engine audio/sfxSync actionTriggers */
 export const ACTION_SFX = true;
 /** the burst hits' pop + sting (real frames) */
-export const SFX_EVENTS = [...burstSfx(PUNCH.belize), ...burstSfx(PUNCH.exact)];
+export const SFX_EVENTS = [...burstSfx(PUNCH.belize), ...burstSfx(PUNCH.exact),
+  {frame: SHOT_START.s03 + DROP.t0, sound: 'whoosh', gainDb: -11}, {frame: SHOT_START.s03 + DROP.land, sound: 'thud', gainDb: -3}];   // E: the bag drop (story = real frames)

@@ -30,7 +30,19 @@ export type ToonStyle = {
   tache?: string;          // moustache colour
   specs?: string;          // glasses frame colour
   mitt?: string;           // hands (default = skin)
+  /** CLOTH: painted fabric volume for this person (merged over setToonCloth's default); unset + no default = the flat look */
+  cloth?: ToonCloth;
 };
+/** CLOTH (opt-in, from Short #13 "make the clothes 3D like the references"): the costume reads as fabric over a round body instead of a
+ *  flat colour: `shade` soft round shading (lit centre, darker edges, the head's shadow on the shoulders; 0..1, ~0.5), `weave` a fine
+ *  cloth grain (0..1, ~0.5), `stitch` dashed seams (side seams, waistband, pocket, hat panels), raised pockets / belts / ties (a small drop
+ *  shadow), `print` an all-over pattern on the top (dots / stripes / check, in `col`). Shorts that never call setToonCloth are unchanged. */
+export type ToonCloth = {shade?: number; weave?: number; stitch?: boolean; print?: {kind: 'dots' | 'stripes' | 'check'; col: string}};
+export const TOON_CLOTH: {all: ToonCloth | null} = {all: null};
+/** cast.ts: the cloth look for every toon person (each can add / override with its own `cloth`) */
+export const setToonCloth = (c: ToonCloth | null) => { TOON_CLOTH.all = c; };
+/** the cloth in effect for a style (null = flat) */
+export const clothOf = (s: ToonStyle | null): ToonCloth | null => (!s ? null : s.cloth || TOON_CLOTH.all ? {...(TOON_CLOTH.all ?? {}), ...(s.cloth ?? {})} : null);
 export const TOON: Record<string, ToonStyle> = {};
 /** cast.ts: give `who` its toon look (call once per character, before anything renders) */
 export const setToon = (who: string, s: ToonStyle) => { TOON[who] = s; };

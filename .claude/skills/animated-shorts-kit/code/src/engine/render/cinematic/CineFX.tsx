@@ -151,11 +151,25 @@ export type ModelProps = {url: string; position?: V3; rotationY?: number; scale?
   toon?: {shade?: number; sat?: number};
   /** hide meshes whose name matches (e.g. a second variant packed in the same file) */
   hide?: RegExp;
+  /** OPTIONAL ink outline (inverted hull): `w` metres wide in world space, so a pile of models reads as separate objects next to the inked
+   *  cast. Default off. */
+  ink?: {w: number; color?: string};
+};
+const HULL = new Map<string, THREE.MeshBasicMaterial>();
+/** back-face shell pushed out along the normals by `w` (object units): the classic toon outline. Cached per width + colour. */
+export const hullMat = (w: number, color = '#1B2340'): THREE.MeshBasicMaterial => {
+  const k = `${w.toFixed(4)}:${color}`; let m = HULL.get(k);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({color, side: THREE.BackSide, toneMapped: false});
+    m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed += normalize(normal) * ${w.toFixed(5)};`); };
+    m.customProgramCacheKey = () => 'hull' + k; m.userData.cine = true; HULL.set(k, m);
+  }
+  return m;
 };
 /** video-wide model style (set once in a story's cast.ts / look.ts, like SMEAR.amount): toon = cel-shade EVERY <Model> (kit props too)
  *  unless a Model passes its own toon. Default {} = the old photographic look, so Shorts #1-#13 are unchanged. */
 export const MODEL_STYLE: {toon?: {shade?: number; sat?: number}} = {};
-export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotationY = 0, scale, scale3, fit, axis, ground = true, shadows = true, tune = [], envIntensity, hide, toon: toonProp}) => {
+export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotationY = 0, scale, scale3, fit, axis, ground = true, shadows = true, tune = [], envIntensity, hide, toon: toonProp, ink}) => {
   const toon = toonProp ?? MODEL_STYLE.toon;
   const gltf = useAsset(url);
   const {obj, s, oy} = useMemo(() => {
@@ -192,8 +206,13 @@ export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotation
     const box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3());
     const ext = axis ? sz[axis] : Math.max(sz.x, sz.z);
     const s = scale ?? (fit ? fit / Math.max(1e-6, ext) : 1);
+    if (ink) {   // inverted hull on every mesh (width in world metres: divide by the model scale and the mesh's own world scale)
+      obj.updateMatrixWorld(true); const meshes: any[] = []; obj.traverse((o: any) => { if (o.isMesh && o.geometry?.attributes?.normal) meshes.push(o); });
+      for (const o of meshes) { const ws = new THREE.Vector3(); o.getWorldScale(ws); const h = new THREE.Mesh(o.geometry, hullMat(ink.w / Math.max(1e-4, s * (ws.x + ws.y + ws.z) / 3), ink.color));
+        h.castShadow = false; h.receiveShadow = false; h.userData.hull = true; o.add(h); }
+    }
     return {obj, s, oy: ground ? -box.min.y * s : 0};
-  }, [gltf, scale, fit, axis, ground, shadows, envIntensity, toon?.shade, toon?.sat]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gltf, scale, fit, axis, ground, shadows, envIntensity, toon?.shade, toon?.sat, ink?.w, ink?.color]);   // eslint-disable-line react-hooks/exhaustive-deps
   const k = scale3 ?? [1, 1, 1];
   return <group position={[position[0], position[1] + oy * k[1], position[2]]} rotation={[0, rotationY, 0]} scale={[s * k[0], s * k[1], s * k[2]]}><primitive object={obj} /></group>;
 };

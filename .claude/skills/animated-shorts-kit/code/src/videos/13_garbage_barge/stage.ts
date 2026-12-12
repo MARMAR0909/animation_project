@@ -6,8 +6,8 @@ import {autoGaze, autoListen} from '../../engine/core/staging';
 import {PersonP} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
-import {HERO, SIDE, HOST, HERO_FIT, SIDE_FIT, HOST_FIT} from './cast';
-import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, QUAY_TALK_P, DECK_NOODLE_S, BOARD_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
+import {HERO, SIDE, HOST, HERO_FIT, SIDE_FIT, HOST_FIT, GUESTS, DOCKERS, WALKER, EXTRA_FIT} from './cast';
+import {parkWalk, HELI_C, BAG_DROP_H, add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, QUAY_TALK_P, DECK_NOODLE_S, BOARD_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
 import {SHOT_START, WORDS} from './timeline';
 import {wordF, shotEnd} from './cues';
 // DIRECTING KIT face track: the face changes on the stressed words (about once a second), the mood per shot [hero, official]
@@ -86,7 +86,7 @@ export function stage(f: number): Stage {
       const faceH: V3 = [PARTY_HERO[0], 1.6, PARTY_HERO[2]], away: V3 = [PARTY_HERO[0] + 2.4, 1.6, PARTY_HERO[2] + 1.2];
       const hf = f - at, hostGaze = hf >= couch - 10 && hf < couch - 3 ? away : faceH;
       P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
-      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, jump: at + couch - 2, fx: {k: 'redFace', at: at + couch + 4, dur: 40}, brows: {k: 'furrow', at: at + couch}, beats: beats(at, sorted(hostKeys))})); break;
+      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, impact: at + couch - 2, fx: {k: 'redFace', at: at + couch + 4, dur: 40}, brows: {k: 'furrow', at: at + couch}, beats: beats(at, sorted(hostKeys))})); break;
     }
     case 's08': {                                             // five months, six thousand miles (route map), the garbage cooks in the sun (the cat watches from the pile)
       S.cat = true;
@@ -107,6 +107,34 @@ export function stage(f: number): Stage {
     }
     default: {                                                // s13: back on the pile at the harbour = the s01 frame-1 pose (LOOP); the camera ends on s01's first key
       P.push(hero({p: TOP_H, act: 'idle', expr: 'smug', jump: A(30), beats: b([[-8, 'neutral', {expr: 'surprised'}], [34, 'recoil', {expr: 'surprised', d: 6}], [66, 'handsOnHips', {expr: 'smug', d: 14, ease: 'smooth'}]])}));
+    }
+  }
+  // ---- EXTRAS (competitor review: their scenes always have people behind the leads). bg: true = no dialogue / ALIVE rules, culled far away;
+  // each still acts on beats (pose snaps + held drift) and looks at something, so nobody is a statue.
+  const ext = (who: string, p: V3, seed: number, keys: Beat[], gaze: PersonP['gaze'], rest: Partial<PersonP> = {}): PersonP =>
+    ({who: who as any, ...EXTRA_FIT, p, view: 'front', seed, bg: true, act: 'idle', gaze, beats: b(keys), ...rest});
+  const face = (q: V3, h = 1.55): V3 => [q[0], h, q[2]];
+  if (f >= 0.5) {
+    const H0 = HARBOUR_O, Hp = (x: number, z: number): V3 => [H0[0] + x, 0, H0[2] + z];
+    if (s.name === 's02') {       // the dock workers behind the talk: one stacks crates, one coils a rope and watches the official
+      P.push(ext(DOCKERS[0], Hp(-3.6, 1.7), 21, [[-8, 'crouch', {expr: 'tired'}], [46, 'neutral', {expr: 'neutral'}], [92, 'crouch', {expr: 'tired'}], [140, 'rubNeck', {expr: 'tired'}]], face(Hp(-4.7, 1.45), 0.4)));
+      P.push(ext(DOCKERS[1], Hp(-2.5, 0.95), 22, [[-8, 'handsOnHips', {expr: 'neutral'}], [60, 'scratchHead', {expr: 'worried'}], [120, 'armsCrossed', {expr: 'smirk'}]], face(OFFICIAL_P, 1.6)));
+    } else if (s.name === 's03' && lf >= 38) {   // after the deck-level bag insert (first 1.25 s): a worker waves the barge off with the hero
+      P.push(ext(DOCKERS[0], Hp(0.55, 0.95), 21, [[-8, 'neutral', {expr: 'neutral'}], [40, 'wave', {expr: 'happy'}], [86, 'handsOnHips', {expr: 'smug'}]], face(BAG_DROP_H, 0.6)));   // right of the hero, out of the deck-level insert
+    } else if (s.name === 's05') {   // they watch the stamps, then the helicopters
+      const hf = rel(wordF('s05', 'helicopters'));
+      P.push(ext(DOCKERS[0], Hp(-3.7, 1.6), 21, [[-8, 'armsCrossed', {expr: 'neutral'}], [hf, 'pointUp', {expr: 'surprised'}], [hf + 50, 'handsOnHips', {expr: 'worried'}]], lf < hf ? face(OFFICIAL_P, 1.4) : HELI_C));
+      P.push(ext(DOCKERS[1], Hp(-0.35, 0.9), 22, [[-8, 'chin', {expr: 'neutral'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'scratchHead', {expr: 'worried'}]], lf < hf ? face(OFFICIAL_P, 1.4) : HELI_C));
+    } else if (s.name === 's07') {   // party guests chatting behind the door gag; they turn to the hero on "couch"
+      const couch = wordF('s07', 'couch') - SHOT_START.s07, see = lf >= couch - 10;
+      const gA: V3 = [PARTY_HERO[0] - 0.05, 0.013, PARTY_HERO[2] - 1.15], gC: V3 = [PARTY_HERO[0] + 0.55, 0.013, PARTY_HERO[2] - 1.3], gB: V3 = [PARTY_HERO[0] + 1.3, 0.013, PARTY_HERO[2] - 1.2];   // they peek out between / beside the pair's big heads
+      const atHero = face(PARTY_HERO, 1.5);
+      P.push(ext(GUESTS[0], gA, 31, [[-8, 'pointAt', {expr: 'happy'}], [52, 'laughing', {expr: 'grin'}], [104, 'neutral', {expr: 'happy'}], [couch - 6, 'recoil', {expr: 'surprised'}]], see ? atHero : face(gC)));
+      P.push(ext(GUESTS[2], gC, 33, [[-8, 'armsCrossed', {expr: 'smug'}], [40, 'laughing', {expr: 'grin'}], [90, 'chin', {expr: 'neutral'}], [couch - 4, 'coverMouth', {expr: 'surprised'}]], see ? atHero : face(gA)));
+      P.push(ext(GUESTS[1], gB, 32, [[-8, 'handOnChest', {expr: 'happy'}], [60, 'neutral', {expr: 'neutral'}], [couch - 8, 'handsUp', {expr: 'surprised'}]], see ? atHero : face(gC)));
+    } else if (s.name === 's11' || s.name === 's12') {   // the dog walker on the park path
+      const w = parkWalk(f, SHOT_START.s11);
+      P.push({who: WALKER, ...EXTRA_FIT, p: w.p, view: 'front', seed: 41, bg: true, act: 'walk', walkStyle: 'stride', lf: f - SHOT_START.s11, gaze: add(w.p, [w.dir[0] * 2, 0.4, w.dir[1] * 2]), expr: 'happy'});
     }
   }
   const mood = f >= 0.5 ? FACE_MOOD[s.name] : undefined;

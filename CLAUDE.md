@@ -205,3 +205,9 @@ second), big chunky characters filling the frame, and 1-2 full-screen hits. `_te
    only: ~7 frames of coloured rays on the screen edges around a see-through window on the subject, with `burstSfx(frame)` in set.tsx
    `SFX_EVENTS`. Pair it with the crashZoom on the same frame.
 5. **Check stills, render in batches:** the user renders only when a big batch is done. Verify changes on 2-4 dev stills here first.
+6. **3D clothes + outlines (opt-in, from Short #13):** cast.ts `setToonCloth({shade: 0.6, weave: 0.55, stitch: true})` gives every toon
+   top and hat rounded shading, a fabric weave, stitched seams and a shoulder shadow; `setToon(who, {cloth: {print: {kind: 'dots' |
+   'stripes' | 'check', col}}})` adds a print. Check a still: glossy black models still read as blobs. Any `<Model>` or
+   instanced heap takes `ink={{w}}` = a navy outline shell, so bags and boxes read as separate objects.
+7. **Toon close-ups in dialogue:** a toon single needs the head at ~90 % of the frame width before the knees leave the frame (gate TALK),
+   so frame a punchline close-up as a CLOSE two-shot (hero's head ~55 %, the partner's head at the frame edge) instead.

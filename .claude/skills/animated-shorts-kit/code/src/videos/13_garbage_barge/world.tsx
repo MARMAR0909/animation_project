@@ -6,14 +6,14 @@ import type {V3} from '../../engine/core/clock';
 import {TOTAL} from '../../engine/core/clock';
 import {woodPlank, metalRivet, brickWall} from '../../engine/look/ProceduralMaterials';
 import {ContactAO} from '../../engine/environment/AmbientLife';
-import {Model as RawModel} from '../../engine/render/cinematic/CineFX';
+import {Model as RawModel, hullMat} from '../../engine/render/cinematic/CineFX';
 /** story-wide: every real model is cel-shaded so it sits with the inked Noodle cast instead of looking photographic */
 const Model: typeof RawModel = (p) => <RawModel toon={{shade: 0.62, sat: 1.0}} {...p} />;
 import {usePBRMaterial} from '../../engine/render/cinematic/WetGround';
 import {PBR, PHM, KEN} from '../../engine/kits/cine/assets';
 import {SHOT_START} from './timeline';
 import {wordF, boardCount, boardTicks} from './cues';
-import {BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, BIN_P, COUCH_P, PARTY_HERO, add} from './layout';
+import {PARK_PATH, BAG_DROP_L, DROP, BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, BIN_P, COUCH_P, PARTY_HERO, add} from './layout';
 
 /** deterministic hash -> [0,1) */
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -37,10 +37,27 @@ const Box: React.FC<{p: V3; s: V3; m: THREE.Material; r?: V3; shadow?: boolean}>
 const Cyl: React.FC<{p: V3; r: number; h: number; m: THREE.Material; r2?: number; rot?: V3; seg?: number}> = ({p, r, h, m, r2, rot, seg = 14}) => (<mesh position={p} rotation={rot} material={m} castShadow><cylinderGeometry args={[r2 ?? r, r, h, seg]} /></mesh>);
 
 // ============================================================== SEA
+/** cartoon water (competitor review: the flat blue sea filled 40 % of the frame): broad darker bands + rows of light wave crests.
+ *  Greyscale-ish map multiplied by the sea colour; tiles every 6.5 m. Built once. */
+let WAVE_T: THREE.CanvasTexture | null = null;
+const waveTex = (): THREE.CanvasTexture => {
+  if (WAVE_T) return WAVE_T;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d')!;
+  g.fillStyle = '#d4dbe2'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4; i++) { const y = i * 128 + 40; const gr = g.createLinearGradient(0, y - 40, 0, y + 40); gr.addColorStop(0, 'rgba(40,60,90,0)'); gr.addColorStop(0.5, 'rgba(40,60,90,0.32)'); gr.addColorStop(1, 'rgba(40,60,90,0)'); g.fillStyle = gr; g.fillRect(0, y - 40, 512, 80); }   // darker swell bands
+  g.lineCap = 'round';
+  for (let r = 0; r < 16; r++) for (let k = 0; k < 5; k++) {   // wave crests: short light arcs, staggered rows
+    const x = ((k * 104 + (r % 2) * 52 + hash(r * 7 + k) * 30) % 512), y = r * 32 + 10 + hash(r + k * 3) * 8, w = 26 + hash(r * 3 + k) * 26;
+    g.strokeStyle = `rgba(255,255,255,${0.55 + hash(k * 11 + r) * 0.3})`; g.lineWidth = 3.2;
+    for (const dx of [0, 512, -512]) { g.beginPath(); g.moveTo(x + dx - w / 2, y + 4); g.quadraticCurveTo(x + dx, y - 5, x + dx + w / 2, y + 4); g.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(80, 80); t.anisotropy = 8;
+  return (WAVE_T = t);
+};
 /** CPU-displaced wave plane: amp 0.12 (calm night) .. 0.34 (storm). The waterline sits at y = BARGE.hullY. */
 export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp = 0.14, color = '#1c3b5c'}) => {
   const geo = useMemo(() => { const g = new THREE.PlaneGeometry(520, 520, 104, 104); g.rotateX(-Math.PI / 2); return g; }, []);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({color, roughness: 0.2, metalness: 0.3, envMapIntensity: 1.1, emissive: new THREE.Color(color).multiplyScalar(0.3)}), [color]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({color: new THREE.Color(color).multiplyScalar(1.12), map: waveTex(), roughness: 0.2, metalness: 0.3, envMapIntensity: 1.1, emissive: new THREE.Color(color).multiplyScalar(0.3)}), [color]);
   useMemo(() => {
     const t = f / 30, p = geo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
@@ -80,7 +97,8 @@ const BAG_GEO = (() => {
   }
   g.computeVertexNormals(); return g;
 })();
-const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
+/** `ink` = an outline shell (object units of the unit bag: ~0.045 = 1-2 cm on a real bag), so the heap reads as separate bags, not one blob */
+const Instanced: React.FC<{items: Blob[]; ink?: number}> = ({items, ink}) => {
   const meshes = useMemo(() => {
     const mk = (geo: THREE.BufferGeometry, list: Blob[], rough: number) => {
       const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({color: '#ffffff', roughness: rough, metalness: 0.03}), Math.max(1, list.length));
@@ -88,14 +106,18 @@ const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
       list.forEach((b, i) => { d.position.set(...b.p); d.scale.set(...b.s); d.rotation.set(...b.r); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, c.set(b.c)); });
       m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.frustumCulled = false; return m;
     };
-    const bags = items.filter((_, i) => i % 5 !== 4), junk = items.filter((_, i) => i % 5 === 4).map((b) => ({...b, c: ['#40362a', '#4a4034', '#3d3b36', '#57534a'][Math.floor(Math.abs(b.r[1]) * 3) % 4], s: [b.s[0] * 0.8, b.s[1] * 0.6, b.s[2] * 0.8] as V3}));
-    return [mk(BAG_GEO, bags, 0.48), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
-  }, [items]);
+    const bags = items.filter((_, i) => i % 4 !== 3), junk = items.filter((_, i) => i % 4 === 3).map((b) => ({...b, c: ['#8a7556', '#9c8762', '#7a6a50', '#a39a85'][Math.floor(Math.abs(b.r[1]) * 3) % 4], s: [b.s[0] * 0.85, b.s[1] * 0.7, b.s[2] * 0.85] as V3}));   // boxes: dull tan cardboard (CLAUDE.md s14.3), clearly not bags
+    const out: THREE.InstancedMesh[] = [mk(BAG_GEO, bags, 0.48), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
+    if (ink) out.push(...out.map((m) => { const h = new THREE.InstancedMesh(m.geometry, hullMat(ink), m.count); h.instanceMatrix.copy(m.instanceMatrix); h.instanceMatrix.needsUpdate = true; h.count = m.count; h.frustumCulled = false; return h; }));   // ink: every bag / box its own outline
+    return out;
+  }, [items, ink]);
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 const BAG_COLS = ['#56606e', '#4b5e4f', '#e1e3dc', '#646c7a', '#3f4856', '#6d7a63'];   // bin-bag colours: slate, dark green, white (no pinks)
 const junkTune = (id: string, i: number) => /bag/.test(id) ? [{match: /./, color: BAG_COLS[i % BAG_COLS.length], noMap: true, roughness: 0.9, envIntensity: 0.4}] : id.startsWith('cardboard') ? [{match: /./, color: '#8a7556', noMap: true, roughness: 0.95}] : undefined;   // flat cartoon bag colours (real bags are black = unreadable)
+/** competitor review: the heap read as blobs; an ink outline on every bag / box / tyre makes each one a separate object */
+const JUNK_INK = {w: 0.012};
 const REAL_JUNK: [string, number, number][] = [['trashbag', 0.5, 1.9], ['compost_bag_02', 0.2, 2.0], ['compost_bags', 0.1, 1.6], ['cardboard_box_01', 0.12, 1.9], ['old_tyre', 0.08, 1.8]];
 /** the heap: a dark frustum core + procedural filler + ~240 REAL Poly Haven bags / boxes / tyres on its surface. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
@@ -107,8 +129,8 @@ export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
   }).filter((r) => !(Math.hypot(r.p[0] - 0.1, r.p[2] - 0.0) < 1.9 && r.p[1] > PILE_TOP - 1.6)), []);   // plateau + cat clear zone
   return (<group position={[PILE_C[0], 0, PILE_C[2]]} rotation={[0, 0, shift]}>
     <mesh position={[0, PILE_TOP / 2, 0]} scale={[1, 1, 0.575]} material={std('#20232b', {roughness: 1})} castShadow><cylinderGeometry args={[0.95, 4.7, PILE_TOP, 20]} /></mesh>
-    <Instanced items={items} />
-    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} />)}
+    <Instanced items={items} ink={0.05} />
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} ink={JUNK_INK} />)}
   </group>);
 };
 
@@ -240,15 +262,67 @@ const Landfill: React.FC = () => {
     <Box p={[10.5, 0.7, 4]} s={[3.4, 1.4, 1.7]} m={M.yellow} /><Box p={[8.6, 1.1, 4]} s={[1.3, 1.1, 1.6]} m={M.white} />
   </group>);
 };
+// ---- QUAY DRESSING (competitor review: the plain quay filled ~35 % of the frame). Weathered grey timber deck (planks, seams, nail
+// heads, stains), a yellow safety edge, a hatched loading bay, mushroom bollards with mooring ropes to the barge, rope coils, crate stacks.
+let PLANK_T: THREE.CanvasTexture | null = null;
+const plankTex = (): THREE.CanvasTexture => {
+  if (PLANK_T) return PLANK_T;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d')!;
+  const cols = ['#7e7a72', '#77736b', '#868178', '#706c65', '#7b766d'];   // cool weathered grey (warm lamps pushed the old tan to orange)
+  for (let i = 0; i < 8; i++) {
+    const y = i * 64; g.fillStyle = cols[Math.floor(hash(i * 3.3) * cols.length) % cols.length]; g.fillRect(0, y, 512, 64);
+    for (let k = 0; k < 12; k++) { const yy = y + 6 + hash(i * 7 + k * 3) * 52; g.strokeStyle = `rgba(36,32,28,${0.07 + hash(i * 17 + k) * 0.09})`; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(170, yy + (hash(k + i) - 0.5) * 8, 340, yy - (hash(k * 2 + i) - 0.5) * 8, 512, yy); g.stroke(); }   // grain
+    g.fillStyle = '#26221e'; g.fillRect(0, y, 512, 4);                                                                     // seam between planks
+    const jx = Math.floor(hash(i * 5.1) * 480) + 16; g.fillRect(jx, y, 4, 64);                                              // butt joint
+    g.fillStyle = '#3a352f'; for (const x of [jx - 12, jx + 16]) for (const yy of [y + 15, y + 49]) { g.beginPath(); g.arc(x, yy, 3, 0, Math.PI * 2); g.fill(); }   // nails
+  }
+  for (let k = 0; k < 6; k++) { const x = hash(k * 9.1) * 512, y = hash(k * 4.7) * 512, r = 30 + hash(k) * 50, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(30,34,40,0.22)'); gr.addColorStop(1, 'rgba(30,34,40,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }   // damp stains
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(150 / 2.6, 45 / 2.6); t.anisotropy = 8;
+  return (PLANK_T = t);
+};
+let HATCH_T: THREE.CanvasTexture | null = null;
+const hatchTex = (): THREE.CanvasTexture => {
+  if (HATCH_T) return HATCH_T;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d')!;
+  g.strokeStyle = '#d9b13a'; g.lineWidth = 10; g.strokeRect(5, 5, 246, 118); g.save(); g.beginPath(); g.rect(5, 5, 246, 118); g.clip(); g.lineWidth = 9;
+  for (let x = -128; x < 300; x += 30) { g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 128, 0); g.stroke(); } g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (HATCH_T = t);
+};
+const ROPE = std('#b89a64', {roughness: 0.95}), PAINT = std('#d9b13a', {roughness: 0.7}), BOLLARD = std('#2f343c', {roughness: 0.5, metalness: 0.3});
+const Bollard: React.FC<{x: number; z: number; rope?: V3}> = ({x, z, rope}) => (<group position={[x, 0, z]}>
+  <Cyl p={[0, 0.24, 0]} r={0.2} r2={0.17} h={0.48} m={BOLLARD} /><Cyl p={[0, 0.5, 0]} r={0.27} h={0.08} m={BOLLARD} />
+  {rope && <MooringRope a={[0, 0.42, 0]} b={[rope[0] - x, rope[1], rope[2] - z]} />}
+</group>);
+/** a sagging rope from a (bollard top) to b (a cleat on the barge), local to the bollard */
+const MooringRope: React.FC<{a: V3; b: V3}> = ({a, b}) => {
+  const geo = useMemo(() => { const m = new THREE.Vector3((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 0.35, (a[2] + b[2]) / 2);
+    return new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a), m, new THREE.Vector3(...b)), 20, 0.03, 6); }, [a[0], a[2], b[0], b[2]]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <mesh geometry={geo} material={ROPE} castShadow />;
+};
+/** a coiled rope on the deck: 3 stacked rings */
+const RopeCoil: React.FC<{p: V3}> = ({p}) => (<group position={p}>{[0, 1, 2].map((i) => <mesh key={i} position={[0, 0.04 + i * 0.055, 0]} rotation={[Math.PI / 2, 0, 0]} material={ROPE} castShadow><torusGeometry args={[0.3 - i * 0.04, 0.035, 8, 22]} /></mesh>)}</group>);
+const CRATE_TUNE = [{match: /./, color: '#8f7350', noMap: true}];
+const QuayDressing: React.FC = () => (<group>
+  <Box p={[0, 0.004, 0.42]} s={[150, 0.008, 0.16]} m={PAINT} shadow={false} />                                         {/* yellow safety edge */}
+  <mesh position={[4.6, 0.006, 4.6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.4, 1.7]} /><meshStandardMaterial map={hatchTex()} transparent roughness={0.8} /></mesh>   {/* loading bay */}
+  {([[-11.2, 0.75], [-3.4, 0.75], [3.0, 0.75], [7.6, 0.75], [12.4, 0.75]] as [number, number][]).map(([x, z], i) => <Bollard key={i} x={x} z={z} rope={i === 1 ? [-3.9, 0.3, -0.25] : i === 3 ? [7.1, 0.3, -0.25] : undefined} />)}
+  <RopeCoil p={[-2.6, 0, 1.25]} /><RopeCoil p={[8.4, 0, 1.4]} />
+  {([[-4.7, 1.45, 0], [-4.7, 1.45, 1], [-5.65, 1.5, 0], [0.9, 1.0, 0]] as [number, number, number][]).map(([x, z, lv], i) => <Model key={i} url="assets/models/polyhaven/wooden_crate_02/wooden_crate_02_1k.gltf" position={[x, lv * 0.62, z]} rotationY={0.15 * i} fit={0.62} ground={lv === 0} tune={CRATE_TUNE} ink={{w: 0.01}} />)}
+  <Model url="assets/models/polyhaven/plastic_crate_01/plastic_crate_01_1k.gltf" position={[-5.3, 0, 2.3]} rotationY={0.4} fit={0.55} tune={[{match: /./, color: '#3f6f8f', noMap: true}]} ink={{w: 0.01}} />
+  <Model url="assets/models/polyhaven/hand_truck/hand_truck_1k.gltf" position={[-6.3, 0, 1.6]} rotationY={0.9} fit={1.1} axis="y" ink={{w: 0.01}} />
+</group>);
 export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => {
-  const quay = useMemo(() => new THREE.MeshStandardMaterial({color: '#8c7b6c', roughness: 1, metalness: 0}), []);   // flat cartoon paving (was photo cobble)
+  const quay = useMemo(() => new THREE.MeshStandardMaterial({color: '#ffffff', map: plankTex(), roughness: 1, metalness: 0}), []);   // weathered timber deck (competitor review: no empty flat floor)
   const O = HARBOUR_O, shift = shot === 's01' && f >= 52 ? Math.exp(-(f - 52) / 7) * Math.sin((f - 52) * 1.1) * 0.012 : 0, g = hookGull(f);
   return (<group position={O}>
     <Sea f={f} amp={0.12} color="#25507c" />
     <mesh position={[0, -1.5, 22.5]} material={quay} receiveShadow><boxGeometry args={[150, 3, 45]} /></mesh>
     <Box p={[0, -0.05, 0.08]} s={[150, 0.12, 0.3]} m={M.concrete} shadow={false} />
     {[-6, 3.4, 10].map((x, i) => <Lamp key={i} x={x} z={i === 0 ? 3.4 : 3.2} />)}
-    {[-3.4, 7.6, 12.4].map((x, i) => <Cyl key={i} p={[x, 0.22, 0.45]} r={0.2} h={0.44} m={M.dark} />)}
+    <QuayDressing />
+    {shot === 's03' && <DroppedBag f={f} />}
     {[[-9.5, 3.2], [-8.9, 3.4], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} tune={[{match: /./, color: '#a67c4e', noMap: true}]} />)}
     <Model url={PHM('Barrel_01')} position={[-7.5, 0, 5.4]} scale={1.3} /><Model url={PHM('Barrel_01')} position={[-8.6, 0, 6.2]} scale={1.3} />
     <Model url={PHM('metal_trash_can')} position={[7.4, 0, 6.2]} />
@@ -266,6 +340,25 @@ export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => 
     <group position={[-30, 0, 15]}><Landfill /></group>
     <Skyline />
     {[0, 1, 2].map((i) => <Gull key={i} f={f} p={[-14 + i * 12 + Math.sin(f * 0.01 + i) * 3, 11 + i, -26 + Math.cos(f * 0.012 + i * 2) * 6]} yaw={f * 0.012 + i} s={1.2} />)}
+  </group>);
+};
+
+/** E: the bin bag dropped onto the deck at the start of s03 (local to the harbour): falls, squashes flat on landing, bounces, settles;
+ *  a ring of dust puffs on the hit. Pure function of the story frame. */
+const DUST = new THREE.MeshStandardMaterial({color: '#a9a397', roughness: 1, transparent: true, opacity: 0.5, depthWrite: false});
+export const DroppedBag: React.FC<{f: number}> = ({f}) => {
+  const t = f - SHOT_START.s03, fall = cl((t - DROP.t0) / (DROP.land - DROP.t0)), after = t - DROP.land;
+  const y = after < 0 ? 3.6 * (1 - fall * fall) : Math.abs(Math.sin(after * 0.42)) * 0.16 * Math.exp(-after / 6);
+  const sq = after < 0 ? 1 + 0.12 * fall : 1 - 0.32 * Math.exp(-after / 3.5) * Math.cos(after * 0.55);   // stretched while falling, squashed on the hit
+  const dk = cl(after / 16), dust = after >= 0 && after < 18;
+  DUST.opacity = 0.5 * (1 - dk);   // the puffs thin out as they spread (one DroppedBag, a pure function of f)
+  return (<group position={BAG_DROP_L}>
+    <group position={[0, y, 0]} scale={[1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)]} rotation={[0, 0.6 + fall * 0.4, 0.08 * (1 - fall)]}>
+      <Model url="assets/models/polyhaven/trashbag/trashbag_1k.gltf" scale={1.9} tune={[{match: /./, color: '#56606e', noMap: true, roughness: 0.6}]} ink={{w: 0.012}} />
+    </group>
+    {dust && Array.from({length: 9}, (_, i) => { const a = (i / 9) * Math.PI * 2 + 0.3, r = 0.3 + dk * 0.5; return (
+      <mesh key={i} position={[Math.cos(a) * r, 0.08 + dk * 0.22, Math.sin(a) * r * 0.8]} scale={0.07 + dk * 0.13} material={DUST}><sphereGeometry args={[1, 8, 6]} /></mesh>); })}
+    <ContactAO position={[0, 0.005, 0]} size={[1.1, 1.1]} />
   </group>);
 };
 
@@ -362,7 +455,7 @@ export const PartyDress: React.FC<{f: number}> = ({f}) => {
       <mesh position={[0, y, 0]} scale={[0.19, 0.24, 0.19]} material={std(col as string, {roughness: 0.3})}><sphereGeometry args={[1, 12, 10]} /></mesh><Cyl p={[0, y / 2 - 0.1, 0]} r={0.004} h={y - 0.1} m={M.white} seg={4} /></group>); })}
     <group position={bag} rotation={[0.1, 0.5, -0.08]}>
       {/* the REAL Poly Haven bin bag (knotted neck, folds); the leak below stays procedural */}
-      <Model url="assets/models/polyhaven/trashbag/trashbag_1k.gltf" position={[0, -0.27, 0]} scale={0.85} />
+      <Model url="assets/models/polyhaven/trashbag/trashbag_1k.gltf" position={[0, -0.27, 0]} scale={0.85} tune={[{match: /./, color: "#56606e", noMap: true, roughness: 0.6}]} ink={{w: 0.012}} />   {/* slate + ink outline: the real black bag read as a black blob between the two (CLAUDE.md s14.1) */}
       {/* the leak: a wet stain + drips */}
       <mesh position={[0.02, -0.13, 0.11]} scale={[0.07, 0.05, 0.02]} material={LEAK}><sphereGeometry args={[1, 8, 6]} /></mesh>
       {[0, 1, 2].map((i) => { const t = ((f - at) * 0.045 + i / 3) % 1; return <mesh key={i} position={[0.02 + 0.03 * (i - 1), -0.2 - t * 0.55, 0.1]} scale={[1, 1.7, 1]} material={LEAK}><sphereGeometry args={[0.024, 6, 6]} /></mesh>; })}
@@ -381,7 +474,7 @@ export const Incinerator: React.FC<{f: number}> = ({f}) => {
     <pointLight position={[0, 1.0, 2.3]} color="#ff8a2a" intensity={14 * fl} distance={8} decay={1.8} />
     <Cyl p={[0.8, 5.2, -0.4]} r={0.5} r2={0.38} h={5.2} m={std('#5a4036')} />
     {Array.from({length: 7}, (_, i) => { const t = ((f * 0.012) + i / 7) % 1; return <mesh key={i} position={[0.8 + t * 1.8, 7.8 + t * 5, -0.4]} scale={(0.5 + t * 1.6) * (1 - t * 0.5)} material={SMOKE}><sphereGeometry args={[0.45, 8, 6]} /></mesh>; })}
-    <group position={[-2.6, 0, 1.6]}><mesh position={[0, 0.65, 0]} scale={[1, 1, 0.75]} material={std('#20232b', {roughness: 1})}><cylinderGeometry args={[0.4, 1.5, 1.3, 12]} /></mesh><Instanced items={heap} /></group>
+    <group position={[-2.6, 0, 1.6]}><mesh position={[0, 0.65, 0]} scale={[1, 1, 0.75]} material={std('#20232b', {roughness: 1})}><cylinderGeometry args={[0.4, 1.5, 1.3, 12]} /></mesh><Instanced items={heap} ink={0.05} /></group>
   </group>);
 };
 /** Islip landfill (s11 / s12): a low capped mound of ash-grey earth, barrels, a bulldozer */
@@ -389,8 +482,8 @@ export const Mound: React.FC = () => {
   const items = useMemo(() => blobs(0, 0, 3.6, 2.5, 2.2, 0.4, 70, 61, ['#9a978f', '#b5b3ad', '#868580', '#7f8a96', '#a39a85', '#7d8f72']), []);
   const real = useMemo(() => blobs(0, 0, 3.9, 2.7, 2.3, 0.45, 80, 91).map((b, i) => ({id: ['trashbag', 'compost_bag_02', 'cardboard_box_01', 'trashbag'][i % 4], p: b.p, yaw: b.r[1], sc: 1.5 + hash(i * 2.3) * 0.7})), []);
   return (<group position={MOUND_P}>
-    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} />)}
-    <mesh position={[0, 1.1, 0]} scale={[1, 1, 0.69]} material={M.ash}><cylinderGeometry args={[0.8, 3.8, 2.2, 18]} /></mesh><Instanced items={items} />
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={junkTune(r.id, i)} ink={JUNK_INK} />)}
+    <mesh position={[0, 1.1, 0]} scale={[1, 1, 0.69]} material={M.ash}><cylinderGeometry args={[0.8, 3.8, 2.2, 18]} /></mesh><Instanced items={items} ink={0.05} />
     {[[-3.6, 1.6], [-3.0, 2.2], [4.2, 1.2]].map(([x, z], i) => <Cyl key={i} p={[x, 0.45, z]} r={0.32} h={0.9} m={std(['#2f5a8a', '#8a2f2a', '#3f6b52'][i])} />)}
     <group position={[3.9, 0, 2.2]} rotation={[0, -0.6, 0]}><Box p={[0, 0.7, 0]} s={[2.4, 0.8, 1.5]} m={M.yellow} /><Box p={[0.3, 1.3, 0]} s={[1.2, 0.8, 1.3]} m={M.yellow} /><Box p={[-1.4, 0.5, 0]} s={[0.2, 0.9, 1.9]} m={M.steel} /><Box p={[0, 0.25, 0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /><Box p={[0, 0.25, -0.85]} s={[2.4, 0.5, 0.3]} m={M.dark} /></group>
   </group>);
@@ -405,3 +498,66 @@ export const Bin: React.FC = () => (<group position={BIN_P}>
 export const FlatGround: React.FC<{at: [number, number, number]; color: string; size?: number}> = ({at, color, size = 80}) => (
   <mesh position={[at[0], 0.03, at[2]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[size, size]} /><meshStandardMaterial color={color} roughness={1} metalness={0} /></mesh>
 );
+
+// ============================================================== PARK GROUND + DOG (competitor review: the plain lawn, nobody around)
+/** the lawn painted as a cartoon: mottled greens, soft tree-shade patches, a winding gravel path (the dog walker's route), fallen leaves.
+ *  60 x 60 m around `at`, 2048 px (~3 cm a pixel). Built once. */
+let PARK_T: THREE.CanvasTexture | null = null;
+const parkTex = (at: V3): THREE.CanvasTexture => {
+  if (PARK_T) return PARK_T;
+  const N = 2048, W = 60, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d')!;
+  const X = (x: number) => ((x - (at[0] - W / 2)) / W) * N, Z = (z: number) => ((z - (at[2] - W / 2)) / W) * N, M = N / W;
+  g.fillStyle = '#4f8a62'; g.fillRect(0, 0, N, N);
+  const blob = (x: number, z: number, r: number, col: string, a: number) => { const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * M);
+    gr.addColorStop(0, col.replace('A', String(a))); gr.addColorStop(1, col.replace('A', '0')); g.fillStyle = gr; g.fillRect(X(x) - r * M, Z(z) - r * M, 2 * r * M, 2 * r * M); };
+  for (let i = 0; i < 60; i++) blob(at[0] - 30 + hash(i * 3.1) * 60, at[2] - 30 + hash(i * 5.7) * 60, 1.5 + hash(i) * 3.5, hash(i * 9) > 0.5 ? 'rgba(104,160,110,A)' : 'rgba(52,100,70,A)', 0.45);   // mottled lawn
+  for (let i = 0; i < 14; i++) blob(at[0] - 22 + hash(i * 7.3) * 44, at[2] - 24 + hash(i * 2.9) * 30, 2.2 + hash(i * 4) * 2.4, 'rgba(24,52,44,A)', 0.55);                         // tree shade
+  // the gravel path: a soft dark edge, then the path, then pebbles
+  const pts = PARK_PATH.map(([x, z]) => [X(x), Z(z)] as [number, number]), ext = (a: [number, number], b: [number, number], k: number): [number, number] => [a[0] + (a[0] - b[0]) * k, a[1] + (a[1] - b[1]) * k];
+  const line = [ext(pts[0], pts[1], 1.5), ...pts, ext(pts[pts.length - 1], pts[pts.length - 2], 1.5)];
+  const stroke = (w: number, col: string) => { g.beginPath(); g.moveTo(line[0][0], line[0][1]); for (let i = 1; i < line.length - 1; i++) { const m = [(line[i][0] + line[i + 1][0]) / 2, (line[i][1] + line[i + 1][1]) / 2]; g.quadraticCurveTo(line[i][0], line[i][1], m[0], m[1]); }
+    g.lineTo(line[line.length - 1][0], line[line.length - 1][1]); g.lineWidth = w * M; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke(); };
+  stroke(1.75, 'rgba(40,58,44,0.55)'); stroke(1.45, '#a39a85'); stroke(0.9, '#ada591');
+  for (let i = 0; i < 900; i++) { const k = hash(i * 1.7) * (line.length - 1.001), j = Math.floor(k), u = k - j, a = line[j], b = line[j + 1], off = (hash(i * 3.9) - 0.5) * 1.3 * M;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+    g.fillStyle = hash(i * 7.1) > 0.5 ? '#857c69' : '#c3bba7'; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * u + nx * off, a[1] + (b[1] - a[1]) * u + nz * off, 2 + hash(i) * 3, 0, Math.PI * 2); g.fill(); }
+  const LEAF = ['#a5603a', '#c08a3e', '#8a4a2e', '#b77b45'];
+  for (let i = 0; i < 700; i++) { g.save(); g.translate(hash(i * 4.4) * N, hash(i * 6.6) * N); g.rotate(hash(i * 8.8) * 6.28); g.fillStyle = LEAF[i % 4]; g.globalAlpha = 0.8;
+    g.beginPath(); g.ellipse(0, 0, 7 + hash(i) * 6, 3.5 + hash(i * 2) * 2.5, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (PARK_T = t);
+};
+export const ParkGround: React.FC<{at: V3}> = ({at}) => (
+  <mesh position={[at[0], 0.03, at[2]]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[60, 60]} /><meshStandardMaterial map={parkTex(at)} roughness={1} metalness={0} /></mesh>
+);
+/** a mesh with its own ink shell (w world metres; geometry built at unit size and scaled by s) */
+const Inked: React.FC<{geo: THREE.BufferGeometry; m: THREE.Material; p?: V3; s?: V3; r?: V3; w?: number}> = ({geo, m, p, s = [1, 1, 1], r, w = 0.011}) => (
+  <group position={p} rotation={r} scale={s}><mesh geometry={geo} material={m} castShadow /><mesh geometry={geo} material={hullMat(w / ((s[0] + s[1] + s[2]) / 3))} /></group>);
+const SPH = new THREE.SphereGeometry(1, 16, 12), CYLG = new THREE.CylinderGeometry(1, 1, 1, 10);
+const FUR = std('#c99a5b', {roughness: 0.9}), FUR2 = std('#f1e6d2', {roughness: 0.9}), NOSE = std('#1d1f27', {roughness: 0.4}), COLLAR = std('#d9573b', {roughness: 0.6});
+/** the dog (B: walked through the park): tan with a cream chest, trotting legs, wagging tail, bobbing head. Faces local +x. */
+export const Dog: React.FC<{f: number; p: V3; yaw: number}> = ({f, p, yaw}) => {
+  const ph = f * 0.55, bob = Math.abs(Math.sin(ph)) * 0.025, wag = Math.sin(f * 0.9) * 0.6;
+  const leg = (x: number, z: number, o: number) => <Inked key={`${x}${z}`} geo={CYLG} m={FUR} p={[x, 0.14, z]} s={[0.035, 0.28, 0.035]} r={[0, 0, Math.sin(ph + o) * 0.45]} />;
+  return (<group position={p} rotation={[0, yaw, 0]}>
+    <group position={[0, bob, 0]}>
+      <Inked geo={SPH} m={FUR} p={[0, 0.36, 0]} s={[0.3, 0.14, 0.13]} />
+      <Inked geo={SPH} m={FUR2} p={[0.19, 0.33, 0]} s={[0.09, 0.09, 0.1]} />
+      <group position={[0.3, 0.5, 0]} rotation={[0, 0, Math.sin(ph * 0.5) * 0.08]}>
+        <Inked geo={SPH} m={FUR} s={[0.11, 0.1, 0.1]} />
+        <Inked geo={SPH} m={FUR2} p={[0.1, -0.03, 0]} s={[0.07, 0.05, 0.055]} />
+        <mesh position={[0.17, -0.01, 0]} scale={0.022} geometry={SPH} material={NOSE} />
+        {[-1, 1].map((k) => <Inked key={k} geo={SPH} m={NOSE} p={[-0.02, 0.06, k * 0.08]} s={[0.035, 0.07, 0.02]} r={[k * 0.4, 0, 0.3]} />)}
+        {[-1, 1].map((k) => <mesh key={'e' + k} position={[0.085, 0.035, k * 0.045]} scale={0.014} geometry={SPH} material={NOSE} />)}
+        <mesh position={[-0.05, -0.06, 0]} rotation={[0, 0, 1.4]} scale={[0.08, 0.025, 0.08]} geometry={CYLG} material={COLLAR} />
+      </group>
+      <group position={[-0.28, 0.42, 0]} rotation={[wag * 0.4, wag, 0.9]}><Inked geo={CYLG} m={FUR} p={[0, 0.09, 0]} s={[0.025, 0.18, 0.025]} /></group>
+    </group>
+    {leg(0.17, 0.07, 0)}{leg(0.17, -0.07, Math.PI)}{leg(-0.17, 0.07, Math.PI)}{leg(-0.17, -0.07, 0)}
+    <ContactAO position={[0, 0.01, 0]} size={[0.7, 0.4]} />
+  </group>);
+};
+/** the leash: hand -> collar, a slight sag */
+export const Leash: React.FC<{a: V3; b: V3}> = ({a, b}) => {
+  const geo = useMemo(() => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a), new THREE.Vector3((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 0.12, (a[2] + b[2]) / 2), new THREE.Vector3(...b)), 12, 0.008, 5), [a[0], a[1], a[2], b[0], b[1], b[2]]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return <mesh geometry={geo} material={NOSE} />;
+};

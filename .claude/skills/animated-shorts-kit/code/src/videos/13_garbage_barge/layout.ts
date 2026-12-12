@@ -46,7 +46,7 @@ export const azOf = (shot: string): number => { const k = kitOf(shot); return is
 export const originOf = (k: 'harbourNight' | 'bargeSea'): V3 => LOCAL[k].o;
 export const isInterior = (shot: string): boolean => { const k = kitOf(shot); return !isLocal(k) && KIT_DATA[k].interior; };
 /** the party host stands here, beside the hero and a step back: 0.75 m across the frame (same two-shot geometry as _template s09-s12) */
-export const partnerOf = (shot: string): V3 => add(spotOf(shot), [1.08, 0, -0.34]);   // toon cast: the big round heads need ~1.1 m or they overlap
+export const partnerOf = (shot: string): V3 => add(spotOf(shot), [0.68, 0, -0.2]);   // toon cast: close enough that the low wide two-shot keeps both faces inside the safe box
 /** two-shot body yaw (rad, ~30 deg): bodyYaw = +TALK_YAW for the character on screen LEFT, -TALK_YAW on screen right */
 export const TALK_YAW = 0.52;
 
@@ -67,6 +67,15 @@ export const HELI_C: V3 = H([2, 6.2, -9]);                 // news helicopters h
 export const LANDFILL_H: V3 = H([-30, 0, 15]);               // the overflowing landfill by the quay (s02)
 export const CRANE_X = [-15, 19];
 export const SCOREBOARD_H: V3 = H(BOARD_LOCAL);
+/** E (competitor review: an odd-angle action insert): a bin bag drops onto the barge deck at the start of s03 ("loads it with Long Island
+ *  trash"), shot from deck level. Local spot on the deck, clear of the heap (ellipse test 1.45 > 1) and of the hatches */
+export const BAG_DROP_L: V3 = [0.8, 0, -0.95];
+export const BAG_DROP_H: V3 = H(BAG_DROP_L);
+/** the drop: falls from y 3.6 between story frames DROP.t0 and DROP.land (relative to the s03 start), squashes, bounces, settles */
+export const DROP = {t0: 3, land: 15};
+/** dock workers on the quay (B): stacking by the crates, then watching the barge */
+export const DOCK_A: V3 = H([-4.0, 0, 1.95]);
+export const DOCK_B: V3 = H([-3.05, 0, 1.25]);
 
 // ---- SEA (local to SEA_O)
 const S = (p: V3): V3 => add(SEA_O, p);
@@ -74,7 +83,7 @@ export const TOP_S: V3 = S(TOP_LOCAL);
 export const BARGE_S: V3 = S([0, 2.2, -3.9]);
 export const SCOREBOARD_S: V3 = S(BOARD_LOCAL);
 export const DECK_NOODLE_S: V3 = S([3.9, 0, -1.8]);
-export const BOARD_NOODLE_S: V3 = S([5.2, 0, -1.5]);   // s06: close to the scoreboard so both fit one MS
+export const BOARD_NOODLE_S: V3 = S([6.15, 0, -1.0]);   // s06 (D): right in front of the scoreboard's left half so a low 3/4 angle gets him big WITH the board behind
 /** the route chart pinned to the wheelhouse (s08 povProp) */
 export const MAP_S: V3 = S([5.4, 1.55, -2.42]);
 export const CAT_S: V3 = S(CAT_LOCAL);
@@ -98,6 +107,19 @@ export const MOUND_P: V3 = add(PK, [1.5, 0, -2.2]);
 /** the bin beside Noodle (s12: "everything you throw out") */
 export const BIN_P: V3 = add(PK, [1.35, 0, 1.75]);
 export const LANDFILL_HERO: V3 = add(PK, [0.4, 0, 1.6]);   // in front of the mound's bags: the low sun (from -x) laid their long shadows across his face at z 0.2
+
+/** B: the dog walker's route on the park path (world x, z): from the front left, past the mound's left side, into the trees. 1.1 m/s from
+ *  the s11 start, so s12 sees them pass the mound's left edge. `parkWalk(f)` = position + unit heading on the path at story frame f */
+export const PARK_PATH: [number, number][] = [[PK[0] - 8.4, PK[2] + 2.1], [PK[0] - 3.2, PK[2] - 1.2], [PK[0] - 1.8, PK[2] - 5.4], [PK[0] + 1.6, PK[2] - 9.4]];
+export const parkWalk = (f: number, start: number, speed = 1.1 / 30): {p: V3; dir: [number, number]} => {
+  let d = Math.max(0, f - start) * speed;
+  for (let i = 0; i < PARK_PATH.length - 1; i++) {
+    const a = PARK_PATH[i], b = PARK_PATH[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u: [number, number] = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    if (d <= L || i === PARK_PATH.length - 2) { const k = Math.min(d, L); return {p: [a[0] + u[0] * k, 0, a[1] + u[1] * k], dir: u}; }
+    d -= L;
+  }
+  return {p: [PARK_PATH[0][0], 0, PARK_PATH[0][1]], dir: [1, 0]};
+};
 
 /** hidden dark-blue cat: on the pile top in s08 (set.tsx BlueCat) */
 export const CAT_P: V3 = CAT_S;

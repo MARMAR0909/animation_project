@@ -28,7 +28,7 @@ import type {Pose} from '../chars_full/rig';
 import {talkMouthTex, jawScale} from './mouths';
 import {toonMouthTex} from './toonMouths';   // TOON CAST: small simple mouths   // full Rhubarb mouth set (navy ink)
 import {noodleHang, STRIDE, setStrideOutline} from '../chars/stride';
-import {toonOf, type ToonStyle} from './toonStyle';   // TOON CAST (CLAUDE.md s15): per-character look on the cartoon build   // round 5: arms hang close to the body; toe-out
+import {toonOf, clothOf, type ToonStyle, type ToonCloth} from './toonStyle';   // TOON CAST (CLAUDE.md s15): per-character look on the cartoon build   // round 5: arms hang close to the body; toe-out
 
 type V3 = [number, number, number];
 type G = CanvasRenderingContext2D;
@@ -224,9 +224,11 @@ const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 
 const ink = (g: G, w: number) => { g.lineWidth = w; g.strokeStyle = INK(); g.stroke(); };
 /** the costume on the egg body (front view gets the details; side / back only the trousers + waistband) */
 function toonCostume(g: G, pts: [number, number][], view: View, T: ToonStyle) {
-  const front = view === 'front', dk = darker(T.top, 0.74);
+  const front = view === 'front', dk = darker(T.top, 0.74), C = clothOf(T);
   g.save(); path(g, pts); g.clip();
+  if (C?.print) clothPrint(g, C.print);                                                                      // CLOTH: the top's print, under everything
   g.fillStyle = T.bottom; g.fillRect(-0.6, 0.0, 1.2, 0.3);                                                   // trousers below the hips
+  if (C) raised(g, true);                                                                                    // CLOTH: belt / pocket / tie sit ON the fabric
   if (T.costume === 'hoodie') {
     g.fillStyle = darker(T.top, 0.84); g.fillRect(-0.6, -0.045, 1.2, 0.045);                                 // ribbed waistband
     if (front) {
@@ -259,11 +261,67 @@ function toonCostume(g: G, pts: [number, number][], view: View, T: ToonStyle) {
       g.fillStyle = dk; for (const y of [vy + 0.06, vy + 0.115]) if (-y > 0.03) { g.beginPath(); g.arc(0, y, 0.01, 0, Math.PI * 2); g.fill(); }
     }
   }
+  if (C) { raised(g, false); clothFinish(g, pts, view, T, C); }
   g.restore();
+}
+// ---------------- CLOTH (opt-in, toonStyle setToonCloth): painted fabric volume. Pure canvas drawing, built once per texture. ----------------
+const lumOf = (c: string) => { const k = new THREE.Color(c); return 0.299 * k.r + 0.587 * k.g + 0.114 * k.b; };
+/** a small soft drop shadow under what is drawn next (shadow offsets are in device pixels: scale by the canvas transform) */
+function raised(g: G, on: boolean) {
+  const sc = g.getTransform().a;
+  if (!on) { g.shadowColor = 'rgba(0,0,0,0)'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0; return; }
+  g.shadowColor = 'rgba(12,16,34,0.42)'; g.shadowBlur = 0.007 * sc; g.shadowOffsetX = 0.003 * sc; g.shadowOffsetY = 0.006 * sc;
+}
+/** the all-over print on the top (above the hips) */
+function clothPrint(g: G, pr: NonNullable<ToonCloth['print']>) {
+  g.save(); g.beginPath(); g.rect(-0.6, -0.8, 1.2, 0.8); g.clip(); g.fillStyle = pr.col; g.strokeStyle = pr.col;
+  if (pr.kind === 'dots') { for (let r = 0, y = -0.78; y < 0; y += 0.034, r++) for (let x = -0.6 + (r % 2) * 0.017; x < 0.6; x += 0.034) { g.beginPath(); g.arc(x, y, 0.0065, 0, Math.PI * 2); g.fill(); } }
+  else if (pr.kind === 'stripes') { g.lineWidth = 0.012; for (let x = -0.6; x < 0.6; x += 0.042) { g.beginPath(); g.moveTo(x, -0.8); g.lineTo(x, 0); g.stroke(); } }
+  else { g.globalAlpha = 0.32; for (let y = -0.8; y < 0; y += 0.05) g.fillRect(-0.6, y, 1.2, 0.02); for (let x = -0.6; x < 0.6; x += 0.05) g.fillRect(x, -0.8, 0.02, 0.8); }
+  g.restore();
+}
+/** soft round volume inside the current clip: a lit spot up-left, darker toward the rim (ellipse rx x ry around cx, cy) */
+function volume(g: G, cx: number, cy: number, rx: number, ry: number, s: number, edge = 1) {
+  g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
+  let gr = g.createRadialGradient(-rx * 0.3, -rx * 0.38, 0, -rx * 0.3, -rx * 0.38, rx * 1.05);
+  gr.addColorStop(0, `rgba(255,248,232,${0.3 * s})`); gr.addColorStop(0.55, 'rgba(255,248,232,0)'); g.fillStyle = gr; g.fillRect(-rx * 2, -rx * 2, rx * 4, rx * 4);
+  gr = g.createRadialGradient(rx * 0.08, 0, rx * 0.45, rx * 0.08, 0, rx * 1.1);
+  gr.addColorStop(0, 'rgba(16,20,40,0)'); gr.addColorStop(1, `rgba(16,20,40,${0.5 * s * edge})`); g.fillStyle = gr; g.fillRect(-rx * 2, -rx * 2, rx * 4, rx * 4);
+  g.restore();
+}
+/** weave + round shading + the head's shadow on the shoulders + stitched seams (inside the torso clip) */
+function clothFinish(g: G, pts: [number, number][], view: View, T: ToonStyle, C: ToonCloth) {
+  const sh = TORSO.sh, top = -K.TOP, bot = K.BOT, cy = (top + bot) / 2, ry = (bot - top) / 2;
+  const edge = Math.min(1, Math.max(0.25, (lumOf(T.top) - 0.1) / 0.4));   // dark suits darken less (their rim would turn into ink)
+  const w = C.weave ?? 0;
+  if (w > 0) {   // fine cloth grain: alternating dark / light threads
+    g.lineWidth = 0.0017;
+    g.strokeStyle = `rgba(10,14,30,${0.09 * w})`; for (let y = top - 0.02; y < bot + 0.02; y += 0.0056) { g.beginPath(); g.moveTo(-0.6, y); g.lineTo(0.6, y + 0.002); g.stroke(); }
+    g.strokeStyle = `rgba(255,255,255,${0.06 * w})`; for (let x = -0.6; x < 0.6; x += 0.0056) { g.beginPath(); g.moveTo(x, top - 0.02); g.lineTo(x + 0.002, bot + 0.02); g.stroke(); }
+  }
+  if (C.stitch) {   // dashed seams: an inset of the outline (the side seams), and the waistband
+    const sc = g.getTransform().a; void sc;
+    g.save(); g.beginPath(); g.rect(-0.6, top - 0.05, 1.2, -top + 0.05 - 0.05); g.clip();
+    g.setLineDash([0.011, 0.008]); g.lineWidth = 0.0042; g.strokeStyle = darker(T.top, 0.6);
+    const ins = pts.map(([x, y]): [number, number] => [x * 0.86, -cy + (y + cy) * 0.9]);
+    path(g, ins); g.stroke();
+    g.beginPath(); g.moveTo(-0.6, -0.062); g.lineTo(0.6, -0.062); g.stroke();
+    g.restore(); g.setLineDash([]);
+  }
+  const s = C.shade ?? 0;
+  if (s > 0) {
+    volume(g, view === 'side' ? -0.01 : 0, cy - 0.01, sh * 1.02, ry * 1.04, s, edge);
+    // the big head's soft shadow across the shoulders
+    g.save(); g.translate(0, top); g.scale(1, 0.32);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, sh * 0.95); gr.addColorStop(0, `rgba(16,20,40,${0.42 * s * edge})`); gr.addColorStop(1, 'rgba(16,20,40,0)');
+    g.fillStyle = gr; g.fillRect(-sh * 2, -sh, sh * 4, sh * 2); g.restore();
+  }
 }
 /** hoodie: the hood bunched round the base of the head (a thick collar; the head covers its middle) */
 const hoodTex = (col: string) => mkTex(`toonHood:${col}${TK}`, 2 * TORSO.sh + 0.06, 0.16, TORSO.sh + 0.03, 0.08, 1100, (g) => {
-  g.beginPath(); g.ellipse(0, 0, TORSO.sh * 0.88, 0.062, 0, 0, Math.PI * 2); g.fillStyle = darker(col, 0.88); g.fill(); ink(g, 0.012);
+  g.beginPath(); g.ellipse(0, 0, TORSO.sh * 0.88, 0.062, 0, 0, Math.PI * 2); g.fillStyle = darker(col, 0.88); g.fill();
+  const C = clothOf(TS); if (C?.shade) { g.save(); g.clip(); volume(g, 0, 0, TORSO.sh * 0.88, 0.062, C.shade); g.restore(); g.beginPath(); g.ellipse(0, 0, TORSO.sh * 0.88, 0.062, 0, 0, Math.PI * 2); }
+  ink(g, 0.012);
   g.beginPath(); g.ellipse(0, -0.006, TORSO.sh * 0.6, 0.03, 0, 0, Math.PI); g.lineWidth = 0.006; g.strokeStyle = darker(col, 0.7); g.stroke();
 });
 /** hair in front of the head, under the hat: tufts (at the temples), slick (a side-parted cap), spiky (zigzag crown), bob */
@@ -286,18 +344,23 @@ const hairTex = (kind: string, col: string) => mkTex(`toonHair:${kind}:${col}${T
   }
 });
 /** hats (front view; the side view reuses it, shifted back): beanie / peaked cap / party cone / bowler */
+/** fill the current path; with CLOTH shade, round volume on it too (the path survives for the ink stroke after) */
+const fillVol = (g: G, col: string, cx: number, cy: number, rx: number, ry: number) => { g.fillStyle = col; g.fill(); const C = clothOf(TS);
+  if (C?.shade) { g.save(); g.clip(); volume(g, cx, cy, rx, ry, C.shade); g.restore(); } };
 const hatTex = (h: NonNullable<ToonStyle['hat']>) => mkTex(`toonHat:${h.kind}:${h.col}${TK}`, K.RX * 2.8, K.RY * 3.2, K.RX * 1.4, K.RY * 2.1, 1400, (g) => {
   const RX = K.RX, RY = K.RY;
   if (h.kind === 'beanie') {
     g.beginPath(); g.moveTo(-RX * 1.03, -RY * 0.42); for (let i = 0; i <= 40; i++) { const a = Math.PI + (i / 40) * Math.PI; g.lineTo(RX * 1.03 * Math.cos(a), -RY * 0.42 + RY * 0.74 * Math.sin(a)); }
-    g.closePath(); g.fillStyle = h.col; g.fill(); ink(g, 0.012);
+    g.closePath(); fillVol(g, h.col, 0, -RY * 0.8, RX * 1.03, RY * 0.4); ink(g, 0.012);
     g.lineWidth = 0.006; g.strokeStyle = darker(h.col, 0.8); for (const x of [-0.5, -0.17, 0.17, 0.5]) { g.beginPath(); g.moveTo(RX * x, -RY * 0.62); g.quadraticCurveTo(RX * x * 1.1, -RY * 0.92, RX * x * 0.7, -RY * 1.08); g.stroke(); }   // knit lines
     g.beginPath(); g.roundRect(-RX * 1.06, -RY * 0.63, RX * 2.12, RY * 0.27, RY * 0.1); g.fillStyle = h.band; g.fill(); ink(g, 0.011);   // folded band
     g.lineWidth = 0.005; g.strokeStyle = darker(h.band, 0.78); for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(RX * 0.15 * i, -RY * 0.6); g.lineTo(RX * 0.15 * i, -RY * 0.39); g.stroke(); }
     if (h.pom) { g.beginPath(); g.arc(0, -RY * 1.2, RY * 0.17, 0, Math.PI * 2); g.fillStyle = h.pom; g.fill(); ink(g, 0.011); }
   } else if (h.kind === 'cap') {
     g.beginPath(); g.moveTo(-RX * 0.86, -RY * 0.52); g.lineTo(-RX * 1.06, -RY * 1.02); g.quadraticCurveTo(0, -RY * 1.22, RX * 1.06, -RY * 1.02); g.lineTo(RX * 0.86, -RY * 0.52); g.closePath();
-    g.fillStyle = h.col; g.fill(); ink(g, 0.012);
+    fillVol(g, h.col, 0, -RY * 0.87, RX * 1.06, RY * 0.36); ink(g, 0.012);
+    if (clothOf(TS)?.stitch) { g.save(); g.setLineDash([0.012, 0.008]); g.lineWidth = 0.005; g.strokeStyle = darker(h.col, 0.62);   // stitched crown panels
+      for (const x of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(RX * x * 1.5, -RY * 0.74); g.quadraticCurveTo(RX * x * 1.35, -RY * 0.98, RX * x * 0.9, -RY * 1.13); g.stroke(); } g.restore(); }
     g.beginPath(); g.roundRect(-RX * 0.9, -RY * 0.72, RX * 1.8, RY * 0.22, RY * 0.04); g.fillStyle = h.band; g.fill(); ink(g, 0.01);
     g.beginPath(); g.ellipse(0, -RY * 0.5, RX * 0.98, RY * 0.13, 0, 0, Math.PI); g.fillStyle = '#16181C'; g.fill(); ink(g, 0.01);   // visor
     if (h.badge) { g.beginPath(); g.arc(0, -RY * 0.84, RY * 0.09, 0, Math.PI * 2); g.fillStyle = h.badge; g.fill(); ink(g, 0.006); }
@@ -305,11 +368,12 @@ const hatTex = (h: NonNullable<ToonStyle['hat']>) => mkTex(`toonHat:${h.kind}:${
     const by = -RY * 0.72, ty = -RY * 1.95, w = RX * 0.48;
     g.save(); g.beginPath(); g.moveTo(-w, by); g.lineTo(0, ty); g.lineTo(w, by); g.quadraticCurveTo(0, by + RY * 0.08, -w, by); g.closePath(); g.fillStyle = h.col; g.fill(); g.clip();
     g.strokeStyle = h.stripe; g.lineWidth = RY * 0.12; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(-w * 1.5, by - RY * 0.3 * i - RY * 0.2); g.lineTo(w * 1.5, by - RY * 0.3 * i - RY * 0.55); g.stroke(); }
+    { const C = clothOf(TS); if (C?.shade) volume(g, 0, (by + ty) / 2, w, (by - ty) / 2, C.shade); }
     g.restore(); g.beginPath(); g.moveTo(-w, by); g.lineTo(0, ty); g.lineTo(w, by); g.quadraticCurveTo(0, by + RY * 0.08, -w, by); g.closePath(); ink(g, 0.011);
     if (h.pom) { g.beginPath(); g.arc(0, ty, RY * 0.12, 0, Math.PI * 2); g.fillStyle = h.pom; g.fill(); ink(g, 0.009); }
   } else {   // bowler
     g.beginPath(); g.ellipse(0, -RY * 0.62, RX * 1.12, RY * 0.12, 0, 0, Math.PI * 2); g.fillStyle = h.col; g.fill(); ink(g, 0.011);
-    g.beginPath(); g.moveTo(-RX * 0.78, -RY * 0.64); g.bezierCurveTo(-RX * 0.8, -RY * 1.35, RX * 0.8, -RY * 1.35, RX * 0.78, -RY * 0.64); g.closePath(); g.fillStyle = h.col; g.fill(); ink(g, 0.011);
+    g.beginPath(); g.moveTo(-RX * 0.78, -RY * 0.64); g.bezierCurveTo(-RX * 0.8, -RY * 1.35, RX * 0.8, -RY * 1.35, RX * 0.78, -RY * 0.64); g.closePath(); fillVol(g, h.col, 0, -RY * 0.95, RX * 0.8, RY * 0.34); ink(g, 0.011);
     g.beginPath(); g.rect(-RX * 0.78, -RY * 0.8, RX * 1.56, RY * 0.13); g.fillStyle = h.band; g.fill();
   }
 });
