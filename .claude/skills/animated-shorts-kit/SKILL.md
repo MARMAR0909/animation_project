@@ -19,6 +19,7 @@ It gets you to roughly 80% of a finished short on day one; your own taste and th
 | `references/06_CHECKS.md` | Logic + framing checklists and hard gates | Before every render |
 | `references/07_BASIC_LIGHT.md` | Simple light rules | Lighting a scene |
 | `references/08_PREMIUM_LIGHT.md` | Premium light: the measure → compare → prompt method, the two light tiers (Lite / Full) and every prompt we used | Making it look premium (always, after v1) |
+| `references/09_REFERENCE_SCORECARD.md` | Measured Celyxi vs Ricks Clips: edits, camera, look, loudness, and the targets per style (tools: `code/src/engine/tools/refmeasure/`) | Planning a Short's style; reviewing a render against the references |
 | `library/characters/` | 20 characters (JSON + description) | Casting |
 | `library/environments/` | Grocery store, workshop, downtown street, cars, props, base palette | Building the set |
 | `code/` | A working mini studio (tested): characters/rig, sets, camera, checkers, premium render with two light tiers (Lite / Full), `render.command` | Building the video — read `code/CODE_README.md` |
