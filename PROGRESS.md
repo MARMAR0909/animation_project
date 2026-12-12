@@ -28,6 +28,15 @@ Read order for a new session: `CLAUDE.md`, `QUICKSTART.md`, this file. Short #5 
 - Fingerprint: Dark Blue Cat at ~0:22 (wearing headphones on the console, `<NoxbitCat>`); visual analogy cutaway at ~0:36 (fish with a passport).
 - **Missing:** the approved script text is not in the repo. `script.txt` is still the template. Next: paste the script into `script.txt` with shot markers, run `audio.cmd 10_pirate_radio --rate +11%`, then hand-set BLUE_CAT / ANALOGY in the timeline to match 0:22 / 0:36.
 
+## Short #13 `13_garbage_barge`: 2nd render review fixes 2026-12-12 (the user's sheets after 3e0628a; the 52 s black frame, hook size, Belize burst and cuts are confirmed fixed). Static gates + dev stills, no full render
+- Frame POPs in the face-offs (5.87 s 28 %, 5.93 s, 12.3 s, 13.4 s, 20.9 s): every take had `track: 0` (no subject smoothing; set after the old f984 black frame), so the lens followed each hop and the landing squash (aim dropped 2 m in 3 frames). Now `track: 6` (+-0.2 s). A full-frame scan (dev script): no camera move > 0.3 m/frame except real cuts, aim within 4 m of a person on every frame (no black-frame risk). The s08 cut key's own dur 0.04 -> 0.001 (34.50 s half-way frame).
+- Hop height 0.8 -> 0.5 m (cast.ts ACTION_STYLE) so hops stay in the steadier frame; s11 "exact": no hop and no reactionPunch (both landed inside the crashZoom hold, CROP); s05: no squash on the 1st NO (widened his head out of the face-off), sx -0.14 -> -0.09; s13 first key sy -0.16; s11 faceCU sy -0.37.
+- Dust: soft dust is now flat discs on the ground (engine ActionFX `dust.soft`), the bag-drop dust too. No more white / blue balls at the feet.
+- 11 s bag-drop insert read as a rock: the bag is dark bin-bag green `#24402f` (slate went mauve under the warm key), the insert is higher (el 16) and wider (fit 0.6, sy -0.25).
+- 14-17 s storm: hero ~40 % -> ~55-78 % of the height (s04 fit 1.3, el 7, sy -0.05), the hospital-waste crates still centred (LINE).
+- 34-35 s blown-out white bags: not a light (key / pool / rim / beam / lantern tested, no change); the near-white bags were far over white next to the dark ones. 'White' bags are now a light grey (world.tsx BAG_COLS `#979b93`, TRASH `#8f938c`): folds read at sunset, the night shots unchanged.
+- Gates PASS (174 warnings); ext: LOUD only (no Windows ffmpeg here), SAFE brief s050 4/13 + s120 1/21, TIMING (pre-existing). tsc clean.
+
 ## Short #13 `13_garbage_barge`: render review fixes 2026-12-12 (the user's sheets after a42270b). Static gates + dev stills, no full render
 - 52.0 s near-black frame + orange dot: the 6-frame `irisWipe` on s13 shut to one black frame (the dot = its ring). Removed; s12 -> s13 is a plain cut.
 - Hook 1-4 s hero tiny (~20 % height): the whip key framed [HERO, pileTop] (the whole plateau). Now `closeWide(s(30), [HERO], {fit: 0.55, sy: -0.02})`: hero ~50 % of the height, heap top still in frame (LINE). The loop end (hookwide) is unchanged. New SIZE warn s011 (head 25 % < 46 %): expected, it is a full-body hook.

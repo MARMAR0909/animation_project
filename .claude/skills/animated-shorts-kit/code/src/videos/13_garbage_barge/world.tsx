@@ -71,7 +71,7 @@ export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp
 
 // ============================================================== TRASH (instanced bags on a cone)
 type Blob = {p: V3; s: V3; r: V3; c: string};
-const TRASH = ['#4a5260', '#3f4a40', '#5a616d', '#c8cbc4', '#4f5866', '#5d5748', '#3a4250'];
+const TRASH = ['#4a5260', '#3f4a40', '#5a616d', '#8f938c', '#4f5866', '#5d5748', '#3a4250'];
 /** bags / boxes / bottles over a frustum: centre (x,z), base radii, height, top radius (plateau), n pieces */
 const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: number, n: number, seed: number, palette = TRASH): Blob[] => {
   const out: Blob[] = [];
@@ -107,14 +107,14 @@ const Instanced: React.FC<{items: Blob[]; ink?: number}> = ({items, ink}) => {
       m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.castShadow = true; m.frustumCulled = false; return m;
     };
     const bags = items.filter((_, i) => i % 4 !== 3), junk = items.filter((_, i) => i % 4 === 3).map((b) => ({...b, c: ['#8a7556', '#9c8762', '#7a6a50', '#a39a85'][Math.floor(Math.abs(b.r[1]) * 3) % 4], s: [b.s[0] * 0.85, b.s[1] * 0.7, b.s[2] * 0.85] as V3}));   // boxes: dull tan cardboard (CLAUDE.md s14.3), clearly not bags
-    const out: THREE.InstancedMesh[] = [mk(BAG_GEO, bags, 0.48), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
+    const out: THREE.InstancedMesh[] = [mk(BAG_GEO, bags, 0.7), mk(new THREE.BoxGeometry(1, 1, 1), junk, 0.9)];   // glossy bags + cardboard boxes
     if (ink) out.push(...out.map((m) => { const h = new THREE.InstancedMesh(m.geometry, hullMat(ink), m.count); h.instanceMatrix.copy(m.instanceMatrix); h.instanceMatrix.needsUpdate = true; h.count = m.count; h.frustumCulled = false; return h; }));   // ink: every bag / box its own outline
     return out;
   }, [items, ink]);
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
-const BAG_COLS = ['#56606e', '#4b5e4f', '#e1e3dc', '#646c7a', '#3f4856', '#6d7a63'];   // bin-bag colours: slate, dark green, white (no pinks)
+const BAG_COLS = ['#56606e', '#4b5e4f', '#979b93', '#646c7a', '#3f4856', '#6d7a63'];   // bin-bag colours: slate, dark green, white (no pinks)
 const junkTune = (id: string, i: number) => /bag/.test(id) ? [{match: /./, color: BAG_COLS[i % BAG_COLS.length], noMap: true, roughness: 0.9, envIntensity: 0.4}] : id.startsWith('cardboard') ? [{match: /./, color: '#8a7556', noMap: true, roughness: 0.95}] : undefined;   // flat cartoon bag colours (real bags are black = unreadable)
 /** competitor review: the heap read as blobs; an ink outline on every bag / box / tyre makes each one a separate object */
 const JUNK_INK = {w: 0.012};
@@ -365,13 +365,13 @@ export const DroppedBag: React.FC<{f: number}> = ({f}) => {
   const y = after < 0 ? 3.6 * (1 - fall * fall) : Math.abs(Math.sin(after * 0.42)) * 0.16 * Math.exp(-after / 6);
   const sq = after < 0 ? 1 + 0.12 * fall : 1 - 0.32 * Math.exp(-after / 3.5) * Math.cos(after * 0.55);   // stretched while falling, squashed on the hit
   const dk = cl(after / 16), dust = after >= 0 && after < 18;
-  DUST.opacity = 0.5 * (1 - dk);   // the puffs thin out as they spread (one DroppedBag, a pure function of f)
+  DUST.opacity = 0.35 * (1 - dk);   // the puffs thin out as they spread (one DroppedBag, a pure function of f)
   return (<group position={BAG_DROP_L}>
     <group position={[0, y, 0]} scale={[1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)]} rotation={[0, 0.6 + fall * 0.4, 0.08 * (1 - fall)]}>
-      <Model url="assets/models/polyhaven/trashbag/trashbag_1k.gltf" scale={1.9} tune={[{match: /./, color: '#56606e', noMap: true, roughness: 0.6}]} ink={{w: 0.012}} />
+      <Model url="assets/models/polyhaven/trashbag/trashbag_1k.gltf" scale={1.9} tune={[{match: /./, color: '#24402f', noMap: true, roughness: 0.45}]} ink={{w: 0.016}} />
     </group>
     {dust && Array.from({length: 9}, (_, i) => { const a = (i / 9) * Math.PI * 2 + 0.3, r = 0.3 + dk * 0.5; return (
-      <mesh key={i} position={[Math.cos(a) * r, 0.08 + dk * 0.22, Math.sin(a) * r * 0.8]} scale={0.07 + dk * 0.13} material={DUST}><sphereGeometry args={[1, 8, 6]} /></mesh>); })}
+      <mesh key={i} position={[Math.cos(a) * r, 0.03, Math.sin(a) * r * 0.8]} scale={[0.07 + dk * 0.13, (0.07 + dk * 0.13) * 0.35, 0.07 + dk * 0.13]} material={DUST}><sphereGeometry args={[1, 8, 6]} /></mesh>); })}
     <ContactAO position={[0, 0.005, 0]} size={[1.1, 1.1]} />
   </group>);
 };
@@ -545,7 +545,7 @@ export const PartyHall: React.FC<{f: number}> = ({f}) => {
 export const Incinerator: React.FC<{f: number}> = ({f}) => {
   const brick = useMemo(() => brickWall({tint: '#8a4a3a'}), []), fl = 1 + 0.18 * Math.sin(f * 0.9) + 0.1 * Math.sin(f * 2.3 + 1);
   FIRE.color.setRGB(1.6 * fl, 0.7 * fl, 0.15);
-  const heap = useMemo(() => blobs(0, 0, 1.5, 1.1, 1.3, 0.3, 70, 47, ['#8a93a3', '#7f9187', '#e1e3dc', '#9aa0aa', '#6d7a63']), []);   // lit bin-bag colours (dark ones vanish in the night alley)
+  const heap = useMemo(() => blobs(0, 0, 1.5, 1.1, 1.3, 0.3, 70, 47, ['#8a93a3', '#7f9187', '#c3c6bd', '#9aa0aa', '#6d7a63']), []);   // lit bin-bag colours (dark ones vanish in the night alley)
   return (<group position={FURNACE_P}>
     <mesh position={[0, 1.3, 0]} material={brick} castShadow><boxGeometry args={[3.2, 2.6, 2.4]} /></mesh>
     <mesh position={[0, 0.9, 1.22]} material={FIRE}><planeGeometry args={[1.3, 1.0]} /></mesh>

@@ -224,3 +224,5 @@ second), big chunky characters filling the frame, and 1-2 full-screen hits. `_te
    an `irisWipe` shorter than ~12 frames reads as a black glitch frame (use a plain cut); never stack a `PersonP.punch` (reactionPunch) on a
    CAM_FX `crashZoom` frame, and keep `impact` / `jump` off a `BurstHit`'s 7 frames (the spring throws the head out of the window). Centre
    `BurstHit` on the face (screen fractions from the top-left) and check 2 stills inside its window. Mount `<ActionFX>` ONCE.
+   Subject smoothing: keep `track` ~6 (never 0: the lens then follows every hop and landing squash = frame POPs); toon hops ~0.5 m.
+   Near-white props under a strong warm key clip to glowing blobs: use light grey (~#979b93) for 'white' garbage, not off-white.

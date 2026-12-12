@@ -90,12 +90,12 @@ export const TAKES: Take[] = [
   take('s02', 'landfills are full: the quay face-off (the user\'s reference), Noodle and the official either side of the gangway, the pile between them',
     faceOff(R.s02, [HERO, SIDE], {az: AZ('s02', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0})),
   take('s03', 'the barge is loaded: E a deck-level insert of a bin bag slamming onto the deck, then a low push on Noodle waving it off',
-    K(R.s03, 'prop:bagdrop', 'CU', AZ('s03', 40), 9, 58, {push: 1.05, fit: 0.8, smooth: 0, occOK: true, handheld: 1.6, roll: 4, roll1: 2}),
+    K(R.s03, 'prop:bagdrop', 'CU', AZ('s03', 40), 16, 58, {push: 1.05, fit: 0.6, sy: -0.25, smooth: 0, occOK: true, handheld: 1.6, roll: 4, roll1: 2}),
     closeWide(R.s03 + 1.25, [HERO], {size: 'MS', az: AZ('s03', -18), fit: 0.7, el: 4, sx: -0.1, sy: -0.25, ...CUT})),   // Noodle big in front, the loaded barge fills the frame behind him
   take('s04', 'open sea, "Easy, right?" then the rumour: wide-lens close orbit on Noodle, the deck behind',
-    closeWide(R.s04, [HERO, 'prop:deckS'], {size: 'MS', az: AZ('s04', 6), fit: 0.95, el: 9, sy: 0.06})),
+    closeWide(R.s04, [HERO, 'prop:deckS'], {size: 'MS', az: AZ('s04', 6), fit: 1.3, el: 7, sy: -0.05})),   // hero ~55-78 % of the height (was ~40 %), the crates still centred
   take('s05', 'the stamp: the quay face-off, the official\'s face after the second NO, then a whip to the helicopters + reporters',
-    faceOff(R.s05, [HERO, SIDE], {az: AZ('s05', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0}),   // the same quay face-off as s02: he stamps NO right at Noodle
+    faceOff(R.s05, [HERO, SIDE], {az: AZ('s05', 0), fit: 1.15, sx: -0.09, push: 1.025, smooth: 0}),   // the same quay face-off as s02: he stamps NO right at Noodle
     faceCU(ws('s05', 'no', 1) + 0.2, SIDE, AZ('s05', -12), {fit: 0.7}),   // A: the official's smug face fills the frame after the second NO
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
@@ -105,25 +105,27 @@ export const TAKES: Take[] = [
     faceCU(ws('s07', 'couch') - 0.05, HERO, AZ('s07', -10), {fit: 0.62, sx: -0.3, sy: -0.43})),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
-    K(ws('s08', 'garbage') + 0.1, 'prop:pileS', 'MS', AZ('s08', -14), 10, 44, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
+    K(ws('s08', 'garbage') + 0.1, 'prop:pileS', 'MS', AZ('s08', -14), 10, 44, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.001, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     closeWide(R.s09, [HERO, 'prop:tshirt'], {az: AZ('s09', 6), fit: 0.9})),
   take('s10', 'Brooklyn: low hero angle on Noodle at the furnace',
     lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 18), fit: 1.25, el: -1, sx: 0.15})),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
     closeWide(R.s11, [HERO], {size: 'MS', az: AZ('s11', -14), fit: 0.66, el: 3, sx: -0.1, sy: -0.3, arc: 6}),   // Noodle big in front, the mound fills the frame behind him
-    faceCU(ws('s11', 'exact') - 0.05, HERO, AZ('s11', -8), {fit: 0.62, sy: -0.32}),                                                     // A: the double take fills the frame
+    faceCU(ws('s11', 'exact') - 0.05, HERO, AZ('s11', -8), {fit: 0.62, sy: -0.37}),                                                     // A: the double take fills the frame
     closeWide(ws('s11', 'six') + 0.15, [HERO], {size: 'MS', az: AZ('s11', -20), fit: 0.66, el: 3, sx: -0.1, sy: -0.3, arc: 6, ...CUT})),   // back out: "to go nowhere"
   take('s12', 'there is no "away": wide-lens close aside to the camera, the bin beside him',
     closeWide(R.s12, [HERO, 'prop:bin'], {size: 'MS', az: AZ('s12', 4), fit: 1.0, sy: -0.22})),   // subject low: less empty lawn below his feet
   take('s13', 'back to the barge: iris in, then pull to the s01 first-key framing (the loop)',
-    K(R.s13, [HERO], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.76, sy: -0.08}),   // D: Noodle big on the heap top (was a small figure)
+    K(R.s13, [HERO], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.76, sy: -0.16}),   // D: Noodle big on the heap top (was a small figure)
     K(R.s13 + 1.6, 'prop:hookwide', 'FS', AZ('s13'), -4, 46, {move: 'dolly', lead: 0.1, dur: 1.2, push: 1, occOK: true})),
 ];
 void ANALOGY; void SIDE; void highPullBack; void thumbnailCamera; void povProp;
-// The engine averages the framed subject over +-4 frames (Setup.track); on the last frames of a shot that window reaches the NEXT shot, where Noodle stands
-// in another set 170-500 m away, so the lens aimed into the void (BLACK FRAME at f984, end of s07). One sample per frame (track 0) keeps every frame inside its own shot.
-for (const t of TAKES) for (const k of t.keys) if (k.track === undefined) k.track = 0;
+// Subject smoothing (Setup.track, half-window in frames): track 0 (one sample per frame) was set after a BLACK FRAME at f984 (end of s07: the window
+// reached the next shot's set). But at 0 the lens followed every hop and landing squash (aim dropped 2 m in 3 frames at 12.1 s = the render's POPs).
+// 6 (+-0.2 s) rides a hop's rise but swallows the 3-frame landing drop (12 was steadier but the hop peak left the frame top: CROP); the engine
+// clamps the window to the shot, and a full-frame scan (aim within 4 m of a person on every frame, no move > 0.3 m/frame but cuts) passes.
+for (const t of TAKES) for (const k of t.keys) if (k.track === undefined) k.track = 6;
 export const KICKS: Kick[] = [];
 export const WHIPS: Whip[] = [];
 export const FLASHES: Flash[] = [];

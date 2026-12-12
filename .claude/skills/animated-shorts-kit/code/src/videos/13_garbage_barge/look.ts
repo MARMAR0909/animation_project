@@ -75,7 +75,9 @@ export const CINE = (shot: string, f: number): CineLook => {
   const C = lookOf(f < 0.5 ? 's01' : shot);
   // frame 0 = the thumbnail: lifted hard (gate FRAME0: mean luminance >= 85)
   if (f < 0.5) return {...C, exposure: (C.exposure ?? 1) * 2.5, fill: C.fill ? {...C.fill, i: C.fill.i * 1.6} : C.fill, pool: {i: 16, kelvin: 4800, radius: 1.8, height: 6.5}, grade: {...C.grade, vignette: 0.06, lift: 0.01}, dof: {range: 6, bokeh: 1}};
-  // s08 after the cut onto the pile top: the golden key + the sunbeam washed the junk into flat yellow blobs; pull it down so it reads as garbage
+  // s08 after the cut onto the pile top: the golden key + the sunbeam washed the junk into flat yellow blobs; pull it down so it reads as garbage.
+  // The white bags still clipped (render 3e0628a, 34-35 s): next to the dark bags the golden key puts them far over white (no light / rim / beam
+  // change moved them). Fix in world.tsx: the 'white' bags are a light grey (BAG_COLS #979b93, TRASH #8f938c) so both fit in the picture.
   if (shot === 's08' && f >= wordF('s08', 'garbage')) return {...C, exposure: (C.exposure ?? 1) * 0.58, grade: {...C.grade, hiTint: [1.0, 0.97, 0.9], sat: 0.95, vib: 0.45}};
   return C;
 };
