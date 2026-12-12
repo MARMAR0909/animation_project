@@ -28,7 +28,7 @@ Read order for a new session: `CLAUDE.md`, `QUICKSTART.md`, this file. Short #5 
 - Fingerprint: Dark Blue Cat at ~0:22 (wearing headphones on the console, `<NoxbitCat>`); visual analogy cutaway at ~0:36 (fish with a passport).
 - **Missing:** the approved script text is not in the repo. `script.txt` is still the template. Next: paste the script into `script.txt` with shot markers, run `audio.cmd 10_pirate_radio --rate +11%`, then hand-set BLUE_CAT / ANALOGY in the timeline to match 0:22 / 0:36.
 
-## Short #13 `13_garbage_barge`: eyes 2026-12-12: no white catch-light dots in anyone's eyes (cast.ts `glint: null` on every look; the user dislikes them)
+## Short #13 `13_garbage_barge`: eyes 2026-12-12: like the user's reference: no white dots (cast.ts `glint: null` on every look; engine: the small second sparkle is off too when glint is null) and resting eyes half-lidded (`setToonEyes({rest: 0.45})`, engine opt-in); surprise stays wide, happy stays arcs. Gates PASS (ext: LOUD only), _template + 12 PASS
 
 ## Short #13 `13_garbage_barge`: face-off batch 2026-12-12 (the user's reference frame: two characters facing off down a long hall). Static gates + dev stills, no full render
 - **Cast build B (user's choice): longer bodies for everyone.** cast.ts `setNoodleBuild(NOODLE_CARTOON_TALL)` (engine, opt-in: head 1.45, torso 1.6, legs 1.05, body 1.05; was NOODLE_CARTOON). Same faces, hats, outfits and hero look; two people side by side now fill ~70-85 % of the frame height. Every shot re-checked by the gates + 16 stills; the s11 "exact" close-up got `sy -0.32` so the face sits in the burst window, s13 opens at fit 0.76.

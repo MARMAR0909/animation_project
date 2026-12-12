@@ -6,6 +6,7 @@ import type {Accessories} from '../../engine/chars/wardrobe';
 import {applyOutfit} from '../../engine/chars/outfits';
 import {setCharModel} from '../../engine/characters/NoxbitCharacter';
 import {setNoodleOutfit, setNoodleBuild, NOODLE_CARTOON_TALL} from '../../engine/characters/NoodleCharacter';
+import {setToonEyes} from '../../engine/characters/toonStyle';
 import {setToon, setToonCloth, type ToonStyle} from '../../engine/characters/toonStyle';
 /** 3D CLOTHES (the user: "one of my competitor's character shirts is 3D, replicate that"): round shading, the head's shadow on the
  *  shoulders, a fine weave, stitched seams, raised pockets / belts on every costume and hat */
@@ -13,6 +14,7 @@ setToonCloth({shade: 0.6, weave: 0.55, stitch: true});
 setNoodleBuild(NOODLE_CARTOON_TALL);   // the toon cast's skeleton, long-body version (the user's face-off reference): round head over a tall egg body, long ink legs
 import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
+setToonEyes({rest: 0.45});   // the user's reference: resting eyes half-lidded (flat lid over a dark half-oval); surprise eyes stay wide open
 setCharModel('noodle');
 // BIG ACTIONS (CLAUDE.md s14): jumps, squash and hits sized to read on a phone (engine defaults are 0.3 m / 1 / 1)
 import {ACTION_STYLE, HOLD_STYLE} from '../../engine/chars/actionStyle';

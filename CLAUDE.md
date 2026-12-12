@@ -190,7 +190,9 @@ second), big chunky characters filling the frame, and 1-2 full-screen hits. `_te
    legs, short legs (cast.ts `setNoodleBuild(NOODLE_CARTOON)` = the shared skeleton). WHO someone is comes from the costume, set per person
    with `setToon(who, {...})` (engine `characters/toonStyle.ts`): `hat` beanie / cap / party / bowler, `hair` tufts / slick / spiky / bob,
    `costume` hoodie / shirt / suit / vest (+ `shirt`, `tie`), `eyes` squint / round, `tache`, `specs`, skin, top, bottom, shoe colours.
-   **No white catch-light dots in the eyes** (the user dislikes them): every look sets `glint: null`.
+   **Eyes like the user's reference:** no white catch-light dots (every look sets `glint: null`; that also drops the small second
+   sparkle) and resting eyes half-lidded: cast.ts `setToonEyes({rest: 0.45})` (engine `toonStyle`, opt-in; per person `lidRest`).
+   Surprise keeps wide-open eyes, happy keeps closed arcs.
    Inspired by the reference construction, never their characters (no copied caps, fringes, outfits, tool belts). The hero's look is in
    `_template` cast.ts; only his hoodie colour changes. Every person on stage needs a toon look (gate NOODLE). A new build changes the
    framing: re-run the gates (CAMIN / CROP / EDGE); two-shots use `fov` 44. Shorts #12 and older are unchanged (all opt-in).

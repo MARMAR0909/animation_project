@@ -32,7 +32,13 @@ export type ToonStyle = {
   mitt?: string;           // hands (default = skin)
   /** CLOTH: painted fabric volume for this person (merged over setToonCloth's default); unset + no default = the flat look */
   cloth?: ToonCloth;
+  /** resting eyelid for this person (0 open .. ~0.6 heavy), over setToonEyes' default; see TOON_EYES */
+  lidRest?: number;
 };
+/** EYES (opt-in, Short #13 from the user's reference): ordinary open eyes rest HALF-LIDDED (a flat lid over a dark half-oval, the knowing
+ *  deadpan look); surprise ('wide'), happy arcs, closed and blinks are unchanged. 0 = the old fully open eyes (every Short that never calls it). */
+export const TOON_EYES: {rest: number} = {rest: 0};
+export const setToonEyes = (o: {rest: number}) => { TOON_EYES.rest = o.rest; };
 /** CLOTH (opt-in, from Short #13 "make the clothes 3D like the references"): the costume reads as fabric over a round body instead of a
  *  flat colour: `shade` soft round shading (lit centre, darker edges, the head's shadow on the shoulders; 0..1, ~0.5), `weave` a fine
  *  cloth grain (0..1, ~0.5), `stitch` dashed seams (side seams, waistband, pocket, hat panels), raised pockets / belts / ties (a small drop

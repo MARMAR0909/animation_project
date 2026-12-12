@@ -28,7 +28,7 @@ import type {Pose} from '../chars_full/rig';
 import {talkMouthTex, jawScale} from './mouths';
 import {toonMouthTex} from './toonMouths';   // TOON CAST: small simple mouths   // full Rhubarb mouth set (navy ink)
 import {noodleHang, STRIDE, setStrideOutline} from '../chars/stride';
-import {toonOf, clothOf, type ToonStyle, type ToonCloth} from './toonStyle';   // TOON CAST (CLAUDE.md s15): per-character look on the cartoon build   // round 5: arms hang close to the body; toe-out
+import {toonOf, clothOf, TOON_EYES, type ToonStyle, type ToonCloth} from './toonStyle';   // TOON CAST (CLAUDE.md s15): per-character look on the cartoon build   // round 5: arms hang close to the body; toe-out
 
 type V3 = [number, number, number];
 type G = CanvasRenderingContext2D;
@@ -486,7 +486,7 @@ export const eyeTex = (shape: EyeShape, lid: number, s: number, glint: boolean) 
   const gx = -0.0062, gy = -0.0085, gr = 0.0088;   // round 2: bigger cyan glint (reads at 540x960)
   const gc = TS ? TS.glint : NOODLE_STYLE.glint;
   if (glint && gc && gy - gr * 0.3 > lidY(gx)) { g.beginPath(); g.arc(gx, gy, gr, 0, Math.PI * 2); g.fillStyle = gc; g.fill(); }
-  if (0.008 > lidY(0.006)) { g.beginPath(); g.arc(0.0062, 0.008, 0.0026, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.9)'; g.fill(); }
+  if (!(TS && !TS.glint) && 0.008 > lidY(0.006)) { g.beginPath(); g.arc(0.0062, 0.008, 0.0026, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.9)'; g.fill(); }   // the small second sparkle: off with the toon's glint: null
   g.restore();
   if (lid > 0.04) { g.beginPath(); g.moveTo(-rx * 1.45, lidY(-rx * 1.45)); g.lineTo(rx * 1.45, lidY(rx * 1.45)); g.lineWidth = 0.011; g.strokeStyle = INK(); g.stroke(); }
 });
@@ -625,7 +625,9 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
   const spec = (TS && P.mouthK === 'grin' && !p.mv ? EYES.happy : EYES[P.eyeK]) ?? EYES.lid, talking = p.mv !== undefined;
   const round = TS?.eyes === 'round';   // TOON CAST: both eyes the same (no squint)
   const eyeOf = (s: number): {shape: EyeShape; lid: number} => {
-    const shape = s < 0 || round ? spec[0] : spec[2], base = s < 0 || round ? spec[1] : spec[3];
+    const shape = s < 0 || round ? spec[0] : spec[2], base0 = s < 0 || round ? spec[1] : spec[3];
+    // TOON CAST resting lid (setToonEyes / lidRest): the plain open kinds ('lid', 'dot') sit half-lidded; surprise ('wide') stays open
+    const rest = TS && (P.eyeK === 'lid' || P.eyeK === 'dot') && shape === 'oval' ? (TS.lidRest ?? TOON_EYES.rest) : 0, base = Math.max(base0, rest);
     if (shape !== 'oval' && shape !== 'wide') return {shape: lidB >= 0.7 ? 'line' : shape, lid: 0};
     // the squint stays while he TALKS, whatever the expression: the right eye keeps at least a 0.42 lid (wide-eyed kinds only have 0.2)
     const lid = Math.max(talking && s > 0 && !round ? Math.max(base, TALK_SQUINT) : base, lidB);
