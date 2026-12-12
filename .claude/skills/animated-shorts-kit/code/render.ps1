@@ -12,10 +12,24 @@ $comp = if ($final) { 'Video' } else { 'Preview' }
 $conc = if ($final) { 1 } else { 2 }
 $out = if ($final) { "out\${Video}_raw.mp4" } else { "out\${Video}_preview.mp4" }
 $ErrorActionPreference = 'Continue'
-& npx.cmd remotion render src/index.ts $comp $out --gl=angle --concurrency=$conc --timeout=240000
-if ($LASTEXITCODE -ne 0) { throw 'render failed' }
-if (-not $final) { Write-Host "`nPreview: $out"; exit 0 }
 $ff = 'node_modules\@remotion\compositor-win32-x64-msvc\ffmpeg.exe'
+# cross-dissolves (Ricks Clips grammar): only when takes.ts uses crossDissolve(); every other video renders exactly as before
+$dis = Select-String -Quiet -Pattern 'crossDissolve\(' -Path "src\videos\$Video\takes.ts"
+if ($dis) {
+  $disJson = "out\${Video}_dissolves.json"
+  & npx.cmd tsx --tsconfig "src\videos\$Video\tsconfig.json" src\engine\tools\dissolves.ts $disJson
+  if ($LASTEXITCODE -ne 0) { throw 'dissolve list failed (see the message above)' }
+  $dis = (Get-Content $disJson -Raw).Trim() -ne '[]'
+}
+$cut = if ($dis) { $out -replace '\.mp4$', '_cuts.mp4' } else { $out }
+& npx.cmd remotion render src/index.ts $comp $cut --gl=angle --concurrency=$conc --timeout=240000
+if ($LASTEXITCODE -ne 0) { throw 'render failed' }
+if ($dis) {
+  $crf = if ($final) { 12 } else { 17 }
+  & python src\engine\tools\dissolve.py $cut $out $disJson $ff --crf $crf
+  if ($LASTEXITCODE -ne 0) { throw "dissolve blend failed (the render without dissolves is $cut)" }
+}
+if (-not $final) { Write-Host "`nPreview: $out"; exit 0 }
 $master = "out\${Video}_FINAL.mp4"
 function Measure-Mix($file) {
   $psi = New-Object Diagnostics.ProcessStartInfo (Resolve-Path $ff).Path, "-hide_banner -nostats -i `"$((Resolve-Path $file).Path)`" -vn -af loudnorm=I=-14:TP=-1:print_format=json -f null -"

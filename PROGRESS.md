@@ -28,6 +28,12 @@ Read order for a new session: `CLAUDE.md`, `QUICKSTART.md`, this file. Short #5 
 - Fingerprint: Dark Blue Cat at ~0:22 (wearing headphones on the console, `<NoxbitCat>`); visual analogy cutaway at ~0:36 (fish with a passport).
 - **Missing:** the approved script text is not in the repo. `script.txt` is still the template. Next: paste the script into `script.txt` with shot markers, run `audio.cmd 10_pirate_radio --rate +11%`, then hand-set BLUE_CAT / ANALOGY in the timeline to match 0:22 / 0:36.
 
+## Editing style = Ricks Clips + cross-dissolves 2026-12-12 (the user: "go for ricks"; Celyxi is their personal favourite)
+- Reference clips are in the PRIVATE repo `MARMAR0909/noxbit-refs` (celyxi1-4, ricks, ricks2, ricks3). Measured + checked by eye: `references/09_REFERENCE_SCORECARD.md`; tools `code/src/engine/tools/refmeasure/`.
+- New engine feature: `crossDissolve(frame, len = 5)` in camera/punch.ts (CAM_FX). `render.ps1` runs `tools/dissolves.ts` (list, snapped to take boundaries) and `tools/dissolve.py` (centred 5-frame blend after the render, audio copied, frame count unchanged) only when takes.ts uses it. Gate TIMING checks every dissolve sits on a take boundary. Tested: a synthetic red->blue cut blends in sixths; 3 dissolves blended into celyxi3 are detected as dissolves by refmeasure.
+- Short #13 now has 6 dissolves (s02 time jump, s04 sea, s05 quay, s08 "Five months", s10 home, s11 Islip) -> ~11 hard cuts left. Not yet seen in a real render: check the 6 cut points on the next sheet.
+- Next for Ricks level (Short #14): merge takes so one camera travels a place for 5-7 s (0-2 hard cuts a minute); measure our preview with refmeasure (upload it to noxbit-refs/ours/).
+
 ## Short #13 `13_garbage_barge`: script trim + polish 2026-12-12 (the user: "trim it"). NEEDS `audio.cmd` on the PC before the render
 - Script 183 -> 174 words (Whisper count ~161, target 160-175): s02 "full, so a" -> "full. A"; s03 "south to" -> "for"; s08 "For five months it sails six thousand miles." -> "Five months. Six thousand miles."; s12 "Turns out, there ... still has to go somewhere." -> "There ... still goes somewhere." Every word the code keys on (ws / wordF) is kept; s07 is unchanged.
 - Runtime estimate 53.7 s (was 55.63; target 50-54). Estimated here by re-timing the old words.json (kept word lengths + pauses, sentence pauses kept where a first word was cut) through timeline.py; gates PASS on that estimate AND on the current voice. The real numbers come from the PC run.

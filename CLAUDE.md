@@ -32,6 +32,7 @@ Kit root: `.claude/skills/animated-shorts-kit/` | Code root: `.claude/skills/ani
 ## 3. Smooth Motion & Camera Grammar (`03_CAMERA_GRAMMAR.md`)
 - **Strict determinism:** Drive 100% of animation with `useCurrentFrame()` and Remotion `spring()` / smooth easing. NEVER use `useFrame()` delta, `THREE.Clock`, or `Math.random()`.
 - **Camera travel over hard cuts:** Follow `takes.ts` grammar—keep the camera moving ~75%+ of the time (push-in, pull-back, slow drift between subjects, ~3.5–5s average shot length) instead of choppy 1–2s hard cuts.
+- **Editing style = Ricks Clips (chosen 2026-12-12, measured in `09_REFERENCE_SCORECARD.md`):** one camera travels through each place for 5-7 s; every change of PLACE or TIME is a 5-frame `crossDissolve(rf(R.sNN))` in `takes.ts` CAM_FX (it must sit on a take boundary, gate TIMING; `render.ps1` blends it after the render with `tools/dissolve.py`; the studio preview still shows a cut). Hard cuts only for a punchline or mood switch (target 0-2 a minute). A camera move every ~2 s, moving ≥ 65 % of the time. Borrow Celyxi's look only (shallow depth of field, warm practicals, big reaction close-ups), never its fast cutting. Never copy either channel's characters, sets or gags.
 - **Natural staging:** Angle seats, vehicles, and characters at natural 3/4 views—never flat front-facing toward the camera unless intentional for a comedic beat.
 
 ---

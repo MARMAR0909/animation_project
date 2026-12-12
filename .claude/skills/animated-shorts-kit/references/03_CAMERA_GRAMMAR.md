@@ -103,7 +103,8 @@ then the camera keeps creeping in.
 * Inside a take, travel between people on the word: push-in on the speaker, pull-back plus arc or pan to the next.
   Move length 0.6-1.0 s, ease with the velocity peak at about 40 %.
 * Never hold still: creep or drift the camera all the time, at roughly 10-40 % of the frame per second.
-* Edits in the reference are 3-6 frame dissolves. We still use hard cuts and whip-cuts (see the remaining issues).
+* Edits in the reference are 3-6 frame dissolves: use `crossDissolve(rf(R.sNN))` in CAM_FX at every change of place or time
+  (blended after the render by `tools/dissolve.py`; see `09_REFERENCE_SCORECARD.md`). Keep hard cuts for punchlines.
 
 ## 6. Applied to the parking-meter short (v4 takes)
 * Before (v3): 42 setups, **41 hard cuts**, ASL **1.53 s**.

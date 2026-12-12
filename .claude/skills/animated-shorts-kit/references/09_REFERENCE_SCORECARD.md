@@ -59,10 +59,11 @@ What both share (this is the bar whatever the style):
 ## 4. Where Short #13 stands (from the takes, not yet measured on a render)
 * 13 takes plus about 5 in-take cuts → **~18 hard cuts, 2 whips, 0 dissolves** in ~54 s, **ASL ~2.9 s**.
 * That is in between the two styles: too many cuts for Ricks (0-1), too few for Celyxi (25-32 a minute).
-  The engine has **no cross-dissolve** yet, which is the main thing a Ricks-style edit needs.
+  Cross-dissolves now exist: `crossDissolve()` (camera/punch.ts), blended after the render by `tools/dissolve.py`.
+  Short #13 uses 6 (s02, s04, s05, s08, s10, s11) → about 11 hard cuts left.
 * To measure ours the same way: upload the preview mp4 to `noxbit-refs/ours/` and run `refmeasure` on it.
 
-## 5. Targets (pick ONE style per Short)
+## 5. Targets (pick ONE style per Short; **Noxbit = Ricks style**, chosen 2026-12-12)
 
 | | Ricks-style Short | Celyxi-style Short |
 |---|---|---|

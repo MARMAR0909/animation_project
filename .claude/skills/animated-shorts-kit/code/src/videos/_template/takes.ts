@@ -4,7 +4,7 @@
 // STUDIO V3 (CLAUDE.md s10, gate V3): handheld breathing stays ON (never export HANDHELD = 0), >= 3 crashZoom / reactionPunch beats
 // (CAM_FX below + stage.ts `punch`), >= 1 povProp close-up (s04) or <XRayShell> cutaway. whipTo / irisWipe are optional extras.
 import {K, pushIn, pullBack, whipPan, driftBetween, highPullBack, orbitHero, povProp, take, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
-import {crashZoom, whipPan as whipTo, irisWipe, handheldDrift, type CamFx} from '../../engine/camera/punch';
+import {crashZoom, whipPan as whipTo, irisWipe, handheldDrift, crossDissolve, type CamFx} from '../../engine/camera/punch';
 import {thumbnailCamera} from '../../engine/noxbit/thumbnail';
 import {SHOT_REAL as R, ANALOGY} from './timeline';
 import {ANALOGY_P, OFFER_P, THUMB, spotOf, kitOf} from './layout';
@@ -29,8 +29,9 @@ export const CAM_FX: CamFx[] = [
   handheldDrift(1.6, rf(R.s16), rf(R.s17)),       // a nervous sway for the twist beat, then back to the default
   // whipTo(rf(R.s10) + 8, 8, [SIDE_P[0], 1.2, SIDE_P[2]]),   // optional: whip the aim to a world point
   // irisWipe(rf(R.s14), 10),                                  // optional: iris across the analogy cut
+  // crossDissolve(rf(R.s05)),                                 // Ricks grammar: a 5-frame dissolve on every take boundary that changes PLACE or TIME
 ];
-void whipTo; void irisWipe;
+void whipTo; void irisWipe; void crossDissolve;
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
 export const LINE_PROPS = [{from: R.s04, to: R.s05, prop: 'offer'}];
 /** the reveal shot: shock / double take, never 'sad' (gate EMOTE) */

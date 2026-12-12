@@ -30,6 +30,7 @@ import * as OUT from '../chars/outfits';
 import {TOTAL} from '../core/clock';
 import {stage, velocities} from '../core/staging';
 import {camAt, applyCam, oldF, setupAt, charPts, findPerson, propBox, inWhip, ASPECT, CUTS} from '../camera/camera';
+import {dissolveList, cutFramesOf} from '../camera/punch';
 
 const ID = process.env.GATE_VIDEO || '';
 if (!ID) { console.log('GATE_VIDEO not set'); process.exit(2); }
@@ -104,6 +105,11 @@ const rel = (p: string) => path.relative(CODE, p).replace(/\\/g, '/');
     if (w) { fail(G, `cut ${s} at ${t.toFixed(2)} s lands inside "${w[0]}" (${w[1].toFixed(2)}-${w[2].toFixed(2)})`); inside++; }
   }
   if (!inside) ok(G, `${cuts.length} shot cuts, none inside a word`);
+
+  // cross-dissolves (crossDissolve() in takes.ts CAM_FX, blended after the render by tools/dissolve.py): each must sit on a take boundary
+  const DIS = dissolveList((((TAKES_MOD as any).CAM_FX ?? []) as any[]), cutFramesOf(CUTS));
+  if (DIS.off.length) fail(G, `crossDissolve not on a take boundary: frame(s) ${DIS.off.join(', ')} (take cuts at ${cutFramesOf(CUTS).join(', ')})`);
+  else if (DIS.list.length) ok(G, `${DIS.list.length} cross-dissolve(s) on take boundaries: ${DIS.list.map((d) => `f${d.at}`).join(', ')}`);
 
   // word count + runtime
   const n = words.length, rtm = tl.VOICE_END ?? tl.END_REAL;

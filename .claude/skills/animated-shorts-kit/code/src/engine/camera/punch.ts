@@ -29,7 +29,8 @@ export type CamFx =
   | {k: 'whip'; at: number; dur: number; target: V3; stretch: number; blur: number; hold?: number; overshoot?: number}
   | {k: 'iris'; at: number; dur: number; mode: 'in' | 'out' | 'inout'; center: [number, number]; color: string; ring: string}
   | {k: 'shake'; at: number; dur: number; amp: number}
-  | {k: 'hitstop'; at: number; dur: number; zoom: number; shake: number};
+  | {k: 'hitstop'; at: number; dur: number; zoom: number; shake: number}
+  | {k: 'dissolve'; at: number; len: number};
 
 // ---------------------------------------------------------------- creators (data) ----------------------------------------
 /** breathing sway override for real frames [from, to) (intensity 0 = off, 1 = default, 2 = nervous) */
@@ -45,6 +46,25 @@ export const whipPan = (startFrame: number, duration: number, targetPos: V3, o: 
  *  fully open on `frame + dur - 1`; 'inout' = both (a cut sits at `frame`). V3.1: default 12 frames, cubic ease-in-out (clean snap). */
 export const irisWipe = (frame: number, dur = 12, o: {mode?: 'in' | 'out' | 'inout'; center?: [number, number]; color?: string; ring?: string} = {}): CamFx =>
   ({k: 'iris', at: frame, dur: Math.max(2, dur), mode: o.mode ?? 'inout', center: o.center ?? [0.42, 0.42], color: o.color ?? '#0b1630', ring: o.ring ?? '#ffbe55'});
+
+/** Ricks Clips grammar (references/09_REFERENCE_SCORECARD.md): a 3-6 frame cross-dissolve on a take boundary, for a change of
+ *  place or time. `frame` = real frame of the cut (the first frame of the incoming take, e.g. rf(R.s08)); it snaps to the
+ *  exact take boundary within 2 frames. The blend is done AFTER the render by tools/dissolve.py (render.ps1 runs it when
+ *  takes.ts uses crossDissolve), centred on the cut: the outgoing shot fades out over `len` frames while the incoming fades in.
+ *  The Remotion studio preview still shows a plain cut. */
+export const crossDissolve = (frame: number, len = 5): CamFx => ({k: 'dissolve', at: Math.round(frame), len: Math.min(8, Math.max(3, Math.round(len)))});
+/** the dissolves of a CamFx list, snapped to the take boundaries (cut frames); `off` = dissolves further than 2 frames from any cut */
+export function dissolveList(fx: readonly CamFx[], cutFrames: number[]) {
+  const list: {at: number; len: number}[] = [], off: number[] = [];
+  for (const e of fx) {
+    if (e.k !== 'dissolve') continue;
+    const near = cutFrames.reduce((b, c) => (Math.abs(c - e.at) < Math.abs(b - e.at) ? c : b), Infinity);
+    if (Math.abs(near - e.at) <= 2) list.push({at: near, len: e.len}); else off.push(e.at);
+  }
+  return {list: list.sort((a, b) => a.at - b.at), off};
+}
+/** the first real frame of each take after the first (camera.ts CUTS are real seconds; a take starts on the first frame at/after t0) */
+export const cutFramesOf = (cutsSec: readonly number[]) => cutsSec.map((t) => Math.ceil(t * 30 - 1e-6));
 
 /** Day 2: screen micro-shake (no zoom) for impacts such as a stamp slam. Decaying alternating jolt over `dur` frames (real frames). */
 export const camShake = (frame: number, amp = 1, dur = 8): CamFx => ({k: 'shake', at: frame, dur: Math.max(2, dur), amp});

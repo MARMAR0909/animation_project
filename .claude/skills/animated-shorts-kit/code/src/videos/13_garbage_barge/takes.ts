@@ -3,7 +3,7 @@
 // STUDIO V3 (gate V3): handheld stays on, 4 crashZoom beats (PUNCH, REAL frames, retimed on the real voice), povProp close-ups (s08 map, s09 shirt).
 import {K, pushIn, pullBack, whipPan, highPullBack, povProp, take, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 import {closeWide, lowHero, faceOff} from '../../engine/camera/directing';   // DIRECTING KIT: wide-lens close orbits, low hero angles
-import {crashZoom, handheldDrift, type CamFx} from '../../engine/camera/punch';
+import {crashZoom, handheldDrift, crossDissolve, type CamFx} from '../../engine/camera/punch';
 import {thumbnailCamera} from '../../engine/noxbit/thumbnail';
 import {SHOT_REAL as R, ANALOGY, END_REAL} from './timeline';
 import {HERO, SIDE, HOST} from './cast';
@@ -45,6 +45,14 @@ export const CAM_FX: CamFx[] = [
   crashZoom(PUNCH.exact, 1.07, {hold: 24}),           // the REVEAL: the exact landfill it left (gentler: it lands on the face close-up)
   crashZoom(PUNCH.couch, 1.06, {hold: 16}),           // the party punchline: onto Noodle's big fake grin
   handheldDrift(1.5, rf(R.s04), rf(R.s06)),          // a nervous sway while the storm and the rejections stack up
+  // Ricks Clips grammar (references/09_REFERENCE_SCORECARD.md): a 5-frame cross-dissolve wherever the story changes PLACE or TIME;
+  // hard cuts stay only for the punch rhythm (s06 scoreboard, s07 analogy, s09 shirts, s12 aside, s13 loop). Blended after the render.
+  crossDissolve(rf(R.s02)),                          // hook -> "March 1987." (back in time)
+  crossDissolve(rf(R.s04)),                          // the quay -> the open sea
+  crossDissolve(rf(R.s05)),                          // the open sea -> the stamp on the quay
+  crossDissolve(rf(R.s08)),                          // the party -> "Five months." (time passes)
+  crossDissolve(rf(R.s10)),                          // "Finally it comes home." (time + place)
+  crossDissolve(rf(R.s11)),                          // Brooklyn furnace -> the Islip landfill
   // (no iris on s13: a 6-frame iris shut to one black frame with the ring's orange dot = read as a glitch on the sheet; a plain cut)
 ];
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
