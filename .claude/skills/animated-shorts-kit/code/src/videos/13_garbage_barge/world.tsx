@@ -6,6 +6,9 @@ import type {V3} from '../../engine/core/clock';
 import {TOTAL} from '../../engine/core/clock';
 import {woodPlank, metalRivet, brickWall} from '../../engine/look/ProceduralMaterials';
 import {ContactAO} from '../../engine/environment/AmbientLife';
+import {Model} from '../../engine/render/cinematic/CineFX';
+import {usePBRMaterial} from '../../engine/render/cinematic/WetGround';
+import {PBR, PHM, KEN} from '../../engine/kits/cine/assets';
 import {SHOT_START} from './timeline';
 import {wordF, boardCount, boardTicks} from './cues';
 import {BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, BIN_P, COUCH_P, PARTY_HERO, add} from './layout';
@@ -226,7 +229,7 @@ const Landfill: React.FC = () => {
   </group>);
 };
 export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => {
-  const quay = useMemo(() => woodPlank({tile: 2.4}), []);
+  const quay = usePBRMaterial(PBR.COBBLE, [150 / 2.2, 45 / 2.2], {tint: '#b9b0a2', envIntensity: 0.5, roughness: 0.9});
   const O = HARBOUR_O, shift = shot === 's01' && f >= 52 ? Math.exp(-(f - 52) / 7) * Math.sin((f - 52) * 1.1) * 0.012 : 0, g = hookGull(f);
   return (<group position={O}>
     <Sea f={f} amp={0.12} color="#25507c" />
@@ -234,7 +237,13 @@ export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => 
     <Box p={[0, -0.05, 0.08]} s={[150, 0.12, 0.3]} m={M.concrete} shadow={false} />
     {[-6, 3.4, 10].map((x, i) => <Lamp key={i} x={x} z={i === 0 ? 3.4 : 3.2} />)}
     {[-3.4, 7.6, 12.4].map((x, i) => <Cyl key={i} p={[x, 0.22, 0.45]} r={0.2} h={0.44} m={M.dark} />)}
-    {[[-5, 6.4], [-4.4, 6.5], [14, 5.2]].map(([x, z], i) => <Box key={i} p={[x, 0.45, z]} s={[0.9, 0.9, 0.9]} m={std('#6f4e30')} r={[0, i * 0.5, 0]} />)}
+    {[[-5, 6.4], [-4.4, 6.5], [14, 5.2]].map(([x, z], i) => <Model key={i} url={PHM('wooden_crate_01')} position={[x, 0.01, z]} rotationY={i * 0.5} scale={1.5} />)}
+    <Model url={PHM('Barrel_01')} position={[-7.5, 0, 5.4]} scale={1.3} /><Model url={PHM('Barrel_01')} position={[-8.6, 0, 6.2]} scale={1.3} />
+    <Model url={PHM('metal_trash_can')} position={[7.4, 0, 6.2]} /><Model url={PHM('fire_hydrant')} position={[1.6, 0, 5.2]} rotationY={0.4} />
+    <Model url={PHM('painted_wooden_bench')} position={[11, 0, 6.6]} rotationY={Math.PI} scale={1.25} />
+    <Model url={KEN('city-kit-commercial/building-e')} position={[-44, 0, 12]} rotationY={0} fit={20} axis="y" envIntensity={0.4} />
+    <Model url={KEN('city-kit-commercial/building-h')} position={[40, 0, 14]} rotationY={0} fit={26} axis="y" envIntensity={0.4} />
+    <Model url={KEN('city-kit-commercial/building-k')} position={[-24, 0, 24]} rotationY={0} fit={22} axis="y" envIntensity={0.4} />
     <Barge /><TrashPile shift={shift} />
     <Wheelhouse><Scoreboard f={f} /></Wheelhouse>
     <Gull f={f} p={g.p} yaw={g.yaw} flap={g.flap} />
