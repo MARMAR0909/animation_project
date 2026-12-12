@@ -44,8 +44,8 @@ const beat = (name: string, why: string, size: 'MS' | 'MCU' | 'FS', az: number, 
  *  the shots it covers get no take of their own. Partners stand 0.75 m apart across the frame (layout.ts partnerOf), bodies turned
  *  ~30 deg to each other (stage.ts bodyYaw). fit / sx / sy hold to the end of the push: heads inside x <= 85 % (gate SAFE), arms clear
  *  of the frame edges, feet below the frame, hands above the caption (look.ts CAPTION_Y). */
-const twoShot = (name: string, why: string, az: number, push: number): Take =>
-  take(name, why, pushIn(R[name], ['tplhero', 'tplside'], 'MCU', AZ(name, az), {push, fov: 36, fit: 0.83, sx: -0.06, sy: -0.2}));
+const twoShot = (name: string, why: string, az: number, push: number, fov = 44): Take =>
+  take(name, why, pushIn(R[name], ['tplhero', 'tplside'], 'MCU', AZ(name, az), {push, fov, fit: 0.83, sx: -0.06, sy: -0.2}));
 /** single close shot: ONLY for the punchline or a big reaction, with a crashZoom / reactionPunch on it */
 const single = (name: string, why: string, who: 'tplhero' | 'tplside', az: number, push: number): Take =>
   take(name, why, pushIn(R[name], who, who === 'tplhero' ? 'MCU' : 'MS', AZ(name, az), {push, fov: 40}));   // Noodle's 'MS' still shows his knees: use MCU

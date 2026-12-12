@@ -68,8 +68,8 @@ export const REVEAL = {shot: 's11'};
 const AZ = (shot: string, off = 0) => azOf(shot) + off;
 const beat = (name: string, why: string, who: string | string[], size: 'MS' | 'MCU' | 'FS', az: number, push: number, o: Record<string, unknown> = {}): Take =>
   take(name, why, pushIn(R[name], who, size, AZ(name, az), {push, fov: 40, ...o}));
-const twoShot = (name: string, why: string, az: number, push: number): Take =>
-  take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov: 36, fit: 0.83, sx: -0.06, sy: -0.2, smooth: 0}));
+const twoShot = (name: string, why: string, az: number, push: number, fov = 36): Take =>
+  take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov, fit: 0.83, sx: -0.06, sy: -0.2, smooth: 0}));
 export const TAKES: Take[] = [
   take('t00', 'frame 0 only: the thumbnail, Noodle on top of the trash pile, bright, no captions',
     K(0, 'prop:shock', 'FS', AZ('s01', -24), 5, 36, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
@@ -87,14 +87,14 @@ export const TAKES: Take[] = [
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
     lowHero(R.s06, [HERO, 'prop:scoreboardS'], {az: AZ('s06', 8), fit: 0.9})),
-  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1),
+  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1, 44),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
     K(ws('s08', 'garbage') + 0.1, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     closeWide(R.s09, [HERO, 'prop:tshirt'], {az: AZ('s09', 6), fit: 0.9})),
   take('s10', 'Brooklyn: low hero angle on Noodle at the furnace',
-    lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 10), fit: 1.2})),
+    lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 10), fit: 1.1, el: -1})),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
     closeWide(R.s11, [HERO, 'prop:landfill'], {size: 'MS', az: AZ('s11', -8), fit: 0.95, el: -2})),
   take('s12', 'there is no "away": wide-lens close aside to the camera, the bin beside him',

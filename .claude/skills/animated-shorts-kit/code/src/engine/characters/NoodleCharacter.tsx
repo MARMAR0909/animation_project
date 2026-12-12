@@ -58,7 +58,12 @@ const TORSO = {neck: 0.07, sh: 0.19, waist: 0.1, r: 0.03, shDrop: 0.04, shR: 0.0
  *  legs = leg length (0.8 = the short-legged reference build), hands / feet = mitt / shoe size, round = head width (1.2 = a circle),
  *  torso = torso height.
  *  His signature traits (cowlick, squint + glint, wedge torso, scarf, cyan shoes) stay; only the proportions change. */
-export const NOODLE_BUILD = {head: 1, body: 1, limbs: 1, legs: 1, hands: 1, feet: 1, round: 1, torso: 1, neck: 1, bean: 0};
+export const NOODLE_BUILD = {head: 1, body: 1, limbs: 1, legs: 1, hands: 1, feet: 1, round: 1, torso: 1, neck: 1, bean: 0, egg: 0};
+/** CARTOON BUILD (default from Short #13, CLAUDE.md s15): the reference-cartoon construction with Noodle's own marks. A big round head
+ *  (~45 % of his height) sits OVER the top of an upright egg body (no neck), thin ink limbs, short legs, a costume on the egg (placket,
+ *  2 buttons, a chest pocket with a cyan pen, a belt). Cowlick, squint + glint, cyan scarf and cyan shoes stay. cast.ts:
+ *  setNoodleBuild(NOODLE_CARTOON). */
+export const NOODLE_CARTOON: Partial<typeof NOODLE_BUILD> = {egg: 1, head: 1.7, round: 1.18, body: 1, torso: 1, limbs: 1, legs: 0.62, hands: 1.25, feet: 1.1, neck: -1.9};
 export const setNoodleBuild = (b: Partial<typeof NOODLE_BUILD>) => {
   Object.assign(NOODLE_BUILD, b);
   const B = NOODLE_BUILD, h = B.head, w = B.body, t = B.torso, S = NOODLE_SK as Record<string, number>;
@@ -71,7 +76,15 @@ export const setNoodleBuild = (b: Partial<typeof NOODLE_BUILD>) => {
   const m = (a: number, b: number) => (a + (b - a) * B.bean) * w;
   Object.assign(TORSO, {neck: m(0.07, 0.085), sh: m(0.19, 0.155), waist: m(0.1, 0.17), r: m(0.03, 0.075), shR: m(0.057, 0.075), bulge: m(0.007, 0.02)});
   S.SX = TORSO.sh + 0.007 * w; HALF = null;
+  if (B.egg) {   // the upright egg: 0.42 m tall (hips 6 cm above its bottom), half-width 0.205; arms come out of its sides under the chin
+    S.TOP = 0.36 * t; S.BOT = 0.06 * t; S.NECK = S.TOP; S.SY = 0.58 * S.TOP;
+    Object.assign(TORSO, {sh: 0.205 * w});
+    const cy = (S.TOP - S.BOT) / 2, a = (S.TOP + S.BOT) / 2, u = (S.SY - cy) / a;
+    S.SX = eggHalf(u) - 0.012 * w; S.HX = 0.06 * w; S.TR = 0.17 * w;
+  }
 };
+/** egg body half-width at u = -1 (bottom) .. 1 (top): slimmer at the top, full belly */
+const eggHalf = (u: number) => TORSO.sh * Math.sqrt(Math.max(0, 1 - u * u)) * (1 - 0.13 * u);
 type SkObj = Record<string, number | undefined>;
 /** every key a body skeleton may set. PX / PY (Clerk): scale of the hip-relative hand targets of the NOODLE_POSES (chars/acting), because
  *  its shoulders sit elsewhere; unset = 1 */
@@ -132,6 +145,11 @@ const curlTex = () => mkTex('headN:curl', 0.1, 0.13, 0.03, 0.105, 1800, (g) => {
  *  it); side: slimmer, small chest. Round 3: every corner is filleted (tangent curves), so it never reads as a hexagon. */
 const torsoPts = (view: View): [number, number][] => {
   type P2 = [number, number];
+  if (NOODLE_BUILD.egg) {   // CARTOON BUILD: an upright egg (slimmer in the side view)
+    const top = K.TOP, bot = -K.BOT, cy = (top + bot) / 2, a = (top - bot) / 2, k = view === 'side' ? 0.8 : 1, out: P2[] = [];
+    for (let i = 0; i < 96; i++) { const t = (i / 96) * Math.PI * 2, u = Math.sin(t); out.push([k * Math.sign(Math.cos(t)) * eggHalf(u) * Math.abs(Math.cos(t)) / Math.max(1e-6, Math.sqrt(Math.max(0, 1 - u * u))), cy + a * u]); }
+    return out;
+  }
   /** right half outline from the top centre down to the bottom centre (sx = 1) or its mirror (sx = -1). Corners: neckline (small fillet),
    *  shoulder (rS), waist (r); the side wall between the shoulder and waist fillets bulges out by `bulge` (sin^2: no kink at its ends) */
   const half = (sx: number, top: number, sh: number, waist: number, r: number, rS: number, bulge: number) => {
@@ -176,10 +194,23 @@ export function torsoHalfW(y: number): number {
 }
 setStrideOutline(torsoHalfW);
 // the card is as wide as the build's shoulders (a fixed 0.44 m card clipped a wide torso flat at the sides)
-const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 'side' ? 'side' : 'front'}:${col}`, Math.max(0.44, 2 * TORSO.sh + 0.08), K.TOP + K.BOT + 0.06, Math.max(0.22, TORSO.sh + 0.04), K.TOP + 0.03, 1100, (g) => {
+const bodyTexN = (view: View, col: string) => outfitTag(mkTex(`bodyN:${view === 'side' ? 'side' : NOODLE_BUILD.egg && view === 'back' ? 'back' : 'front'}:${col}`, Math.max(0.44, 2 * TORSO.sh + 0.08), K.TOP + K.BOT + 0.06, Math.max(0.22, TORSO.sh + 0.04), K.TOP + 0.03, 1100, (g) => {
   const pts = torsoPts(view);
   path(g, pts); g.fillStyle = col; g.fill();
-  g.save(); path(g, pts); g.clip(); g.fillStyle = darker(col, 0.74); g.fillRect(-0.5, -0.03, 1, 0.1); g.restore();   // hem band
+  if (NOODLE_BUILD.egg) {   // CARTOON BUILD costume: trousers under a belt, placket + 2 buttons, chest pocket with a cyan pen (front only)
+    const dk = darker(col, 0.72), ink = INK(), front = view === 'front';
+    g.save(); path(g, pts); g.clip();
+    g.fillStyle = darker(col, 0.8); g.fillRect(-0.5, 0.0, 1, 0.2);                       // trousers (below the hips)
+    g.fillStyle = '#5B4636'; g.fillRect(-0.5, -0.045, 1, 0.045);                        // belt
+    if (front) {
+      g.fillStyle = '#D9C27A'; g.fillRect(-0.022, -0.042, 0.044, 0.039);                // buckle
+      g.strokeStyle = dk; g.lineWidth = 0.007; g.beginPath(); g.moveTo(0, -K.TOP + 0.06); g.lineTo(0, -0.05); g.stroke();   // placket
+      g.fillStyle = dk; for (const y of [0.1, 0.18]) { g.beginPath(); g.arc(0.022, -y, 0.011, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = NOODLE_STYLE.glint; g.fillRect(-0.118, -0.235, 0.013, 0.06);          // the cyan pen, peeking out of the pocket
+      g.fillStyle = dk; g.beginPath(); g.moveTo(-0.15, -0.19); g.lineTo(-0.065, -0.19); g.lineTo(-0.07, -0.125); g.quadraticCurveTo(-0.107, -0.11, -0.145, -0.125); g.closePath(); g.fill();   // pocket
+    }
+    g.restore();
+  } else { g.save(); path(g, pts); g.clip(); g.fillStyle = darker(col, 0.74); g.fillRect(-0.5, -0.03, 1, 0.1); g.restore(); }   // hem band
   path(g, pts); g.lineWidth = 0.015; g.strokeStyle = INK(); g.stroke();
 }), col);
 /** round 5: marks the torso card as the OUTFIT (its colour): the cinematic finish keeps it within +-10 % of that colour's saturation and
@@ -457,9 +488,9 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
             {arm(p.aR, 1, shx[1] * tws + 0.16 * tw, Z.aR, false, p.stR, p.hR, !!P.basket)}
             <group position={[0, K.NECK * p.tsy + p.sh * 0.6 + p.hy, Z.head]} rotation={[0, 0, hd]}>
               {/* short ink neck (0.15 head): from inside the head down into the torso, behind both */}
-              <Part p={neckTex()} y={K.HC - K.RY + 0.025} z={-0.03} />
+              {NOODLE_BUILD.neck > 0 && <Part p={neckTex()} y={K.HC - K.RY + 0.025} z={-0.03} />}
               <group position={[0, K.HC, 0]}>
-                <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5 * NOODLE_BUILD.head} sy={1.5 * NOODLE_BUILD.head} /></group>
+                <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} sy={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} /></group>
                 <Part p={headTexN()} />
                 {face}
                 {P.headFx}

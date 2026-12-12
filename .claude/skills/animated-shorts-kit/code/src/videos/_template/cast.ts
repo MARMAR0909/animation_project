@@ -7,9 +7,8 @@ import {LOOKS, SHAPES, setFaceStyle, type Who} from '../../engine/chars/charpart
 import type {Accessories} from '../../engine/chars/wardrobe';
 import {applyOutfit} from '../../engine/chars/outfits';
 import {setCharModel} from '../../engine/characters/NoxbitCharacter';
-import {setNoodleOutfit, setNoodleBuild} from '../../engine/characters/NoodleCharacter';
-// DIRECTING KIT (CLAUDE.md s15): the reference build: big head (~3 heads tall), chunkier body and limbs; traits unchanged
-setNoodleBuild({head: 1.45, body: 1.5, limbs: 2.5, legs: 0.78, hands: 1.5, feet: 1.25});
+import {setNoodleOutfit, setNoodleBuild, NOODLE_CARTOON} from '../../engine/characters/NoodleCharacter';
+setNoodleBuild(NOODLE_CARTOON);   // CARTOON BUILD (CLAUDE.md s15): big round head over an egg body, thin ink limbs
 import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
 setCharModel('noodle');

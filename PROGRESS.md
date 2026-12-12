@@ -769,3 +769,12 @@ From the 6 competitor reference sheets: their bodies barely move; the camera, th
   template on PUNCH.twist. Rays on the edges, see-through window on the subject (still checked: the "9" reads through it).
 - CLAUDE.md section 15 written. Gates: 13 PASS (5 warnings), _template PASS (78), 12 PASS (57).
 - **Next:** the user renders ONE preview of this batch (PowerShell block) and sends the sheets + motion.txt.
+
+## Noodle CARTOON BUILD (user: "reset the character design and make it like this, not a copy take inspiration") - 2026-12-12
+- The bigger/shorter build (head 1.45, thick limbs) read as "sorry": the reference cartoons are a big ROUND head sitting over an
+  upright EGG body with THIN ink limbs, not thick limbs on a wedge. Also found + fixed: the torso card clipped wide builds flat, and the
+  full-look rig (chars_full/rig.tsx) never got the ACTION_STYLE jump / squash / impact knobs (now it does).
+- New `NOODLE_CARTOON` (engine NoodleCharacter, opt-in): egg body with a costume (trousers + belt, placket + 2 buttons, pocket with a
+  cyan pen), head ~45 % of height over the egg top, thin limbs, short legs. Cowlick, squint + glint, scarf, cyan shoes kept. 13 +
+  `_template` cast.ts use it. Framing fixes for the new shape: 13 s07 two-shot fov 44, s10 lowHero fit 1.1 / el -1; template two-shot fov 44.
+- Gates: 13 PASS (5 warnings), _template PASS (82). Stills of s04 / s09 / s07 being checked before the user's one render.
