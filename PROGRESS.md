@@ -735,3 +735,4 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 ## Liveliness pass (stiff animation) + heap fixes (uncommitted -> this commit)
 - stage.ts `sorted()`: every beat key drifts more in its hold (drift 3), snaps with more anticipation (0.17), and a smooth tilt/lean weight-shift is inserted in any gap > 40 frames. gates PASS hard=0.
 - world.tsx: clear zone around the cat/plateau on the heap (cat shot fix, NOT yet verified visually), real bags on the landfill mound, real bag in the party room, quay rat/lifebuoy/buoy, darker storm sea.
+- "Too realistic" fix: optional `toon` prop on engine `Model` (CineFX.tsx, default off, backward compatible); world.tsx wraps Model so every real model is cel-shaded; heap bags use flat cartoon colours (BAG_COLS) instead of black glossy. Check on the next render; the procedural heap filler is still dark.

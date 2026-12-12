@@ -6,7 +6,9 @@ import type {V3} from '../../engine/core/clock';
 import {TOTAL} from '../../engine/core/clock';
 import {woodPlank, metalRivet, brickWall} from '../../engine/look/ProceduralMaterials';
 import {ContactAO} from '../../engine/environment/AmbientLife';
-import {Model} from '../../engine/render/cinematic/CineFX';
+import {Model as RawModel} from '../../engine/render/cinematic/CineFX';
+/** story-wide: every real model is cel-shaded so it sits with the inked Noodle cast instead of looking photographic */
+const Model: typeof RawModel = (p) => <RawModel toon={{shade: 0.62, sat: 1.0}} {...p} />;
 import {usePBRMaterial} from '../../engine/render/cinematic/WetGround';
 import {PBR, PHM, KEN} from '../../engine/kits/cine/assets';
 import {SHOT_START} from './timeline';
@@ -92,6 +94,7 @@ const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
+const BAG_COLS = ['#7d8aa3', '#6f8a78', '#8f8a78', '#8e8e9a', '#5f6f8c'];   // flat cartoon bag colours (real bags are black = unreadable)
 const REAL_JUNK: [string, number, number][] = [['trashbag', 0.5, 1.9], ['compost_bag_02', 0.2, 2.0], ['compost_bags', 0.1, 1.6], ['cardboard_box_01', 0.12, 1.9], ['old_tyre', 0.08, 1.8]];
 /** the heap: a dark frustum core + procedural filler + ~240 REAL Poly Haven bags / boxes / tyres on its surface. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
@@ -104,7 +107,7 @@ export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
   return (<group position={[PILE_C[0], 0, PILE_C[2]]} rotation={[0, 0, shift]}>
     <mesh position={[0, PILE_TOP / 2, 0]} scale={[1, 1, 0.575]} material={std('#20232b', {roughness: 1})} castShadow><cylinderGeometry args={[0.95, 4.7, PILE_TOP, 20]} /></mesh>
     <Instanced items={items} />
-    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} />)}
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} tune={/bag/.test(r.id) ? [{match: /./, color: BAG_COLS[i % 5], noMap: true, roughness: 0.9, envIntensity: 0.4}] : undefined} />)}
   </group>);
 };
 

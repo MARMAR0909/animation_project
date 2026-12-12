@@ -3,6 +3,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useAsset} from './assets';
+import {toonRamp} from './cine';
 import type {V3} from '../../core/clock';
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -146,10 +147,12 @@ export type ModelProps = {url: string; position?: V3; rotationY?: number; scale?
     /** repaint the texture with a palette (e.g. autumn leaves): texel brightness kept, hue from 2-4 colours picked per ~0.8 m world cell (seeded) */
     recolor?: string[]; recolorSeed?: number}[];
   envIntensity?: number;
+  /** OPTIONAL cartoon look: swap every material for a cel-shaded MeshToonMaterial (same colour/map, saturation boosted by sat, shadow step shade). Default off. */
+  toon?: {shade?: number; sat?: number};
   /** hide meshes whose name matches (e.g. a second variant packed in the same file) */
   hide?: RegExp;
 };
-export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotationY = 0, scale, scale3, fit, axis, ground = true, shadows = true, tune = [], envIntensity, hide}) => {
+export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotationY = 0, scale, scale3, fit, axis, ground = true, shadows = true, tune = [], envIntensity, hide, toon}) => {
   const gltf = useAsset(url);
   const {obj, s, oy} = useMemo(() => {
     const obj: THREE.Object3D = gltf.scene.clone(true);
@@ -174,13 +177,19 @@ export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotation
         }
         return m;
       });
-      if (o.material.length === 1) o.material = o.material[0];
+      if (toon) {
+        const toonOf = (m: any) => { const c = m.color ? m.color.clone() : new THREE.Color('#999'); const hsl = {h: 0, s: 0, l: 0}; c.getHSL(hsl);
+          c.setHSL(hsl.h, Math.min(1, hsl.s * (toon.sat ?? 1.3)), Math.min(0.78, hsl.l * 1.05));
+          return new THREE.MeshToonMaterial({color: c, map: m.map ?? null, gradientMap: toonRamp(toon.shade ?? 0.6, true), transparent: !!m.transparent, opacity: m.opacity ?? 1, alphaTest: m.alphaTest ?? 0, side: m.side}); };
+        o.material = Array.isArray(o.material) ? o.material.map(toonOf) : toonOf(o.material);
+      }
+      if (Array.isArray(o.material) && o.material.length === 1) o.material = o.material[0];
     });
     const box = new THREE.Box3().setFromObject(obj), sz = box.getSize(new THREE.Vector3());
     const ext = axis ? sz[axis] : Math.max(sz.x, sz.z);
     const s = scale ?? (fit ? fit / Math.max(1e-6, ext) : 1);
     return {obj, s, oy: ground ? -box.min.y * s : 0};
-  }, [gltf, scale, fit, axis, ground, shadows, envIntensity]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gltf, scale, fit, axis, ground, shadows, envIntensity, toon?.shade, toon?.sat]);   // eslint-disable-line react-hooks/exhaustive-deps
   const k = scale3 ?? [1, 1, 1];
   return <group position={[position[0], position[1] + oy * k[1], position[2]]} rotation={[0, rotationY, 0]} scale={[s * k[0], s * k[1], s * k[2]]}><primitive object={obj} /></group>;
 };
