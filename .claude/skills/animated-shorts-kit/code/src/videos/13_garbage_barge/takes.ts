@@ -46,10 +46,10 @@ export const CAM_FX: CamFx[] = [
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
 export const LINE_PROPS = [
   {from: R.s01, to: R.s02, prop: 'pileTop'},                         // "This barge carried three thousand tons of garbage"
-  {from: R.s02, to: R.s04, prop: 'bargeH'},                           // "rents a barge called the Mobro 4000, loads it with Long Island trash"
+  {from: R.s02, to: R.s04, prop: 'bargeH'},                           // "rents a barge, the Mobro 4000, loads it with Long Island trash"
   {from: R.s04, to: R.s05, prop: 'deckS'},                           // "hospital waste on board"
   {from: R.s05, to: ws('s05', 'helicopters'), prop: 'stamp'},         // "North Carolina says no. Louisiana says no."
-  {from: ws('s05', 'helicopters'), to: R.s06, prop: 'heli'},          // "Reporters start following it with helicopters"
+  {from: ws('s05', 'helicopters'), to: R.s06, prop: 'heli'},          // "Reporters chase it with helicopters"
   {from: R.s06, to: R.s07, prop: 'scoreboardS'},                      // "Six states. Three countries. Even Belize said no."
   {from: R.s07, to: ws('s07', 'couch'), prop: 'trashbag'},            // "...a house party with a leaky trash bag..."
   {from: ws('s07', 'couch'), to: R.s08, prop: 'couch'},               // "...leave this on your couch?"
@@ -57,7 +57,7 @@ export const LINE_PROPS = [
   {from: ws('s08', 'garbage') + 0.3, to: R.s09, prop: 'pilecat'},           // "the garbage cooks in the sun"
   {from: R.s09, to: R.s10, prop: 'tshirt'},                           // "Someone even sells T-shirts"
   {from: R.s10, to: R.s11, prop: 'incinerator'},                      // "burned in Brooklyn"
-  {from: R.s11, to: R.s12, prop: 'landfill'},                         // "buried back in Islip"
+  {from: R.s11, to: R.s12, prop: 'landfill'},                         // "buried in Islip"
   {from: R.s12, to: R.s13, prop: 'bin'},                         // "there is no away"
   {from: R.s13, to: END_REAL, prop: 'hookwide'},                      // "that somewhere is a barge. This barge."
 ];
