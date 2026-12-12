@@ -2,6 +2,7 @@
 // Subjects: 'id' of a character, ['a','b'] for two, 'prop:name' (PROPS below). az is relative to azOf(shot) (the set's looking direction).
 // STUDIO V3 (gate V3): handheld stays on, 4 crashZoom beats (PUNCH, REAL frames, retimed on the real voice), povProp close-ups (s08 map, s09 shirt).
 import {K, pushIn, pullBack, whipPan, highPullBack, povProp, take, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
+import {closeWide, lowHero} from '../../engine/camera/directing';   // DIRECTING KIT: wide-lens close orbits, low hero angles
 import {crashZoom, handheldDrift, irisWipe, type CamFx} from '../../engine/camera/punch';
 import {thumbnailCamera} from '../../engine/noxbit/thumbnail';
 import {SHOT_REAL as R, ANALOGY, END_REAL} from './timeline';
@@ -74,27 +75,30 @@ export const TAKES: Take[] = [
     K(0, 'prop:shock', 'FS', AZ('s01', -24), 5, 36, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
   take('s01', 'HOOK: low wide on the pile, then a whip onto Noodle at the top (the loop: s13 ends on this first key)',
     K(s(1), 'prop:hookwide', 'FS', AZ('s01'), -4, 46, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true}),
-    whipPan(s(30), [HERO, 'prop:pileTop'], 'MS', AZ('s01', 8), {push: 1.05, el: 4, fit: 0.95})),
+    closeWide(s(30), [HERO, 'prop:pileTop'], {size: 'MS', az: AZ('s01', 8), move: 'whip', lead: 0.1, dur: 0.4, blur: 1, fit: 0.95})),
   take('s02', 'landfills are full: from the landfill mound drifting to the official + deckhand, one slow push',
-    pushIn(R.s02, [HERO, SIDE], 'MS', AZ('s02', 12), {push: 1.06, fov: 40, fit: 0.9, el: 12})),
+    lowHero(R.s02, [HERO, SIDE], {az: AZ('s02', 12), fit: 0.9})),
   take('s03', 'the barge is loaded and sent south: a low push on Noodle waving it off, the barge behind',
-    pushIn(R.s03, [HERO, 'prop:bargeH'], 'MS', AZ('s03', -28), {push: 1.08, fov: 40, fit: 0.9, el: 3, sx: -0.12})),
-  beat('s04', 'open sea, "Easy, right?" then the rumour: push onto the worried deckhand, the barge behind', [HERO, 'prop:deckS'], 'MS', 6, 1.05, {fit: 0.9}),
+    lowHero(R.s03, [HERO, 'prop:bargeH'], {az: AZ('s03', -28), fit: 0.9, sx: -0.12})),
+  take('s04', 'open sea, "Easy, right?" then the rumour: wide-lens close orbit on Noodle, the deck behind',
+    closeWide(R.s04, [HERO, 'prop:deckS'], {size: 'MS', az: AZ('s04', 6), fit: 0.95, el: 9, sy: 0.06})),
   take('s05', 'the stamp: over the official, then a whip to the helicopters + reporters',
-    pushIn(R.s05, [SIDE, 'prop:stamp'], 'MS', AZ('s05', -10), {push: 1.05, fov: 38, fit: 0.9}),
-    whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.04, el: 6})),
+    closeWide(R.s05, [SIDE, 'prop:stamp'], {size: 'MS', az: AZ('s05', -10), fit: 0.95}),
+    whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
-    pushIn(R.s06, [HERO, 'prop:scoreboardS'], 'MS', AZ('s06', 8), {push: 1.05, fov: 34, fit: 0.85})),
+    lowHero(R.s06, [HERO, 'prop:scoreboardS'], {az: AZ('s06', 8), fit: 0.9})),
   twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
     K(ws('s08', 'garbage') + 0.1, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
-    pushIn(R.s09, [HERO, 'prop:tshirt'], 'MCU', AZ('s09', 6), {push: 1.06, fov: 36, fit: 0.9})),
-  beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 1.25, el: 3}),
+    closeWide(R.s09, [HERO, 'prop:tshirt'], {az: AZ('s09', 6), fit: 0.9})),
+  take('s10', 'Brooklyn: low hero angle on Noodle at the furnace',
+    lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 10), fit: 1.2})),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
-    pushIn(R.s11, [HERO, 'prop:landfill'], 'MS', AZ('s11', -8), {fit: 0.9, push: 1.08, fov: 38, el: 6})),
-  beat('s12', 'there is no "away": MS slow push-in with the bin beside him, the aside to the camera', [HERO, 'prop:bin'], 'MS', 4, 1.05, {fit: 0.9}),
+    closeWide(R.s11, [HERO, 'prop:landfill'], {size: 'MS', az: AZ('s11', -8), fit: 0.95, el: -2})),
+  take('s12', 'there is no "away": wide-lens close aside to the camera, the bin beside him',
+    closeWide(R.s12, [HERO, 'prop:bin'], {size: 'MS', az: AZ('s12', 4), fit: 1.0})),
   take('s13', 'back to the barge: iris in, then pull to the s01 first-key framing (the loop)',
     K(R.s13, [HERO, 'prop:pileTop'], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.95}),
     K(R.s13 + 1.6, 'prop:hookwide', 'FS', AZ('s13'), -4, 46, {move: 'dolly', lead: 0.1, dur: 1.2, push: 1, occOK: true})),

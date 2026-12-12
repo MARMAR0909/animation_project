@@ -8,8 +8,13 @@ import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {HERO, SIDE, HOST, HERO_FIT, SIDE_FIT, HOST_FIT} from './cast';
 import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, DECK_NOODLE_S, BOARD_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
-import {SHOT_START} from './timeline';
-import {wordF} from './cues';
+import {SHOT_START, WORDS} from './timeline';
+import {wordF, shotEnd} from './cues';
+// DIRECTING KIT face track: the face changes on the stressed words (about once a second), the mood per shot [hero, official]
+import {faceTrack, mergeFaces, type FaceMood} from '../../engine/chars/faceTrack';
+const FACE_MOOD: Record<string, [FaceMood, FaceMood]> = {s01: ['smug', 'smug'], s02: ['worried', 'smug'], s03: ['happy', 'smug'], s04: ['worried', 'smug'],
+  s05: ['shock', 'smug'], s06: ['shock', 'smug'], s07: ['worried', 'smug'], s08: ['tired', 'smug'], s09: ['smug', 'smug'], s10: ['worried', 'smug'],
+  s11: ['shock', 'smug'], s12: ['smug', 'smug'], s13: ['smug', 'smug']};
 import {beats, REACT, type Beat} from '../../engine/chars/acting';
 export {TOTAL, shotAt};
 export type Story = {thumb?: boolean; analogy?: boolean; cat?: boolean; shifted?: boolean};
@@ -104,6 +109,12 @@ export function stage(f: number): Stage {
     default: {                                                // s13: back on the pile at the harbour = the s01 frame-1 pose (LOOP); the camera ends on s01's first key
       P.push(hero({p: TOP_H, act: 'idle', expr: 'smug', jump: A(30), beats: b([[-8, 'neutral', {expr: 'surprised'}], [34, 'recoil', {expr: 'surprised', d: 6}], [66, 'handsOnHips', {expr: 'smug', d: 14, ease: 'smooth'}]])}));
     }
+  }
+  const mood = f >= 0.5 ? FACE_MOOD[s.name] : undefined;
+  if (mood) for (const q of P) if (q.beats && (q.who === HERO || q.who === SIDE)) {
+    const st = SHOT_START[s.name], tr = q.beats;
+    const ft = faceTrack(WORDS, st, shotEnd(s.name), q.who === HERO ? mood[0] : mood[1]).map(([t, k, o]): Beat => [t + st - tr.at, k, o]);
+    q.beats = {...tr, keys: mergeFaces(tr.keys, ft)};
   }
   if (f >= SHOT_START.s07) S.shifted = true;
   void TOP_S;

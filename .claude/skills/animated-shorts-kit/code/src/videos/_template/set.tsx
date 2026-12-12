@@ -16,6 +16,7 @@ import {THUMBNAIL, ANALOGY, SHOT_START, LIGHT_SHIFT} from './timeline';
 import {SHOCK_P, ANALOGY_P, CAT_P, THUMB, OFFER_P, kitOf, spotOf} from './layout';
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
+import {BurstHit, burstSfx} from '../../engine/noxbit/BurstHit';   // DIRECTING KIT (CLAUDE.md s15): full-screen burst on the 1-2 biggest beats
 import {NoxbitCat} from '../../engine/props/NoxbitCat';
 import {ActionFX} from '../../engine/noxbit/ActionFX';   // dust on jump landings, impact stars on hits (pairs with ACTION_SFX)
 import {ContactAO} from '../../engine/environment/AmbientLife';
@@ -73,7 +74,11 @@ export const Overlay: React.FC<{f: number; rt: number; width: number; height: nu
   <TH.Badge f={f} width={width} />
   {/* SLOT 7: comic accent 1 (2D): speed lines on the hook crash zoom (real frames, same as CAM_FX) */}
   <SpeedLines startFrame={PUNCH.hook} tone="light" flash frame={Math.round(rt * 30)} />
+  {/* DIRECTING KIT: the burst hit on the twist (rays on the screen edges, the hero visible in the middle); max 2 per Short */}
+  <BurstHit startFrame={PUNCH.twist} frame={Math.round(rt * 30)} len={7} color="#2563EB" />
   {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IT'S LIKE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
 </AbsoluteFill>);
 /** every body action gets its sound (jump whoosh + landing thud, impact thud + pop, head-overlay pops): engine audio/sfxSync actionTriggers */
 export const ACTION_SFX = true;
+/** extra sounds (real frames): the burst hit's pop + sting */
+export const SFX_EVENTS = [...burstSfx(PUNCH.twist)];

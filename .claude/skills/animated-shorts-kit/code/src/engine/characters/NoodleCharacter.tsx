@@ -53,6 +53,18 @@ export const NOODLE_SK = {T: 0.33, S: 0.32, FH: 0.05, HX: 0.056, NECK: 0.30, HC:
  *  round 5: waist back out to ~0.72 of the shoulder width (0.55-0.62 read as a bucket); thigh roots HX 0.045 -> 0.056 under it, so the
  *  two legs keep a leg's width between them at the hips */
 const TORSO = {neck: 0.07, sh: 0.19, waist: 0.1, r: 0.03, shDrop: 0.04, shR: 0.057, bulge: 0.007};
+/** NOODLE BUILD (opt-in, set once in cast.ts BEFORE anything renders; textures are cached on first use). 1 / 1 / 1 = the classic build,
+ *  so older Shorts are unchanged. head = head size (the reference look: ~3 heads tall at 1.45), body = torso width, limbs = limb thickness,
+ *  legs = leg length (0.8 = the short-legged reference build), hands / feet = mitt / shoe size.
+ *  His signature traits (cowlick, squint + glint, wedge torso, scarf, cyan shoes) stay; only the proportions change. */
+export const NOODLE_BUILD = {head: 1, body: 1, limbs: 1, legs: 1, hands: 1, feet: 1};
+export const setNoodleBuild = (b: Partial<typeof NOODLE_BUILD>) => {
+  Object.assign(NOODLE_BUILD, b);
+  const h = NOODLE_BUILD.head, w = NOODLE_BUILD.body, S = NOODLE_SK as Record<string, number>;
+  S.RX = 0.142 * h; S.RY = 0.172 * h; S.HC = 0.224 + 0.172 * (h - 1); S.FK = 0.78 * h; S.CURL = 0.095 * h;
+  S.SX = 0.197 * w; S.HX = 0.056 * w; S.TR = 0.16 * w; S.T = 0.33 * NOODLE_BUILD.legs; S.S = 0.32 * NOODLE_BUILD.legs;
+  Object.assign(TORSO, {neck: 0.07 * w, sh: 0.19 * w, waist: 0.1 * w, shR: 0.057 * w, bulge: 0.007 * w});
+};
 type SkObj = Record<string, number | undefined>;
 /** every key a body skeleton may set. PX / PY (Clerk): scale of the hip-relative hand targets of the NOODLE_POSES (chars/acting), because
  *  its shoulders sit elsewhere; unset = 1 */
@@ -341,7 +353,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
   const hipx = side ? [-0.012, 0.012] : p.gy !== undefined && p.hx ? p.hx : [-K.HX, K.HX], shx = side ? [-0.025, 0.02] : [-K.SX, K.SX];
   const tw = side ? 0 : p.tw ?? 0, tws = 1 - 0.3 * Math.abs(tw);
   // round 3: limbs 1.4x the round-1 thickness (round 2 was 2x), same continuous taper (hip / shoulder -> knee / elbow -> ankle / wrist)
-  const LW = {hip: 0.048, knee: 0.035, ankle: 0.022, sh: 0.038, elbow: 0.028, wrist: 0.019};
+  const lw = NOODLE_BUILD.limbs, LW = {hip: 0.048 * lw, knee: 0.035 * lw, ankle: 0.022 * lw, sh: 0.038 * lw, elbow: 0.028 * lw, wrist: 0.019 * lw};
   const ua = limbTexN(LW.sh, LW.elbow, K.UA), fa = limbTexN(LW.elbow, LW.wrist, K.FA);
   /** soft bend at a knee / elbow (skipped when nearly straight); dk < 1 = the far leg's darker ink */
   const joint = (w: number, phi: number, far: boolean, dk = 1) => (Math.abs(phi) < 0.06 ? null : <Part p={jointTexN(w, phi, dk)} far={far} z={0.0001} />);
@@ -361,7 +373,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
       <group position={[0, -K.T * (1 - l[3]), 0]}>{joint(LW.knee, s * l[1], far, dk)}</group>
       <group position={[0, -K.T * (1 - l[3]), 0]} rotation={[0, 0, s * l[1]]}>
         <Part p={shin} far={far} z={0.0002} />
-        <group position={[0, -K.S, 0]} rotation={[0, 0, -s * (l[0] + l[1]) + s * l[2]]}><group rotation={[0, 0, (k === 0 ? 1 : -1) * toeRot]}><Part p={shoe} x={out} far={far} z={0.0006} /></group></group>
+        <group position={[0, -K.S, 0]} rotation={[0, 0, -s * (l[0] + l[1]) + s * l[2]]}><group rotation={[0, 0, (k === 0 ? 1 : -1) * toeRot]}><Part p={shoe} x={out} far={far} z={0.0006} sx={NOODLE_BUILD.feet} sy={NOODLE_BUILD.feet} /></group></group>
       </group>
     </group>); };
   /** ground x of a shoe + its height above the floor, for the contact shadow */
@@ -380,7 +392,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
         <group position={[0, -K.UA * stt, 0]} rotation={[0, 0, s * a[1]]}>
           <Part p={fa} sy={stt} far={far} z={0.0002} />
           <group position={[0, -K.FA * stt, 0]} rotation={[0, 0, s * a[2]]}>
-            <Part p={mittTex(hand)} far={far} z={0.0006} />
+            <Part p={mittTex(hand)} far={far} z={0.0006} sx={NOODLE_BUILD.hands} sy={NOODLE_BUILD.hands} />
             {basket && P.basket && <group rotation={[0, 0, comp + p.swing]}><Part p={P.basket} z={-0.0012} far={far} /></group>}
           </group>
         </group>
@@ -439,7 +451,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
               {/* short ink neck (0.15 head): from inside the head down into the torso, behind both */}
               <Part p={neckTex()} y={K.HC - K.RY + 0.025} z={-0.03} />
               <group position={[0, K.HC, 0]}>
-                <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5} sy={1.5} /></group>
+                <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5 * NOODLE_BUILD.head} sy={1.5 * NOODLE_BUILD.head} /></group>
                 <Part p={headTexN()} />
                 {face}
                 {P.headFx}

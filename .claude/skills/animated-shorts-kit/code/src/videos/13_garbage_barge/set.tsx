@@ -14,6 +14,7 @@ import {THUMBNAIL, ANALOGY, SHOT_START} from './timeline';
 import {MOUND_P, CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
+import {BurstHit, burstSfx} from '../../engine/noxbit/BurstHit';
 import {wordF} from './cues';
 import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin, FlatGround} from './world';
 import {SUPPORT_COLOURS} from './cast';
@@ -71,9 +72,14 @@ export const Overlay: React.FC<{f: number; rt: number; width: number; height: nu
   <TH.Badge f={f} width={width} />
   <SpeedLines startFrame={PUNCH.hook} tone="light" flash frame={Math.round(rt * 30)} />
   <SpeedLines startFrame={PUNCH.belize} tone="amber" frame={Math.round(rt * 30)} />
+  {/* DIRECTING KIT: full-screen burst on the 2 biggest beats (CLAUDE.md s15): "Belize" (the board hits 9) and the landfill reveal */}
+  <BurstHit startFrame={PUNCH.belize} frame={Math.round(rt * 30)} len={7} color="#2563EB" />
+  <BurstHit startFrame={PUNCH.exact} frame={Math.round(rt * 30)} len={7} color="#38BDF8" center={[0.45, 0.45]} />
   {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IMAGINE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
 </AbsoluteFill>);
 void HARBOUR_O;
 
 /** every body action gets its sound (jump whoosh + landing thud, impact thud + pop, head-overlay pops): engine audio/sfxSync actionTriggers */
 export const ACTION_SFX = true;
+/** the burst hits' pop + sting (real frames) */
+export const SFX_EVENTS = [...burstSfx(PUNCH.belize), ...burstSfx(PUNCH.exact)];

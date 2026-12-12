@@ -179,3 +179,24 @@ photographic 3D models next to the inked Noodle make a video look cheap. `_templ
    candy colours, empty ground filling >35 % of the frame, props hiding faces.
 7. **A sound on every action:** set.tsx `export const ACTION_SFX = true` (template does): jumps, impacts and comic head overlays get their
    whoosh / thud / pop automatically. Give every line a physical action (`jump`, `impact`, a walk, `fx`), not only an arm pose.
+
+---
+
+## 15. DIRECTING KIT (default from Short #14; built on Short #13 from the competitor reference sheets)
+The reference Shorts barely move their characters' bodies. The life comes from the CAMERA (it never stops), the FACE (changes about every
+second), big chunky characters filling the frame, and 1-2 full-screen hits. `_template` is wired for all of this; Shorts #1-#12 are unchanged.
+1. **Reference build:** cast.ts `setNoodleBuild({head: 1.45, body: 1.5, limbs: 2.5, legs: 0.78, hands: 1.5, feet: 1.25})` (engine
+   `characters/NoodleCharacter`): big head (~1/3 of his height), wide wedge, thick ink limbs, short legs, big mitts + shoes. His traits stay
+   (cowlick, squint + glint, wedge, scarf, cyan shoes); only proportions change. Default 1s = the classic build (Shorts #12 and older; #13 uses the reference build).
+2. **Camera presets** (engine `camera/directing.ts`, all wrap `U()`): `closeWide` (wide-lens 62 deg close orbit with roll + handheld,
+   the default single), `lowHero` (low 3/4 hero push, el -4: lower puts the camera under the floor, gate CAMIN), `flyIn` (high swoop
+   down onto the subject), `topDown` (overhead slow spin), `chase` (side tracking arc), `insert` (prop close-up = povProp with creep).
+   Every take moves; a static hold is a bug. Keep dialogue two-shots (s13 TALK) as they are.
+3. **Face track:** stage.ts appends `faceTrack(WORDS, shotStart, shotEnd, mood)` to the hero's / partner's beats via `mergeFaces()`
+   (engine `chars/faceTrack`): the expression changes on stressed words (long words, numbers, before a comma), cycling the mood palette
+   (`smug` / `worried` / `shock` / `happy` / `angry` / `tired`). Pick the mood per shot in stage.ts `FACE_MOOD`. Scripted expressions win:
+   no face key lands within 20 frames after an authored `expr`.
+4. **Burst hit:** `<BurstHit startFrame frame/>` (engine `noxbit/BurstHit`, 2D, set.tsx Overlay, REAL frames) on the 1-2 biggest beats
+   only: ~7 frames of coloured rays on the screen edges around a see-through window on the subject, with `burstSfx(frame)` in set.tsx
+   `SFX_EVENTS`. Pair it with the crashZoom on the same frame.
+5. **Check stills, render in batches:** the user renders only when a big batch is done. Verify changes on 2-4 dev stills here first.

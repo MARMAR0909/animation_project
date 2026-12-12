@@ -756,3 +756,16 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - User sheets of 60b24a6: heap + T-shirt fixed; landfill still navy blobs -> cool fill light on the mound + lighter mound filler. Still checked: bags readable, reveal "!" reads.
 - User: "felt like nothing changed". Cause: engine moves are tiny (jump 0.3 m, hit shove 2.5 cm, hold drift ~1 deg). New opt-in ACTION_STYLE (rig.tsx: jumpH / squash / impact) + HOLD_STYLE (acting.ts: drift); 13 + _template use {0.8 m, 1.8, 2.5} and drift 2.2; sway keys bigger. Gates 13 / _template / 12 PASS. Not yet seen on a still.
 - FIX: 3aee466 crashed every render (cast.ts mutated ACTION_STYLE while rig.tsx was still loading: circular import). Knobs moved to leaf module engine/chars/actionStyle.ts (rig / acting re-export them). Still renders again (frame 356); gates 13 / _template / 12 PASS.
+
+## DIRECTING KIT (user: "build the directing kit on the current engine and yes make changes so that it fit the animation") - 2026-12-12
+From the 6 competitor reference sheets: their bodies barely move; the camera, the face, big chunky characters and full-screen hits carry it.
+- **Noodle reference build** (engine `NoodleCharacter.setNoodleBuild`, opt-in, defaults = classic): 13 + `_template` cast.ts
+  `{head: 1.45, body: 1.5, limbs: 2.5, legs: 0.78, hands: 1.5, feet: 1.25}`. Checked on stills (s04, s09): head ~1/3 of height, thick limbs.
+- **Camera presets** `engine/camera/directing.ts` (closeWide, lowHero, flyIn, topDown, chase, insert). Short 13 takes.ts rewritten: s01 s02 s03
+  s04 s05 s06 s09 s10 s11 s12 use closeWide / lowHero (s07 two-shot, s08 map/cat, s13 loop unchanged). s04 raised (el 9) over the hull rail.
+- **Face track** `engine/chars/faceTrack.ts` (`faceTrack` + `mergeFaces`): face changes on stressed words; 13 stage.ts `FACE_MOOD` per shot,
+  template stage.ts wired (empty map = smug). Authored expressions keep 20 frames.
+- **Burst hit** `engine/noxbit/BurstHit.tsx` + `burstSfx`: 13 on PUNCH.belize (blue, real f 761) and PUNCH.exact (cyan, real f 1337);
+  template on PUNCH.twist. Rays on the edges, see-through window on the subject (still checked: the "9" reads through it).
+- CLAUDE.md section 15 written. Gates: 13 PASS (5 warnings), _template PASS (78), 12 PASS (57).
+- **Next:** the user renders ONE preview of this batch (PowerShell block) and sends the sheets + motion.txt.

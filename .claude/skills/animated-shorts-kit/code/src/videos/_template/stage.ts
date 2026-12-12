@@ -14,12 +14,18 @@ import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {HERO, SIDE, HERO_FIT, SIDE_FIT} from './cast';
 import {add, spotOf, partnerOf, kitOf, TALK_YAW} from './layout';
-import {BLUE_CAT, LIGHT_SHIFT, SHOT_START} from './timeline';
+import {BLUE_CAT, LIGHT_SHIFT, SHOT_START, WORDS} from './timeline';
+// DIRECTING KIT (CLAUDE.md s15): the face changes on stressed words (~every second), picked from the shot's mood palette
+import {faceTrack, mergeFaces, type FaceMood} from '../../engine/chars/faceTrack';
 // pose-to-pose acting: beats(f - lf, [[frame, pose, opts?], ...]) = keys in frames after the shot start; REACT.* = ready phrases.
 import {REACT, type Beat} from '../../engine/chars/acting';
 // FLAT CARTOON LOOK (CLAUDE.md s14): livelyBeats = beats() + hold drift + slow weight shifts between far-apart keys (no statues)
 import {livelyBeats as beats} from '../../engine/chars/lively';
 export {TOTAL, shotAt};
+/** DIRECTING KIT: per-shot mood of the [hero, side] faces (missing shot = 'smug' / 'smug'). A reveal shot gets 'shock'. */
+const FACE_MOOD: Record<string, [FaceMood, FaceMood]> = {};
+const SHOTS = Object.entries(SHOT_START as Record<string, number>).sort((a, b) => a[1] - b[1]);
+const shotEndF = (n: string) => { const i = SHOTS.findIndex(([k]) => k === n); return i >= 0 && i + 1 < SHOTS.length ? SHOTS[i + 1][1] : TOTAL; };
 export type Story = {thumb?: boolean; analogy?: boolean; cat?: boolean; shifted?: boolean; offer?: boolean};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; story: Story};
 export function stage(f: number): Stage {
@@ -74,6 +80,13 @@ export function stage(f: number): Stage {
     }
   }
   if (f >= LIGHT_SHIFT.frame) S.shifted = true;               // SLOT 5 (mirror of LIGHT_SHIFT, for set props that change after the turn)
+  if (f >= 0.5) {   // never on the frame-0 thumbnail
+    const mood = FACE_MOOD[s.name] ?? ['smug', 'smug'], st = SHOT_START[s.name] ?? 0;
+    for (const q of P) if (q.beats && (q.who === HERO || q.who === SIDE)) {
+      const tr = q.beats, ft = faceTrack(WORDS, st, shotEndF(s.name), q.who === HERO ? mood[0] : mood[1]).map(([t, k, o]): Beat => [t + st - tr.at, k, o]);
+      q.beats = {...tr, keys: mergeFaces(tr.keys, ft)};
+    }
+  }
   autoListen(P);   // whoever stands near a talk: true character looks at them, nods after each phrase, glances away now and then
   autoGaze(P, Mt);
   return {people: P, carts: [], extra: [], cars: [], meters: Mt, things: {}, clock: 21 + f / 30 / 120, nStoryCars: 0, story: S};
