@@ -5,11 +5,12 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import type {SfxCue} from '../audio/sfxSync';
 
-export const BurstHit: React.FC<{startFrame: number; frame: number; len?: number; color?: string; rays?: number; center?: [number, number]}> =
-  ({startFrame, frame, len = 8, color = '#2563EB', rays = 28, center = [0.5, 0.42]}) => {
+/** `fade` (opt-in, Short #13): fade-out frames at the end of `len` (omitted = the original ~30 % of len, which snapped off in 1-2 frames) */
+export const BurstHit: React.FC<{startFrame: number; frame: number; len?: number; color?: string; rays?: number; center?: [number, number]; fade?: number}> =
+  ({startFrame, frame, len = 8, color = '#2563EB', rays = 28, center = [0.5, 0.42], fade}) => {
   const d = frame - startFrame; if (d < 0 || d >= len) return null;
   // the rays fill the screen EDGES; the middle is a see-through window that opens up, so the character (crash-zoomed) stays visible
-  const k = d / len, spin = d * 2.2, hole = 30 + 8 * Math.min(1, d / 3), op = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+  const k = d / len, spin = d * 2.2, hole = 30 + 8 * Math.min(1, d / 3), op = fade ? Math.min(1, (len - d) / (fade + 1)) : k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
   const cx = center[0] * 100, cy = center[1] * 100, id = `burst${startFrame}`;
   return (<AbsoluteFill style={{opacity: op}}>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%">

@@ -71,7 +71,7 @@ export const Sea: React.FC<{f: number; amp?: number; color?: string}> = ({f, amp
 
 // ============================================================== TRASH (instanced bags on a cone)
 type Blob = {p: V3; s: V3; r: V3; c: string};
-const TRASH = ['#4a5260', '#3f4a40', '#5a616d', '#8f938c', '#4f5866', '#5d5748', '#3a4250'];
+const TRASH = ['#4a5260', '#3f4a40', '#5a616d', '#878b84', '#4f5866', '#5d5748', '#3a4250'];
 /** bags / boxes / bottles over a frustum: centre (x,z), base radii, height, top radius (plateau), n pieces */
 const blobs = (cx: number, cz: number, rx: number, rz: number, h: number, rTop: number, n: number, seed: number, palette = TRASH): Blob[] => {
   const out: Blob[] = [];
@@ -114,7 +114,7 @@ const Instanced: React.FC<{items: Blob[]; ink?: number}> = ({items, ink}) => {
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
-const BAG_COLS = ['#56606e', '#4b5e4f', '#979b93', '#646c7a', '#3f4856', '#6d7a63'];   // bin-bag colours: slate, dark green, white (no pinks)
+const BAG_COLS = ['#56606e', '#4b5e4f', '#8d9189', '#646c7a', '#3f4856', '#6d7a63'];   // bin-bag colours: slate, dark green, white (no pinks)
 const junkTune = (id: string, i: number) => /bag/.test(id) ? [{match: /./, color: BAG_COLS[i % BAG_COLS.length], noMap: true, roughness: 0.9, envIntensity: 0.4}] : id.startsWith('cardboard') ? [{match: /./, color: '#8a7556', noMap: true, roughness: 0.95}] : undefined;   // flat cartoon bag colours (real bags are black = unreadable)
 /** competitor review: the heap read as blobs; an ink outline on every bag / box / tyre makes each one a separate object */
 const JUNK_INK = {w: 0.012};

@@ -102,7 +102,7 @@ export const TAKES: Take[] = [
     lowHero(R.s06, [HERO], {az: AZ('s06', -16), fit: 0.75, el: 4, sx: -0.12, sy: -0.28})),   // D: low 3/4 close on Noodle, the board right behind him (was a small figure beside it)
   take('s07', 'ANALOGY: the party hallway face-off (camera dead centre down the hall, the party door glowing between them), then A: a crash onto Noodle\'s big fake grin on "couch?"',
     faceOff(R.s07, [HERO, HOST], {az: AZ('s07', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0}),   // the reference face-off: dead centre at eye level down the hall, the party door between their faces
-    faceCU(ws('s07', 'couch') - 0.05, HERO, AZ('s07', -10), {fit: 0.62, sx: -0.3, sy: -0.43})),
+    faceCU(ws('s07', 'couch') - 0.05, HERO, AZ('s07', -10), {fit: 0.62, sx: -0.3, sy: -0.43, arc: 0, push: 1.02})),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
     K(ws('s08', 'garbage') + 0.1, 'prop:pileS', 'MS', AZ('s08', -14), 10, 44, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.001, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts

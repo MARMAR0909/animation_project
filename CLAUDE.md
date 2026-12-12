@@ -226,3 +226,5 @@ second), big chunky characters filling the frame, and 1-2 full-screen hits. `_te
    `BurstHit` on the face (screen fractions from the top-left) and check 2 stills inside its window. Mount `<ActionFX>` ONCE.
    Subject smoothing: keep `track` ~6 (never 0: the lens then follows every hop and landing squash = frame POPs); toon hops ~0.5 m.
    Near-white props under a strong warm key clip to glowing blobs: use light grey (~#979b93) for 'white' garbage, not off-white.
+   `BurstHit` takes `fade={4}` (it snapped off in 1-2 frames). Script trims: never cut a word the code keys on (grep `ws(` / `wordF(`);
+   gate TIMING counts Whisper words (~13 fewer than script words on Short #13), and a cut first word of a sentence keeps its pause.

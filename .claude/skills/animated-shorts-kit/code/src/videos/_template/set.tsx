@@ -60,7 +60,7 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     {/* the prop only: frame 0 is lit by look.ts CINE (TH.Scene's own key light would sit inside a kit's walls) */}
     {st.story.thumb && <ShockProp />}
     {st.story.analogy && <AnalogyProp f={f} />}
-    <ActionFX f={f} people={st.people} cam={cam} />
+    <ActionFX f={f} people={st.people} cam={cam} dust={{soft: true, color: '#b9b4a8'}} />   {/* Short #13: soft flat dust (white puffs read as balls) */}
     {st.story.cat && <BlueCat />}
     {st.story.offer && <OfferCard />}
     {/* SLOT 7: comic accent 2 (3D) behind the hero on the twist punch (story frames; the crash itself is takes.ts PUNCH.twist) */}
@@ -75,7 +75,7 @@ export const Overlay: React.FC<{f: number; rt: number; width: number; height: nu
   {/* SLOT 7: comic accent 1 (2D): speed lines on the hook crash zoom (real frames, same as CAM_FX) */}
   <SpeedLines startFrame={PUNCH.hook} tone="light" flash frame={Math.round(rt * 30)} />
   {/* DIRECTING KIT: the burst hit on the twist (rays on the screen edges, the hero visible in the middle); max 2 per Short */}
-  <BurstHit startFrame={PUNCH.twist} frame={Math.round(rt * 30)} len={7} color="#2563EB" />
+  <BurstHit startFrame={PUNCH.twist} frame={Math.round(rt * 30)} len={7} fade={4} color="#2563EB" />
   {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IT'S LIKE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
 </AbsoluteFill>);
 /** every body action gets its sound (jump whoosh + landing thud, impact thud + pop, head-overlay pops): engine audio/sfxSync actionTriggers */

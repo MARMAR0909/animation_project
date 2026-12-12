@@ -61,7 +61,7 @@ export function stage(f: number): Stage {
       P.push(hero({p: TOP_H, act: 'idle', expr: 'neutral', jump: A(48), brows: {k: 'raised', at: A(52), from: 'flat'}, beats: b([[-30, 'handsOnHips', {expr: 'smug', d: 1}], [52, 'recoil', {expr: 'surprised', d: 5, ant: 0.2}], [96, 'armsWide', {expr: 'worried', d: 8}]])})); break;
     case 's02':                                               // landfills are full, the businessman (the harbour official) hands over the rent paper to the deckhand
       P.push(hero({p: QUAY_TALK_P, act: 'idle', view: 'front', bodyYaw: TALK_YAW, gaze: add(OFFICIAL_P, [0, 1.7, 0]), jump: A(40), brows: {k: 'worried', at: A(44)}, beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}], [160, 'chin', {expr: 'worried'}]])}));
-      P.push(official({gaze: add(QUAY_TALK_P, [0, 1.4, 0]), bodyYaw: -TALK_YAW, ...walkIn(add(OFFICIAL_P, [1.4, 0, 0.5]), OFFICIAL_P, 0, 30), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
+      P.push(official({gaze: add(QUAY_TALK_P, [0, 1.4, 0]), bodyYaw: -TALK_YAW, ...walkIn(add(OFFICIAL_P, [0.6, 0, 0.25]), OFFICIAL_P, 0, 20), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
     case 's03':                                               // loaded with Long Island trash by crane, sent south: Noodle waves the tug off
       P.push(hero({p: QUAY_NOODLE_P, act: 'idle', turn: -0.3, jump: [A(28), A(62)], brows: 'happy', beats: b([[-8, 'neutral', {expr: 'smug'}], [30, 'wave', {expr: 'happy'}], [66, 'thumbsUp', {expr: 'smug'}], [96, 'neutral', {expr: 'happy'}]])})); break;
     case 's04':                                               // open sea, storm gathering: "Easy, right?" then the rumour
@@ -69,7 +69,7 @@ export function stage(f: number): Stage {
     case 's05': {                                             // the official stamps NO twice; reporters + helicopters; Noodle watches from the deck
       const n0 = rel(wordF('s05', 'no', 0)), n1 = rel(wordF('s05', 'no', 1)), hf = rel(wordF('s05', 'helicopters'));
       P.push(official({view: 'front', bodyYaw: -TALK_YAW, gaze: lf < hf ? add(QUAY_TALK_P, [0, 1.4, 0]) : HELI_C, expr: 'neutral', impact: [A(n0), A(n1)], brows: {k: 'furrow', at: A(n0 - 4)}, beats: b([[-8, 'neutral', {expr: 'neutral'}], [n0 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n0 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [n1 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n1 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [Math.round((n1 + hf) / 2), 'pointAt', {expr: 'smug'}], [hf, 'stop', {expr: 'surprised'}], [hf + 40, 'armsCrossed', {expr: 'smirk'}], [hf + 74, 'handOnChest', {expr: 'smug'}], [hf + 104, 'neutral', {expr: 'smirk'}]])}));
-      P.push(hero({p: QUAY_TALK_P, act: 'idle', bodyYaw: TALK_YAW, gaze: lf < hf ? add(OFFICIAL_P, [0, 1.4, 0]) : HELI_C, impact: A(n1), jump: A(hf), fx: [{k: 'bang', at: A(n0), dur: 18}, {k: 'question', at: A(hf + 50), dur: 40}], beats: b([[-8, 'neutral', {expr: 'worried'}], [n0, 'recoil', {expr: 'surprised', d: 5}], [n1 + 6, 'scratchHead', {expr: 'worried'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'clutchHead', {expr: 'worried'}]])})); break;
+      P.push(hero({p: QUAY_TALK_P, act: 'idle', bodyYaw: TALK_YAW, gaze: lf < hf ? add(OFFICIAL_P, [0, 1.4, 0]) : HELI_C, jump: A(hf), fx: [{k: 'bang', at: A(n0), dur: 18}, {k: 'shockLines', at: A(n1), dur: 18}, {k: 'question', at: A(hf + 50), dur: 40}], beats: b([[-8, 'neutral', {expr: 'worried'}], [n0, 'recoil', {expr: 'surprised', d: 5}], [n1 + 6, 'scratchHead', {expr: 'worried'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'clutchHead', {expr: 'worried'}]])})); break;
     }
     case 's06': {                                             // "Six states. Three countries. Even Belize said no." the board ticks to 9
       const bz = rel(wordF('s06', 'belize'));
@@ -86,7 +86,7 @@ export function stage(f: number): Stage {
       const faceH: V3 = [PARTY_HERO[0], 1.6, PARTY_HERO[2]], away: V3 = [PARTY_HERO[0] + 2.4, 1.6, PARTY_HERO[2] + 1.2];
       const hf = f - at, hostGaze = hf >= couch - 10 && hf < couch - 3 ? away : faceH;
       P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
-      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, impact: at + couch - 2, fx: {k: 'redFace', at: at + couch + 4, dur: 40}, brows: {k: 'furrow', at: at + couch}, beats: beats(at, sorted(hostKeys))})); break;
+      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, impact: at + couch - 2, brows: {k: 'furrow', at: at + couch}, beats: beats(at, sorted(hostKeys))})); break;
     }
     case 's08': {                                             // five months, six thousand miles (route map), the garbage cooks in the sun (the cat watches from the pile)
       S.cat = true;
