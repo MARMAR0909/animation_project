@@ -11,13 +11,13 @@ import {NoxbitPillHUD, makeThumbnail, SpeedLines, RadialStarburst, VolumetricSun
 import {ActionFX} from '../../engine/noxbit/ActionFX';   // dust on jump landings, impact stars on hits
 import {StickCrowd} from '../../engine/environment/StickCrowd';
 import {THUMBNAIL, ANALOGY, SHOT_START} from './timeline';
-import {MOUND_P, CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
+import {MOUND_P, CAT_P, THUMB, CROWD_C, HELI_C, CLIPBOARD_P, OFFICIAL_P, SEA_O, HARBOUR_O, BARGE_H, add, kitOf, spotOf} from './layout';
 import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {BurstHit, burstSfx} from '../../engine/noxbit/BurstHit';
 import {wordF} from './cues';
 import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin, FlatGround} from './world';
-import {SUPPORT_COLOURS} from './cast';
+import {SUPPORT_COLOURS, SIDE} from './cast';
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
 /** Files that must load before frame 0. EMPTY on purpose (decision 5): the harbour, the sea, the barge, the pile, the helicopters, the gulls and every prop are procedural,
@@ -33,13 +33,15 @@ const TH = makeThumbnail({...THUMB, prop: {...THUMB.prop, node: <group />}, badg
 export const SetBefore: React.FC<P> = ({f, st, cam}) => {
   const shot = f < 0.5 ? 's01' : shotAt(f).name, kit = kitOf(shot), here = spotOf(shot);
   const hf = wordF('s05', 'helicopters'), n0 = wordF('s05', 'no', 0), n1 = wordF('s05', 'no', 1);
+  // the clipboard travels with the official (his s02 walk-in) and only exists while he is on stage (it used to float alone on the quay in s03)
+  const offP = st.people.find((q) => q.who === SIDE)?.p, CB = offP ? add(CLIPBOARD_P, [offP[0] - OFFICIAL_P[0], 0, offP[2] - OFFICIAL_P[2]]) : CLIPBOARD_P;
   return (<>
     {kit === 'harbourNight' && <>
       <HarbourWorld f={f} shot={shot} />
-      {(shot === 's02' || shot === 's03' || shot === 's05') && <group position={CLIPBOARD_P}><Clipboard /></group>}
+      {offP && (shot === 's02' || shot === 's05') && <group position={CB}><Clipboard /></group>}
       {shot === 's05' && <>
-        <RevokedStamp position={add(CLIPBOARD_P, [0, 0.07, 0.03])} hitFrame={n0} text="NO" sub="" width={0.22} frame={f} />
-        <RevokedStamp position={add(CLIPBOARD_P, [0.01, -0.07, 0.03])} hitFrame={n1} text="NO" sub="" width={0.22} frame={f} />
+        <RevokedStamp position={add(CB, [0, 0.07, 0.03])} hitFrame={n0} text="NO" sub="" width={0.22} frame={f} />
+        <RevokedStamp position={add(CB, [0.01, -0.07, 0.03])} hitFrame={n1} text="NO" sub="" width={0.22} frame={f} />
         <Helicopters f={f} base={HELI_C} />
         <StickCrowd frame={f} cam={cam} layout={{kind: 'area', center: CROWD_C, size: [5, 3], count: 24}} action="watch" face={add(BARGE_H, [0, 1, 0])} react={hf} palette={SUPPORT_COLOURS.concat(['#2b3a67', '#d8d3c6'])} hats={{color: '#1b1b1b', share: 0.3}} />
       </>}

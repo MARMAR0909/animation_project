@@ -46,7 +46,7 @@ export const azOf = (shot: string): number => { const k = kitOf(shot); return is
 export const originOf = (k: 'harbourNight' | 'bargeSea'): V3 => LOCAL[k].o;
 export const isInterior = (shot: string): boolean => { const k = kitOf(shot); return !isLocal(k) && KIT_DATA[k].interior; };
 /** the party host stands here, beside the hero and a step back: 0.75 m across the frame (same two-shot geometry as _template s09-s12) */
-export const partnerOf = (shot: string): V3 => add(spotOf(shot), [0.75, 0, -0.25]);
+export const partnerOf = (shot: string): V3 => add(spotOf(shot), [1.08, 0, -0.34]);   // toon cast: the big round heads need ~1.1 m or they overlap
 /** two-shot body yaw (rad, ~30 deg): bodyYaw = +TALK_YAW for the character on screen LEFT, -TALK_YAW on screen right */
 export const TALK_YAW = 0.52;
 
@@ -57,8 +57,10 @@ export const TOP_H: V3 = H(TOP_LOCAL);
 export const BARGE_H: V3 = H([0, 2.2, -3.9]);               // centre of the barge + pile, for the camera
 /** the harbour official stands on the quay with the clipboard (s02 hands the rent paper, s05 stamps NO) */
 export const OFFICIAL_P: V3 = H([-2.4, 0, 3.2]);
-export const CLIPBOARD_P: V3 = H([-2.0, 1.28, 3.55]);        // chest height, in front of the official's right hand
+export const CLIPBOARD_P: V3 = H([-2.84, 0.74, 3.42]);       // toon cast: held low at his LEFT hand (screen left), clear of his big head (chin y 0.95)
 export const QUAY_NOODLE_P: V3 = H([-0.5, 0, 2.1]);
+/** s02: Noodle beside the official (1.2 m) so the two-shot can be an MS, not two small figures on an empty quay */
+export const QUAY_TALK_P: V3 = H([-1.25, 0, 2.95]);
 /** reporters: a crowd along the quay (s05) */
 export const CROWD_C: V3 = H([11.0, 0, 6.5]);
 export const HELI_C: V3 = H([2, 6.2, -9]);                 // news helicopters hover above the water beyond the barge
@@ -94,8 +96,8 @@ export const INCINERATOR_HERO: V3 = AL;
 const PK = KIT_DATA.autumnPark.spot;
 export const MOUND_P: V3 = add(PK, [1.5, 0, -2.2]);
 /** the bin beside Noodle (s12: "everything you throw out") */
-export const BIN_P: V3 = add(PK, [1.35, 0, 0.35]);
-export const LANDFILL_HERO: V3 = add(PK, [0.4, 0, 0.2]);
+export const BIN_P: V3 = add(PK, [1.35, 0, 1.75]);
+export const LANDFILL_HERO: V3 = add(PK, [0.4, 0, 1.6]);   // in front of the mound's bags: the low sun (from -x) laid their long shadows across his face at z 0.2
 
 /** hidden dark-blue cat: on the pile top in s08 (set.tsx BlueCat) */
 export const CAT_P: V3 = CAT_S;

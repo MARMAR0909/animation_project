@@ -790,3 +790,14 @@ From the 6 competitor reference sheets: their bodies barely move; the camera, th
   _template PASS (118 warnings: + EDGE face at frame edge on 4 shots, the wider head; placeholder shots).
 
 - Toon smile fix (user: "why is the smile like that"): the face track's `grin` drew a tiny flat-topped open "D" under the rig's WIDE grin eyes, so it read as "oh". Toon `grin` is now a wide open crescent (top lip curves up into raised corners, dark inside, tongue, dimple ticks) and toon grins use happy arc eyes; `smile` (smug) is a wider upturned U with dimples. Fixed the grin outline stroking the tongue path (a stray oval under the mouth). Checked on stills f1110 (grin) and f1460 (smug). Gates: 13 PASS, _template PASS, 12 PASS.
+
+- Sheet review fixes (user's first toon-cast render, "getting somewhere"), story files only (13 layout / takes / stage / set):
+  - s02: Noodle stands 1.2 m from the official (`QUAY_TALK_P`), so the two-shot is an MS (head width 15-21 % -> 22-32 %), not two small figures on an empty quay.
+  - The official's clipboard sat at the old chest height = in front of the toon's big head. It now sits low at his left hand (`CLIPBOARD_P`), moves with his s02 walk-in, and no longer floats alone on the quay in s03.
+  - s07: partners 1.1 m apart (`partnerOf`): the big heads overlapped at 0.79 m. Two-shot fov 52 (CAMIN: wall front).
+  - s08: the cut after the map frames the cooking pile top (`pileS`) with the cat small on it, instead of an MS on the cat with an empty sky.
+  - s10: the furnace door box (not the whole furnace) and a walk-in that ends nearer the door: Noodle big, no longer cut at the left edge.
+  - s11 / s12: the green half-face was the low park sun (from -x) laying the mound bags' long shadows across his face (the face shader reads cast shadows). Noodle + bin moved 1.4 m forward (`LANDFILL_HERO`, `BIN_P`). s11 is a wide-lens single with the mound behind him; s11 / s12 sit lower in frame (less empty lawn).
+  - Frame 0: a low MS on Noodle on the pile top (head 14 % -> 22 % of the width), face clear of the badge.
+  - Note: the contact sheet's "0.0s" cell is frame ~14 (ffmpeg fps=1 picks the last frame of each second), not the thumbnail.
+  - Gates PASS (hard 0). New warnings: SIZE s110 / t000 (the gate's single MS head target 46 % is from the old small-headed cast).

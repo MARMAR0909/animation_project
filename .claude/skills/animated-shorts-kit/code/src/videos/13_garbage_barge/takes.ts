@@ -27,8 +27,9 @@ export const PROPS: Props = {
   couch: [add(COUCH_P, [0, 0.55, 0]), [1.2, 0.55, 0.5]],
   map: [MAP_S, [0.55, 0.42, 0.06]],
   pilecat: [add(CAT_S, [0, 0.3, 0]), [0.35, 0.35, 0.3]],
+  pileS: [add(SEA_O, [PILE_C[0] - 0.2, 3.4, PILE_C[2] - 0.1]), [1.9, 1.0, 1.2]],   // the cooking pile top with the cat sitting on it (s08: the cat is a hidden extra, not the subject)
   tshirt: [SHIRT_S, [0.4, 0.4, 0.1]],
-  incinerator: [add(FURNACE_P, [0, 1.3, 0]), [1.7, 1.4, 1.2]],
+  incinerator: [add(FURNACE_P, [0, 0.95, 1.2]), [0.85, 0.65, 0.2]],   // the glowing furnace door (the whole furnace box framed Noodle small at the edge)
   landfill: [add(MOUND_P, [0, 1.0, 0]), [1.8, 1.0, 1.2]],
   bin: [add(BIN_P, [0, 0.5, 0]), [0.35, 0.5, 0.35]],
   landfillH: [LANDFILL_H, [6, 2.4, 4]],
@@ -72,7 +73,7 @@ const twoShot = (name: string, why: string, az: number, push: number, fov = 36):
   take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov, fit: 0.83, sx: -0.06, sy: -0.2, smooth: 0}));
 export const TAKES: Take[] = [
   take('t00', 'frame 0 only: the thumbnail, Noodle on top of the trash pile, bright, no captions',
-    K(0, 'prop:shock', 'FS', AZ('s01', -24), 5, 36, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
+    K(0, [HERO], 'MS', AZ('s01', -24), -4, 44, {fit: 0.48, sy: -0.3, push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
   take('s01', 'HOOK: low wide on the pile, then a whip onto Noodle at the top (the loop: s13 ends on this first key)',
     K(s(1), 'prop:hookwide', 'FS', AZ('s01'), -4, 46, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true}),
     closeWide(s(30), [HERO, 'prop:pileTop'], {size: 'MS', az: AZ('s01', 8), move: 'whip', lead: 0.1, dur: 0.4, blur: 1, fit: 0.95})),
@@ -87,18 +88,18 @@ export const TAKES: Take[] = [
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
     lowHero(R.s06, [HERO, 'prop:scoreboardS'], {az: AZ('s06', 8), fit: 0.9})),
-  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1, 44),
+  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1, 52),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
-    K(ws('s08', 'garbage') + 0.1, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
+    K(ws('s08', 'garbage') + 0.1, 'prop:pileS', 'MS', AZ('s08', -14), 10, 44, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     closeWide(R.s09, [HERO, 'prop:tshirt'], {az: AZ('s09', 6), fit: 0.9})),
   take('s10', 'Brooklyn: low hero angle on Noodle at the furnace',
-    lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 10), fit: 1.1, el: -1})),
+    lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 18), fit: 1.25, el: -1, sx: 0.15})),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
-    closeWide(R.s11, [HERO, 'prop:landfill'], {size: 'MS', az: AZ('s11', -8), fit: 0.95, el: -2})),
+    closeWide(R.s11, [HERO], {size: 'MS', az: AZ('s11', -14), fit: 0.66, el: 3, sx: -0.1, sy: -0.3, arc: 6})),   // Noodle big in front, the mound fills the frame behind him
   take('s12', 'there is no "away": wide-lens close aside to the camera, the bin beside him',
-    closeWide(R.s12, [HERO, 'prop:bin'], {size: 'MS', az: AZ('s12', 4), fit: 1.0})),
+    closeWide(R.s12, [HERO, 'prop:bin'], {size: 'MS', az: AZ('s12', 4), fit: 1.0, sy: -0.22})),   // subject low: less empty lawn below his feet
   take('s13', 'back to the barge: iris in, then pull to the s01 first-key framing (the loop)',
     K(R.s13, [HERO, 'prop:pileTop'], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.95}),
     K(R.s13 + 1.6, 'prop:hookwide', 'FS', AZ('s13'), -4, 46, {move: 'dolly', lead: 0.1, dur: 1.2, push: 1, occOK: true})),

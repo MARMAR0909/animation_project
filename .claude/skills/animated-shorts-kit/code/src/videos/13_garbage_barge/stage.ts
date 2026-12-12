@@ -7,7 +7,7 @@ import {PersonP} from '../../engine/chars/rig';
 import type {CarP, MeterP, Things} from '../../engine/kits/downtown/street';
 import type {CartP} from '../../engine/kits/grocery/store';
 import {HERO, SIDE, HOST, HERO_FIT, SIDE_FIT, HOST_FIT} from './cast';
-import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, DECK_NOODLE_S, BOARD_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
+import {add, spotOf, partnerOf, kitOf, TALK_YAW, TOP_H, TOP_S, OFFICIAL_P, QUAY_NOODLE_P, QUAY_TALK_P, DECK_NOODLE_S, BOARD_NOODLE_S, SHIRT_S, PARTY_HERO, INCINERATOR_HERO, LANDFILL_HERO, HARBOUR_O, SEA_O} from './layout';
 import {SHOT_START, WORDS} from './timeline';
 import {wordF, shotEnd} from './cues';
 // DIRECTING KIT face track: the face changes on the stressed words (about once a second), the mood per shot [hero, official]
@@ -60,8 +60,8 @@ export function stage(f: number): Stage {
     case 's01':                                               // HOOK (loop frame 1): Noodle on the pile; the gull lands ~1.8 s, the pile shifts, "nobody" shrug
       P.push(hero({p: TOP_H, act: 'idle', expr: 'neutral', jump: A(48), brows: {k: 'raised', at: A(52), from: 'flat'}, beats: b([[-30, 'handsOnHips', {expr: 'smug', d: 1}], [52, 'recoil', {expr: 'surprised', d: 5, ant: 0.2}], [96, 'armsWide', {expr: 'worried', d: 8}]])})); break;
     case 's02':                                               // landfills are full, the businessman (the harbour official) hands over the rent paper to the deckhand
-      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), jump: A(40), brows: {k: 'worried', at: A(44)}, beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}], [160, 'chin', {expr: 'worried'}]])}));
-      P.push(official({gaze: add(QUAY_NOODLE_P, [0, 1.6, 0]), ...walkIn(add(OFFICIAL_P, [-1.4, 0, 0.5]), OFFICIAL_P, 0, 30), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
+      P.push(hero({p: QUAY_TALK_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), jump: A(40), brows: {k: 'worried', at: A(44)}, beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}], [160, 'chin', {expr: 'worried'}]])}));
+      P.push(official({gaze: add(QUAY_TALK_P, [0, 1.4, 0]), ...walkIn(add(OFFICIAL_P, [-1.4, 0, 0.5]), OFFICIAL_P, 0, 30), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
     case 's03':                                               // loaded with Long Island trash by crane, sent south: Noodle waves the tug off
       P.push(hero({p: QUAY_NOODLE_P, act: 'idle', turn: -0.3, jump: [A(28), A(62)], brows: 'happy', beats: b([[-8, 'neutral', {expr: 'smug'}], [30, 'wave', {expr: 'happy'}], [66, 'thumbsUp', {expr: 'smug'}], [96, 'neutral', {expr: 'happy'}]])})); break;
     case 's04':                                               // open sea, storm gathering: "Easy, right?" then the rumour
@@ -96,7 +96,7 @@ export function stage(f: number): Stage {
     case 's09':                                               // the souvenir T-shirt (povProp)
       P.push(hero({p: add(SEA_O, [3.2, 0, -0.9]), act: 'idle', turn: -0.15, jump: A(rel(wordF('s09', 'shirts')) - 6), brows: 'happy', punch: SHOT_START.s09 + rel(wordF('s09', 'shirts')), beats: b([[-8, 'neutral', {expr: 'neutral'}], ...REACT.grab(8, SHIRT_S).map(([t, p, o]) => [t, p, o] as Beat), [48, {look: 0.4}, {d: 8, expr: 'smug'}], [74, 'neutral', {expr: 'smug'}]])})); break;
     case 's10':                                               // Brooklyn: the trash goes into the incinerator
-      P.push(hero({p: INCINERATOR_HERO, act: 'idle', turn: 0.35, ...walkIn(add(INCINERATOR_HERO, [-0.6, 0, 0.5]), add(INCINERATOR_HERO, [0.55, 0, 0.3]), 0, 28), impact: A(60), fx: {k: 'sweatDrop', at: A(62), dur: 30}, beats: b([[-8, 'armsCrossed', {expr: 'neutral'}], [34, 'rubNeck', {expr: 'worried'}], [62, 'handOnChest', {expr: 'worried'}]])})); break;
+      P.push(hero({p: INCINERATOR_HERO, act: 'idle', turn: 0.35, ...walkIn(add(INCINERATOR_HERO, [-0.3, 0, 0.5]), add(INCINERATOR_HERO, [0.95, 0, 0.3]), 0, 28), impact: A(60), fx: {k: 'sweatDrop', at: A(62), dur: 30}, beats: b([[-8, 'armsCrossed', {expr: 'neutral'}], [34, 'rubNeck', {expr: 'worried'}], [62, 'handOnChest', {expr: 'worried'}]])})); break;
     case 's11': {                                             // Islip: the ash is buried "the exact landfill it left" = REVEAL (double take), then "nowhere"
       const ex = rel(wordF('s11', 'exact')), mi = rel(wordF('s11', 'miles')), nw = rel(wordF('s11', 'nowhere'));
       P.push(hero({p: LANDFILL_HERO, act: 'idle', turn: 0.2, punch: SHOT_START.s11 + ex + 10, jump: A(ex + 8), impact: A(nw), fx: [{k: 'shockLines', at: f - lf + ex + 14, dur: 30}, {k: 'bang', at: A(ex + 10), dur: 16}], beats: b([[-8, 'neutral', {expr: 'neutral'}], [ex - 56, 'chin', {expr: 'worried'}], ...REACT.doubleTake(ex - 8, 1, [8, 14]), [ex + 36, 'handsUp', {expr: 'surprised'}], [mi, 'facepalm', {expr: 'tired'}], [nw, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
