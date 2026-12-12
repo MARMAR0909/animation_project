@@ -13,7 +13,7 @@ import {usePBRMaterial} from '../../engine/render/cinematic/WetGround';
 import {PBR, PHM, KEN} from '../../engine/kits/cine/assets';
 import {SHOT_START} from './timeline';
 import {wordF, boardCount, boardTicks} from './cues';
-import {PARK_PATH, BAG_DROP_L, DROP, BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, BIN_P, COUCH_P, PARTY_HERO, add} from './layout';
+import {PARK_PATH, BAG_DROP_L, DROP, BARGE, PILE_C, PILE_TOP, WHEEL_C, BOARD_LOCAL, TOP_LOCAL, CRANE_X, HARBOUR_O, SEA_O, TUG_S, SHIRT_S, MAP_S, FURNACE_P, MOUND_P, BIN_P, COUCH_P, PARTY_HERO, PARTY_O, HALL, add} from './layout';
 
 /** deterministic hash -> [0,1) */
 export const hash = (n: number): number => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -312,6 +312,20 @@ const QuayDressing: React.FC = () => (<group>
   {([[-4.7, 1.45, 0], [-4.7, 1.45, 1], [-5.65, 1.5, 0], [0.9, 1.0, 0]] as [number, number, number][]).map(([x, z, lv], i) => <Model key={i} url="assets/models/polyhaven/wooden_crate_02/wooden_crate_02_1k.gltf" position={[x, lv * 0.62, z]} rotationY={0.15 * i} fit={0.62} ground={lv === 0} tune={CRATE_TUNE} ink={{w: 0.01}} />)}
   <Model url="assets/models/polyhaven/plastic_crate_01/plastic_crate_01_1k.gltf" position={[-5.3, 0, 2.3]} rotationY={0.4} fit={0.55} tune={[{match: /./, color: '#3f6f8f', noMap: true}]} ink={{w: 0.01}} />
   <Model url="assets/models/polyhaven/hand_truck/hand_truck_1k.gltf" position={[-6.3, 0, 1.6]} rotationY={0.9} fit={1.1} axis="y" ink={{w: 0.01}} />
+  <Gangway x={-1.4} />
+</group>);
+/** the face-off backdrop (s02, s05): painted walkway lines up to a railed gangway onto the barge, centred on the pile, so the lines run
+ *  between the hero and the official to the heap (the reference's runner + doorway) */
+const STEEL = new THREE.MeshStandardMaterial({color: '#7d8794', roughness: 0.55, metalness: 0.3});
+const Gangway: React.FC<{x: number}> = ({x}) => (<group position={[x, 0, 0]}>
+  {[-0.8, 0.8].map((dx) => <Box key={dx} p={[dx, 0.005, 3.4]} s={[0.1, 0.008, 5.2]} m={PAINT} shadow={false} />)}
+  {[1.7, 2.9, 4.1, 5.3].map((z) => <group key={z} position={[0, 0.006, z]}>{[-1, 1].map((sd) => <Box key={sd} p={[sd * 0.17, 0, 0]} s={[0.42, 0.008, 0.09]} r={[0, sd * 0.6, 0]} m={PAINT} shadow={false} />)}</group>)}
+  <Box p={[0, 0.34, -0.3]} s={[1.2, 0.06, 2.3]} m={STEEL} />
+  <Box p={[0, 0.09, 1.0]} s={[1.2, 0.18, 0.32]} m={STEEL} /><Box p={[0, 0.09, -1.6]} s={[1.2, 0.18, 0.32]} m={STEEL} />
+  {[-0.6, 0.6].map((dx) => (<group key={dx}>
+    {[0.75, 0.2, -0.35, -0.9, -1.4].map((z) => <Box key={z} p={[dx, 0.78, z]} s={[0.05, 0.86, 0.05]} m={STEEL} />)}
+    <Box p={[dx, 1.2, -0.3]} s={[0.06, 0.06, 2.25]} m={PAINT} /><Box p={[dx, 0.8, -0.3]} s={[0.04, 0.04, 2.25]} m={STEEL} shadow={false} />
+  </group>))}
 </group>);
 export const HarbourWorld: React.FC<{f: number; shot: string}> = ({f, shot}) => {
   const quay = useMemo(() => new THREE.MeshStandardMaterial({color: '#ffffff', map: plankTex(), roughness: 1, metalness: 0}), []);   // weathered timber deck (competitor review: no empty flat floor)
@@ -434,13 +448,13 @@ export const Tshirt: React.FC = () => {
     <Box p={[-0.33, 0.2, 0]} s={[0.3, 0.2, 0.03]} m={std('#d8d3c6', {roughness: 0.9})} r={[0, 0, 0.6]} /><Box p={[0.33, 0.2, 0]} s={[0.3, 0.2, 0.03]} m={std('#d8d3c6', {roughness: 0.9})} r={[0, 0, -0.6]} />
   </group>);
 };
-/** party dressing (s07, cosyInterior): a couch, string lights, balloons, the leaky bag */
+/** party dressing (s07): the couch, string lights and balloons in the bright party room at the end of the hall, the leaky bag */
 const BAG = std('#1b2233', {roughness: 0.28, metalness: 0.15});
 const BAG_RIB = std('#46506a', {roughness: 0.3});
 const BAG_TIE = std('#e0a82a', {roughness: 0.5});
 const LEAK = std('#6f8f3a', {emissive: new THREE.Color('#2a3a10'), emissiveIntensity: 0.6, roughness: 0.2});
 export const PartyDress: React.FC<{f: number}> = ({f}) => {
-  const c = COUCH_P, bag = add(PARTY_HERO, [0.4, 0.92, 0.36]), at = SHOT_START.s07;
+  const c = COUCH_P, bag = add(PARTY_HERO, [0.1, 0.62, 0.32]), at = SHOT_START.s07;   // the bag hangs low in front of him (waist height), so the gap between the two faces stays clear for the doorway
   const cush = std('#7a2e4a', {roughness: 0.9});
   return (<group>
     <group position={c}>
@@ -460,6 +474,71 @@ export const PartyDress: React.FC<{f: number}> = ({f}) => {
       <mesh position={[0.02, -0.13, 0.11]} scale={[0.07, 0.05, 0.02]} material={LEAK}><sphereGeometry args={[1, 8, 6]} /></mesh>
       {[0, 1, 2].map((i) => { const t = ((f - at) * 0.045 + i / 3) % 1; return <mesh key={i} position={[0.02 + 0.03 * (i - 1), -0.2 - t * 0.55, 0.1]} scale={[1, 1.7, 1]} material={LEAK}><sphereGeometry args={[0.024, 6, 6]} /></mesh>; })}
     </group>
+  </group>);
+};
+/** the party hallway (s07, the reference face-off): a long hall seen straight down its length, so the runner, the plank lines, the
+ *  pillars + lanterns and the ceiling beams all run to the bright party doorway between the two faces. Local frame: PARTY_O, the camera on +z. */
+const tex = (key: string, draw: (g: CanvasRenderingContext2D) => void, rx: number, ry: number, size = 512): THREE.CanvasTexture => {
+  let t = TEX.get(key);
+  if (!t) { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d')!);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; TEX.set(key, t); }
+  t.repeat.set(rx, ry); return t;
+};
+const TEX = new Map<string, THREE.CanvasTexture>();
+const hallFloor = (g: CanvasRenderingContext2D) => {   // walnut planks running down the hall (their seams are the converging lines)
+  const cols = ['#6f4b33', '#674530', '#77513a', '#5f402c'];
+  for (let i = 0; i < 8; i++) { g.fillStyle = cols[Math.floor(hash(i * 2.7) * 4) % 4]; g.fillRect(i * 64, 0, 64, 512);
+    for (let k = 0; k < 6; k++) { const x = i * 64 + 6 + hash(i * 9 + k) * 52; g.strokeStyle = `rgba(30,20,14,${0.08 + hash(k * 3 + i) * 0.08})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (hash(k + i * 2) - 0.5) * 6, 512); g.stroke(); }
+    g.fillStyle = '#2a1c14'; g.fillRect(i * 64, 0, 3, 512); g.fillRect(i * 64, Math.floor(hash(i * 4.1) * 440) + 30, 64, 3); }
+};
+const hallRunner = (g: CanvasRenderingContext2D) => {   // one 1.5 m tile of the runner: navy field, amber borders, an amber + cream diamond with a cyan heart
+  g.fillStyle = '#22305e'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#d9a43a'; g.fillRect(0, 0, 34, 512); g.fillRect(478, 0, 34, 512); g.fillStyle = '#efe3c4'; g.fillRect(44, 0, 8, 512); g.fillRect(460, 0, 8, 512);
+  const dia = (r: number, col: string) => { g.fillStyle = col; g.beginPath(); g.moveTo(256, 256 - r * 1.25); g.lineTo(256 + r, 256); g.lineTo(256, 256 + r * 1.25); g.lineTo(256 - r, 256); g.closePath(); g.fill(); };
+  dia(170, '#d9a43a'); dia(138, '#22305e'); dia(104, '#efe3c4'); dia(70, '#c0453a'); dia(30, '#38bdf8');
+  for (const y of [0, 512]) { g.fillStyle = '#d9a43a'; g.beginPath(); g.moveTo(256, y - 42); g.lineTo(296, y); g.lineTo(256, y + 42); g.lineTo(216, y); g.closePath(); g.fill(); }
+};
+const hallWall = (g: CanvasRenderingContext2D) => {   // muted teal wallpaper with thin pale stripes
+  g.fillStyle = '#2f5a60'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(220,235,225,0.10)'; g.fillRect(i * 64 + 28, 0, 8, 512); g.fillStyle = 'rgba(10,25,30,0.12)'; g.fillRect(i * 64 + 2, 0, 3, 512); }
+};
+const LANTERN = new THREE.MeshBasicMaterial({color: '#ffd9a0', toneMapped: false});
+const DOOR_GLOW = new THREE.MeshBasicMaterial({color: '#ffe6b8', toneMapped: false});
+const BULBS = ['#ffcf6b', '#7fd0ff', '#ff8a8a', '#a8f0a0'].map((c) => new THREE.MeshBasicMaterial({color: c, toneMapped: false}));
+export const PartyHall: React.FC<{f: number}> = ({f}) => {
+  const {w, z0, z1, h, door} = HALL, hw = w / 2, len = z1 - z0, zc = (z0 + z1) / 2;
+  const floor = useMemo(() => std('#ffffff', {map: tex('hallFloor', hallFloor, w / 1.2, len / 1.2), roughness: 0.75}), [w, len]);
+  const runner = useMemo(() => std('#ffffff', {map: tex('hallRunner', hallRunner, 1, (len - 2.4) / 1.5), roughness: 0.95}), [len]);
+  const paper = useMemo(() => std('#ffffff', {map: tex('hallWall', hallWall, len / 1.6, 1), roughness: 0.9}), [len]);
+  const wood = std('#5a3a2c', {roughness: 0.7}), beam = std('#5b4232', {roughness: 0.8}), trim = std('#c9963a', {roughness: 0.5}), ceil = std('#8a7058', {roughness: 0.9});   // a light ceiling between dark beams (the reference hall is bright overhead)
+  const posts = Array.from({length: 8}, (_, k) => 4.4 - k * 2.6).filter((z) => z > z0 + 0.6);
+  const bulbs = BULBS;
+  return (<group position={PARTY_O}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, zc]} material={floor} receiveShadow><planeGeometry args={[w, len]} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, (z0 + 0.3 + z1 - 2.1) / 2]} material={runner} receiveShadow><planeGeometry args={[1.5, len - 2.4]} /></mesh>
+    {[-1, 1].map((sd) => (<group key={sd}>
+      <mesh position={[sd * hw, h / 2, zc]} rotation={[0, -sd * Math.PI / 2, 0]} material={paper} receiveShadow><planeGeometry args={[len, h]} /></mesh>
+      <Box p={[sd * (hw - 0.03), 0.55, zc]} s={[0.06, 1.1, len]} m={wood} />
+      <Box p={[sd * (hw - 0.07), 1.12, zc]} s={[0.06, 0.06, len]} m={trim} shadow={false} />
+      {posts.map((z) => (<group key={z} position={[sd * (hw - 0.1), 0, z]}>
+        <Box p={[0, h / 2, 0]} s={[0.2, h, 0.24]} m={beam} />
+        <Box p={[-sd * 0.16, 2.12, 0]} s={[0.2, 0.3, 0.2]} m={LANTERN} shadow={false} />
+        <Box p={[-sd * 0.16, 2.3, 0]} s={[0.24, 0.04, 0.24]} m={beam} shadow={false} /><Box p={[-sd * 0.16, 1.95, 0]} s={[0.24, 0.04, 0.24]} m={beam} shadow={false} />
+      </group>))}
+      {Array.from({length: Math.floor(len / 0.5)}, (_, i) => { const z = z1 - 0.3 - i * 0.5, sag = Math.sin(((i % 5) / 5) * Math.PI) * 0.12;
+        return <mesh key={i} position={[sd * (hw - 0.25), h - 0.25 - sag, z]} material={bulbs[(i + (sd > 0 ? 2 : 0)) % 4]}><sphereGeometry args={[0.04, 8, 6]} /></mesh>; })}
+    </group>))}
+    <mesh position={[0, h, zc]} rotation={[Math.PI / 2, 0, 0]} material={ceil}><planeGeometry args={[w, len]} /></mesh>
+    {Array.from({length: Math.floor(len / 1.3)}, (_, i) => <Box key={i} p={[0, h - 0.09, z1 - 0.6 - i * 1.3]} s={[w, 0.18, 0.16]} m={beam} shadow={false} />)}
+    {/* the end wall and the party doorway (trimmed in amber), the bright party room beyond */}
+    <Box p={[-(hw + door.w / 2) / 2, h / 2, z0 - 0.1]} s={[hw - door.w / 2, h, 0.2]} m={paper} /><Box p={[(hw + door.w / 2) / 2, h / 2, z0 - 0.1]} s={[hw - door.w / 2, h, 0.2]} m={paper} />
+    <Box p={[0, (h + door.h) / 2, z0 - 0.1]} s={[door.w, h - door.h, 0.2]} m={paper} />
+    <Box p={[-door.w / 2 - 0.06, door.h / 2, z0 + 0.02]} s={[0.12, door.h, 0.08]} m={trim} /><Box p={[door.w / 2 + 0.06, door.h / 2, z0 + 0.02]} s={[0.12, door.h, 0.08]} m={trim} /><Box p={[0, door.h + 0.06, z0 + 0.02]} s={[door.w + 0.24, 0.12, 0.08]} m={trim} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, z0 - 3]} material={std('#8a6a4a', {roughness: 0.8})}><planeGeometry args={[6, 6]} /></mesh>
+    <mesh position={[0, 2.2, z0 - 5.4]} material={DOOR_GLOW}><planeGeometry args={[7, 4.4]} /></mesh>
+    {Array.from({length: 9}, (_, i) => { const x = -2.4 + i * 0.6, y = 1.2 + Math.sin(f * 0.11 + i * 1.7) * 0.25 + (i % 3) * 0.3;
+      return <mesh key={i} position={[x, y, z0 - 5.3]} material={bulbs[i % 4]}><circleGeometry args={[0.09, 12]} /></mesh>; })}
+    <Box p={[0, h + 0.1, z0 - 3]} s={[6, 0.2, 6]} m={ceil} shadow={false} />
   </group>);
 };
 /** Brooklyn incinerator (s10): furnace, glowing mouth, chimney + smoke, a heap of bags at the door */

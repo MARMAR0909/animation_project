@@ -5,12 +5,12 @@ import {LOOKS, SHAPES, setFaceStyle, type Who} from '../../engine/chars/charpart
 import type {Accessories} from '../../engine/chars/wardrobe';
 import {applyOutfit} from '../../engine/chars/outfits';
 import {setCharModel} from '../../engine/characters/NoxbitCharacter';
-import {setNoodleOutfit, setNoodleBuild, NOODLE_CARTOON} from '../../engine/characters/NoodleCharacter';
+import {setNoodleOutfit, setNoodleBuild, NOODLE_CARTOON_TALL} from '../../engine/characters/NoodleCharacter';
 import {setToon, setToonCloth, type ToonStyle} from '../../engine/characters/toonStyle';
 /** 3D CLOTHES (the user: "one of my competitor's character shirts is 3D, replicate that"): round shading, the head's shadow on the
  *  shoulders, a fine weave, stitched seams, raised pockets / belts on every costume and hat */
 setToonCloth({shade: 0.6, weave: 0.55, stitch: true});
-setNoodleBuild(NOODLE_CARTOON);   // the toon cast's skeleton: big round head over an egg body, thin ink limbs
+setNoodleBuild(NOODLE_CARTOON_TALL);   // the toon cast's skeleton, long-body version (the user's face-off reference): round head over a tall egg body, long ink legs
 import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
 setCharModel('noodle');
@@ -67,6 +67,10 @@ export const GUESTS = [
     hat: {kind: 'party', col: '#5BC0A8', stripe: '#F4F1E8', pom: '#F2C94C'}}),
   extra('guestC', 1.33, {...SK, skin: '#D9B28E', top: '#8A78C0', bottom: '#24222E', shoe: '#1E1C22', sole: '#0C0B0E', costume: 'suit', shirt: '#EDEAF2', tie: '#E0B43A', hat: {kind: 'bowler', col: '#2A2A2E', band: '#6B5B95'}, tache: '#3A2A22',
     cloth: {print: {kind: 'dots', col: '#6E5E98'}}}),
+  // three more for the hallway face-off (s07): the guests line both walls like the reference's rows of extras
+  extra('guestD', 1.25, {...SK, skin: '#C99872', top: '#B8863B', bottom: '#2E2A28', shoe: '#3A2A22', sole: '#140F0C', costume: 'shirt', hair: {kind: 'tufts', col: '#1E1612'}, hat: {kind: 'party', col: '#E05A6A', stripe: '#F4F1E8', pom: '#38BDF8'}}),
+  extra('guestE', 1.3, {...SK, top: '#3D4E7A', bottom: '#24242C', shoe: '#5A2E22', sole: '#1A0E0A', costume: 'vest', shirt: '#EDE6D6', tie: '#E0B43A', hair: {kind: 'slick', col: '#5A3A22'}, specs: '#2A2A2A'}),
+  extra('guestF', 1.22, {...SK, skin: '#E6C2A0', top: '#8E3B52', bottom: '#2A2630', shoe: '#2B2622', sole: '#141210', costume: 'shirt', hair: {kind: 'bob', col: '#2B1D16'}, cloth: {print: {kind: 'check', col: '#6E2A3E'}}}),
 ];
 export const DOCKERS = [
   extra('dockerA', 1.32, {...SK, top: '#C8553D', bottom: '#33404E', shoe: '#3A2A22', sole: '#140F0C', costume: 'vest', shirt: '#3B4A5A', tie: '#C8553D', hat: {kind: 'cap', col: '#2E3A4A', band: '#C8553D'}}),

@@ -8,7 +8,7 @@ import {cosyTalkLook} from '../../engine/kits/cine/looks';
 import {CINE_KITS} from '../../engine/kits/cine';
 import {LIGHT_SHIFT} from './timeline';
 import {wordF} from './cues';
-import {kitOf, add, HARBOUR_O, SEA_O, BOARD_LOCAL, WHEEL_C, TOP_LOCAL, type SetId} from './layout';
+import {kitOf, add, HARBOUR_O, SEA_O, PARTY_O, HALL, BOARD_LOCAL, WHEEL_C, TOP_LOCAL, type SetId} from './layout';
 import {HDRIS} from '../../engine/kits/cine/assets';
 import type {V3} from '../../engine/core/clock';
 export const LOOK_PRESET = 'cinematic';
@@ -49,10 +49,24 @@ const seaLook = (mood: 'storm' | 'golden'): CineLook => {
     rim: {kelvin: 2400, i: 0.4}, silRim: {from: add(at, [-22, 17, 24]), kelvin: 2500, i: 0.55}, pool: {i: 1.6, kelvin: 5000, radius: 1.0}, dof: {range: 4.5, bokeh: 1.6},
     grade: {warm: 1.0, cool: 1.0, hiTint: [1.13, 1.0, 0.8], shadowTint: [0.84, 0.95, 1.24], shadowSat: 0.55, lift: 0.0015, sat: 1.05, vib: 0.7, vignette: 0.16, grain: 0.025}};
 };
+/** the party hallway (s07): a warm key over the camera on the pair, lanterns down both walls, the party doorway glowing behind them
+ *  (it rims both characters, like the reference's bright door), warm haze so the far end fades */
+const partyLook = (): CineLook => {
+  const O = PARTY_O, door = add(O, [0, 1.9, HALL.z0 - 0.8]);
+  return {...BASE, hdri: HDRIS.moon, envIntensity: 0.25, bg: '#2a1d18', fog: {color: '#5a3c2a', density: 0.022}, fill: {sky: '#8a7fa8', ground: '#4a3424', i: 0.9}, exposure: 1.2,
+    lights: [{kind: 'spot', p: add(O, [0.6, 3.1, 4.2]), target: add(O, [0, 0.9, 0]), kelvin: 3300, i: 60, angle: 0.9, penumbra: 0.85, key: true, shadow: {map: 2048, radius: 5}},
+      {kind: 'point', p: door, kelvin: 3000, i: 30},                                                      // the party glow spilling down the runner
+      {kind: 'point', p: add(O, [-1.7, 2.2, -2.7]), kelvin: 2700, i: 5}, {kind: 'point', p: add(O, [1.7, 2.2, -2.7]), kelvin: 2700, i: 5},   // lanterns
+      {kind: 'point', p: add(O, [-1.7, 2.2, -7.9]), kelvin: 2700, i: 5}, {kind: 'point', p: add(O, [1.7, 2.2, -7.9]), kelvin: 2700, i: 5},
+      {kind: 'point', p: add(O, [0, 2.4, HALL.z0 - 2]), kelvin: 3200, i: 16}],                            // the party room: the couch reads
+    rim: {kelvin: 3000, i: 0.4}, silRim: {from: door, kelvin: 3000, i: 0.6}, char: {...BASE.char, rimFrom: door},
+    pool: {i: 3.2, kelvin: 3800, radius: 1.6}, dof: {range: 5.0, bokeh: 1.3}, grade: {...GRADE, vib: 0.8, warm: 0.7}};
+};
 const lookOf = (shot: string): CineLook => {
   const k: SetId = kitOf(shot);
   if (k === 'harbourNight') return harbourLook();
   if (k === 'bargeSea') return shot === 's04' || shot === 's06' ? seaLook('storm') : seaLook('golden');
+  if (k === 'partyHall') return partyLook();
   if (k === 'cosyInterior') return cosyTalkLook();
   const C = CINE_KITS[k].look();
   return shot === 's12' ? {...C, exposure: (C.exposure ?? 1) * 0.82, grade: {...C.grade, hiTint: [1.05, 0.98, 0.9]}} : C;   // the dusk after the reveal

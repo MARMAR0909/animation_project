@@ -209,5 +209,11 @@ second), big chunky characters filling the frame, and 1-2 full-screen hits. `_te
    top and hat rounded shading, a fabric weave, stitched seams and a shoulder shadow; `setToon(who, {cloth: {print: {kind: 'dots' |
    'stripes' | 'check', col}}})` adds a print. Check a still: glossy black models still read as blobs. Any `<Model>` or
    instanced heap takes `ink={{w}}` = a navy outline shell, so bags and boxes read as separate objects.
-7. **Toon close-ups in dialogue:** a toon single needs the head at ~90 % of the frame width before the knees leave the frame (gate TALK),
-   so frame a punchline close-up as a CLOSE two-shot (hero's head ~55 %, the partner's head at the frame edge) instead.
+7. **Toon close-ups in dialogue:** with `NOODLE_CARTOON` a toon single needs the head at ~90 % of the frame width before the knees leave
+   the frame (gate TALK), so frame a punchline close-up as a CLOSE two-shot (hero's head ~55 %, the partner's head at the frame edge) instead.
+8. **Face-off two-shot (from the user's reference, Short #13):** two characters either side of the frame, turned to each other, the camera
+   dead centre at eye level looking DOWN the set (a hall, a runner, a gangway), so its lines and a bright doorway / the hero prop sit in the
+   gap between the faces, extras lining both sides. Camera preset `faceOff` (engine `camera/directing.ts`); stage the pair across the set's
+   long axis at the same depth (~0.86 m apart), keep the gap clear (props at the side or low). The bodies show whole: list the takes in
+   takes.ts `FACE_OFF` (gate TALK then allows feet). Use the long-body build `setNoodleBuild(NOODLE_CARTOON_TALL)` so the pair fills the
+   height; keep the right cheek inside the safe box (x <= 85 %).

@@ -397,7 +397,7 @@ const vfiles = walk(VDIR, /\.(ts|tsx)$/);
 })();
 // ============================================================ LOCKED LOOK + STAGING (CLAUDE.md s13; template and Short #13+ only)
 //   NOODLE  cinematic look on; the hero is Noodle 2.0 with his scarf and 'stride' walk; nobody else is a Noodle; traits not overridden
-//   TALK    dialogue = a 3/4 two-shot turned toward each other, knees up, slow push-in; a single only for a punchline / big reaction
+//   TALK    dialogue = a 3/4 two-shot turned toward each other, knees up (feet allowed in takes.ts FACE_OFF takes), slow push-in; a single only for a punchline / big reaction
 //           (with crashZoom / reactionPunch), knees out; no cut on every line
 //   ALIVE   no on-screen character holds without doing something for more than 2 s; a prop held out gets a reaction
 //   LINE    takes.ts LINE_PROPS: the prop a line refers to is in frame on that line
@@ -439,6 +439,8 @@ const vfiles = walk(VDIR, /\.(ts|tsx)$/);
   if (bad.length) bad.forEach((m) => fail(G, m)); else ok(G, toonHero ? `cinematic look; toon cast, hero ${hero} on ${seen} sampled frames` : `cinematic look; hero = Noodle + scarf on ${seen} sampled frames; torso ${NOODLE_STYLE.top}`);
 
   // ---- TALK (dialogue staging). Default = 3/4 two-shot, knees up, slow push-in. A single close shot only for the punchline / a big reaction.
+  // Opt-in: takes.ts `export const FACE_OFF = ['s07']` lists takes framed as the full-body face-off (camera preset faceOff): feet may show there.
+  const FACE_OFF = new Set<string>(((TAKES_MOD as any).FACE_OFF as string[] | undefined) ?? []);
   G = 'TALK';
   let talks = 0, nTalkBad = 0;
   const cam = new THREE.PerspectiveCamera(40, ASPECT, 0.05, 80);
@@ -491,7 +493,7 @@ const vfiles = walk(VDIR, /\.(ts|tsx)$/);
         if (seen.length === 2) {
           two++; s.two++;
           const full = seen.find((p) => inShot(p, 0.08));
-          if (full && !opening && !s.wide) s.wide = `f${f}, ${full.who}'s feet are in frame (two-shot: knees up)`;
+          if (full && !opening && !s.wide && !FACE_OFF.has(set.shot)) s.wide = `f${f}, ${full.who}'s feet are in frame (two-shot: knees up)`;   // a face-off take shows them whole on purpose
           if (!opening && !punched) {   // on-screen size of 1 m at the pair: grows during a push-in
             const mid = new THREE.Vector3((pair[0].p[0] + pair[1].p[0]) / 2, 1.2, (pair[0].p[2] + pair[1].p[2]) / 2);
             s.sizes.push(mid.clone().add(new THREE.Vector3(0, 0.5, 0)).project(cam).y - mid.clone().add(new THREE.Vector3(0, -0.5, 0)).project(cam).y);

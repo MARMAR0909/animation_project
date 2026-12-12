@@ -16,7 +16,7 @@ import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {BurstHit, burstSfx} from '../../engine/noxbit/BurstHit';
 import {wordF} from './cues';
-import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, Incinerator, Mound, Bin, FlatGround, ParkGround, Dog, Leash} from './world';
+import {HarbourWorld, SeaWorld, Helicopters, Tshirt, PartyDress, PartyHall, Incinerator, Mound, Bin, FlatGround, ParkGround, Dog, Leash} from './world';
 import {SUPPORT_COLOURS, SIDE} from './cast';
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'};   // after audio.cmd: {voice: '13_garbage_barge/voice.wav', bed: '13_garbage_barge/bed.wav'} (files in public/)
@@ -51,6 +51,7 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
       {shot === 's09' && <Tshirt />}
       {shot !== 's04' && shot !== 's06' && !(shot === 's08' && f >= wordF('s08', 'garbage')) && <VolumetricSunbeam from={add(SEA_O, [-14, 16, 10])} to={add(SEA_O, [3, 0, -2])} width={3} spread={1.6} shafts={5} intensity={0.28} color="#ffd9a0" frame={f} />}
     </>}
+    {kit === 'partyHall' && <><PartyHall f={f} /><PartyDress f={f} /></>}
     {kit === 'cosyInterior' && <>
       <CINE_KITS.cosyInterior.Set f={f} cam={cam} talk />
       <PartyDress f={f} />

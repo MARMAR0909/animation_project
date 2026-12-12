@@ -2,7 +2,7 @@
 // Subjects: 'id' of a character, ['a','b'] for two, 'prop:name' (PROPS below). az is relative to azOf(shot) (the set's looking direction).
 // STUDIO V3 (gate V3): handheld stays on, 4 crashZoom beats (PUNCH, REAL frames, retimed on the real voice), povProp close-ups (s08 map, s09 shirt).
 import {K, pushIn, pullBack, whipPan, highPullBack, povProp, take, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
-import {closeWide, lowHero} from '../../engine/camera/directing';   // DIRECTING KIT: wide-lens close orbits, low hero angles
+import {closeWide, lowHero, faceOff} from '../../engine/camera/directing';   // DIRECTING KIT: wide-lens close orbits, low hero angles
 import {crashZoom, handheldDrift, irisWipe, type CamFx} from '../../engine/camera/punch';
 import {thumbnailCamera} from '../../engine/noxbit/thumbnail';
 import {SHOT_REAL as R, ANALOGY, END_REAL} from './timeline';
@@ -18,13 +18,13 @@ export const PROPS: Props = {
   hookwide: [[HARBOUR_O[0] + PILE_C[0] + 0.15, 4.6, HARBOUR_O[2] + PILE_C[2]], [1.15, 1.45, 0.9]],   // D: the hero big on the TOP of the heap, the heap falling away below (was the whole pile: a tiny hero)
   bagdrop: [add(BAG_DROP_H, [0, 0.75, 0]), [0.55, 0.8, 0.5]],                                           // E: the bin bag landing on the deck (deck-level insert)
   deckS: [add(SEA_O, [3.9, 1.2, -1.8]), [1.0, 1.0, 0.8]],
-  bargeH: [BARGE_H, [2.6, 1.6, 2.0]], bargeQ: [add(HARBOUR_O, [-3.6, 1.2, -2.4]), [2.4, 1.2, 1.6]],   // bargeQ = the barge's bow half + heap, behind the s02 talk bargeS: [BARGE_S, [8.5, 2.4, 3.6]],
+  bargeH: [BARGE_H, [2.6, 1.6, 2.0]], bargeQ: [add(HARBOUR_O, [-1.4, 1.4, -2.6]), [1.6, 1.2, 1.6]],   // bargeQ = the barge's bow half + heap, behind the s02 talk bargeS: [BARGE_S, [8.5, 2.4, 3.6]],
   scoreboardH: [SCOREBOARD_H, [1.2, 0.95, 0.15]], scoreboardS: [SCOREBOARD_S, [1.2, 0.95, 0.15]],  // PLACES THAT SAID NO
   pileTop: [[HARBOUR_O[0] + PILE_C[0] + 0.1, 3.5, HARBOUR_O[2] + PILE_C[2]], [1.7, 1.5, 1.3]],   // Noodle + the plateau of the heap
   stamp: [CLIPBOARD_P, [0.4, 0.3, 0.12]],
   heli: [HELI_C, [7, 2.4, 4]],
   crowd: [CROWD_C, [3.4, 1.6, 2.6]],
-  trashbag: [add(PARTY_HERO, [0.45, 0.95, 0.35]), [0.4, 0.45, 0.3]],
+  trashbag: [add(PARTY_HERO, [0.1, 0.65, 0.32]), [0.4, 0.45, 0.3]],
   couch: [add(COUCH_P, [0, 0.55, 0]), [1.2, 0.55, 0.5]],
   map: [MAP_S, [0.55, 0.42, 0.06]],
   pilecat: [add(CAT_S, [0, 0.3, 0]), [0.35, 0.35, 0.3]],
@@ -48,6 +48,8 @@ export const CAM_FX: CamFx[] = [
   irisWipe(rf(R.s13), 6),                           // the closing iris back to the harbour (the loop)
 ];
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
+/** takes framed as the full-body face-off (engine camera faceOff, gate TALK lets their feet show): the user's reference two-shot */
+export const FACE_OFF = ['s02', 's05', 's07'];
 export const LINE_PROPS = [
   {from: R.s01, to: R.s02, prop: 'pileTop'},                         // "This barge carried three thousand tons of garbage"
   {from: R.s02, to: R.s03, prop: 'bargeQ'},                           // "rents a barge, the Mobro 4000" (its bow + heap behind the two of them)
@@ -85,21 +87,21 @@ export const TAKES: Take[] = [
   take('s01', 'HOOK: low wide on the pile, then a whip onto Noodle at the top (the loop: s13 ends on this first key)',
     K(s(1), 'prop:hookwide', 'FS', AZ('s01'), -4, 46, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true}),
     closeWide(s(30), [HERO, 'prop:pileTop'], {size: 'MS', az: AZ('s01', 8), move: 'whip', lead: 0.1, dur: 0.4, blur: 1, fit: 0.95})),
-  take('s02', 'landfills are full: from the landfill mound drifting to the official + deckhand, one slow push',
-    lowHero(R.s02, [HERO, SIDE], {az: AZ('s02', 12), fit: 0.9, el: -1})),
+  take('s02', 'landfills are full: the quay face-off (the user\'s reference), Noodle and the official either side of the gangway, the pile between them',
+    faceOff(R.s02, [HERO, SIDE], {az: AZ('s02', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0})),
   take('s03', 'the barge is loaded: E a deck-level insert of a bin bag slamming onto the deck, then a low push on Noodle waving it off',
     K(R.s03, 'prop:bagdrop', 'CU', AZ('s03', 40), 9, 58, {push: 1.05, fit: 0.8, smooth: 0, occOK: true, handheld: 1.6, roll: 4, roll1: 2}),
     closeWide(R.s03 + 1.25, [HERO], {size: 'MS', az: AZ('s03', -18), fit: 0.7, el: 4, sx: -0.1, sy: -0.25, ...CUT})),   // Noodle big in front, the loaded barge fills the frame behind him
   take('s04', 'open sea, "Easy, right?" then the rumour: wide-lens close orbit on Noodle, the deck behind',
     closeWide(R.s04, [HERO, 'prop:deckS'], {size: 'MS', az: AZ('s04', 6), fit: 0.95, el: 9, sy: 0.06})),
-  take('s05', 'the stamp: over the official, then a whip to the helicopters + reporters',
-    closeWide(R.s05, [SIDE, 'prop:stamp'], {size: 'MS', az: AZ('s05', -10), fit: 0.95}),
+  take('s05', 'the stamp: the quay face-off, the official\'s face after the second NO, then a whip to the helicopters + reporters',
+    faceOff(R.s05, [HERO, SIDE], {az: AZ('s05', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0}),   // the same quay face-off as s02: he stamps NO right at Noodle
     faceCU(ws('s05', 'no', 1) + 0.2, SIDE, AZ('s05', -12), {fit: 0.7}),   // A: the official's smug face fills the frame after the second NO
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
     lowHero(R.s06, [HERO], {az: AZ('s06', -16), fit: 0.75, el: 4, sx: -0.12, sy: -0.12})),   // D: low 3/4 close on Noodle, the board right behind him (was a small figure beside it)
-  take('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in, then A: a crash onto Noodle\'s big fake grin on "couch?"',
-    pushIn(R.s07, [HERO, HOST], 'MCU', AZ('s07', -10), {push: 1.025, fov: 62, fit: 1.03, sx: -0.14, sy: -0.37, el: -7, smooth: 0}),   // low + wide lens: the short toon legs stretch out of the frame (TALK knees up), heads stay high and left of the YouTube buttons (SAFE)
+  take('s07', 'ANALOGY: the party hallway face-off (camera dead centre down the hall, the party door glowing between them), then A: a crash onto Noodle\'s big fake grin on "couch?"',
+    faceOff(R.s07, [HERO, HOST], {az: AZ('s07', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0}),   // the reference face-off: dead centre at eye level down the hall, the party door between their faces
     faceCU(ws('s07', 'couch') - 0.05, HERO, AZ('s07', -10), {fit: 0.62, sx: -0.3, sy: -0.43})),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
@@ -110,12 +112,12 @@ export const TAKES: Take[] = [
     lowHero(R.s10, [HERO, 'prop:incinerator'], {az: AZ('s10', 18), fit: 1.25, el: -1, sx: 0.15})),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
     closeWide(R.s11, [HERO], {size: 'MS', az: AZ('s11', -14), fit: 0.66, el: 3, sx: -0.1, sy: -0.3, arc: 6}),   // Noodle big in front, the mound fills the frame behind him
-    faceCU(ws('s11', 'exact') - 0.05, HERO, AZ('s11', -8), {fit: 0.62}),                                                       // A: the double take fills the frame
+    faceCU(ws('s11', 'exact') - 0.05, HERO, AZ('s11', -8), {fit: 0.62, sy: -0.32}),                                                     // A: the double take fills the frame
     closeWide(ws('s11', 'six') + 0.15, [HERO], {size: 'MS', az: AZ('s11', -20), fit: 0.66, el: 3, sx: -0.1, sy: -0.3, arc: 6, ...CUT})),   // back out: "to go nowhere"
   take('s12', 'there is no "away": wide-lens close aside to the camera, the bin beside him',
     closeWide(R.s12, [HERO, 'prop:bin'], {size: 'MS', az: AZ('s12', 4), fit: 1.0, sy: -0.22})),   // subject low: less empty lawn below his feet
   take('s13', 'back to the barge: iris in, then pull to the s01 first-key framing (the loop)',
-    K(R.s13, [HERO], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.82, sy: -0.06}),   // D: Noodle big on the heap top (was a small figure)
+    K(R.s13, [HERO], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.76, sy: -0.08}),   // D: Noodle big on the heap top (was a small figure)
     K(R.s13 + 1.6, 'prop:hookwide', 'FS', AZ('s13'), -4, 46, {move: 'dolly', lead: 0.1, dur: 1.2, push: 1, occOK: true})),
 ];
 void ANALOGY; void SIDE; void highPullBack; void thumbnailCamera; void povProp;

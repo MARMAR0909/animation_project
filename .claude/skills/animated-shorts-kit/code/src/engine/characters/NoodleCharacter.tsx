@@ -66,6 +66,9 @@ export const NOODLE_BUILD = {head: 1, body: 1, limbs: 1, legs: 1, hands: 1, feet
  *  2 buttons, a chest pocket with a cyan pen, a belt). Cowlick, squint + glint, cyan scarf and cyan shoes stay. cast.ts:
  *  setNoodleBuild(NOODLE_CARTOON). */
 export const NOODLE_CARTOON: Partial<typeof NOODLE_BUILD> = {egg: 1, head: 1.7, round: 1.18, body: 1, torso: 1, limbs: 1, legs: 0.62, hands: 1.25, feet: 1.1, neck: -1.9};
+/** NOODLE_CARTOON with long bodies (Short #13 face-off batch, from the user's reference): the same head and face a little smaller, a taller
+ *  torso and longer legs, so two characters side by side fill the frame top to bottom (head ~30 % of the height instead of ~45 %). Opt-in. */
+export const NOODLE_CARTOON_TALL: Partial<typeof NOODLE_BUILD> = {...NOODLE_CARTOON, head: 1.45, torso: 1.6, legs: 1.05, body: 1.05};
 export const setNoodleBuild = (b: Partial<typeof NOODLE_BUILD>) => {
   Object.assign(NOODLE_BUILD, b);
   const B = NOODLE_BUILD, h = B.head, w = B.body, t = B.torso, S = NOODLE_SK as Record<string, number>;

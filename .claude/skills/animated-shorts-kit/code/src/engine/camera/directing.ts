@@ -8,6 +8,9 @@
 //   topDown    overhead look down (el ~68) that slowly rotates: tables, counters, maps, a character lying down.
 //   chase      handheld follow with a big arc: someone moving, running, being chased.
 //   insert     a prop close-up in action (tools falling, a stamp, a coin): povProp, much closer, faster creep.
+//   faceOff    the reference dialogue frame: two characters either side of the frame, turned to each other, camera dead centre at
+//              eye level looking straight down the set (a hall, a street, a runner), so its lines meet in the gap between the faces.
+//              Stage the pair across the set's long axis (same depth) and pass the set's look-down azimuth as az; slow push, no orbit.
 // Every preset accepts the usual overrides (az, el, fov, push, arc, sx, sy, fit ...).
 import {U, povProp, type Setup, type Size} from './takes_api';
 import type {V3} from '../core/clock';
@@ -34,6 +37,10 @@ export const topDown = (at: number, sub: SubArg, o: PO & {size?: Size} = {}): Se
 export const chase = (at: number, sub: SubArg, o: PO & {size?: Size} = {}): Setup => {
   const {size, ...rest} = o;
   return U(at, sub, size ?? 'MS', o.az ?? 30, o.el ?? 2, o.fov ?? 58, {push: 1.12, arc: -40, handheld: 2.2, ease: 'lin', ...rest});
+};
+export const faceOff = (at: number, sub: SubArg, o: PO & {size?: Size} = {}): Setup => {
+  const {size, ...rest} = o;
+  return U(at, sub, size ?? 'MS', o.az ?? 0, o.el ?? 2, o.fov ?? 48, {push: 1.04, ease: 'io', ...rest});
 };
 export const insert = (at: number, prop: string | V3, o: Parameters<typeof povProp>[2] = {}): Setup =>
   povProp(at, prop, {close: 2.2, creep: 0.14, fov: 46, ...o});
