@@ -93,762 +93,717 @@
   {
    "word": "York's",
    "start": 6.0,
-   "end": 6.34
+   "end": 6.36
   },
   {
    "word": "landfills",
-   "start": 6.34,
-   "end": 6.78
+   "start": 6.36,
+   "end": 6.82
   },
   {
    "word": "are",
-   "start": 6.78,
-   "end": 6.94
+   "start": 6.82,
+   "end": 6.98
   },
   {
-   "word": "full,",
-   "start": 6.94,
-   "end": 7.22
+   "word": "full.",
+   "start": 6.98,
+   "end": 7.37
   },
   {
-   "word": "so",
-   "start": 7.47,
-   "end": 7.58
-  },
-  {
-   "word": "a",
-   "start": 7.58,
-   "end": 7.68
+   "word": "A",
+   "start": 7.62,
+   "end": 7.66
   },
   {
    "word": "businessman",
-   "start": 7.68,
+   "start": 7.66,
    "end": 7.96
   },
   {
    "word": "rents",
-   "start": 8.23,
-   "end": 8.36
+   "start": 8.27,
+   "end": 8.42
   },
   {
    "word": "a",
-   "start": 8.36,
-   "end": 8.54
+   "start": 8.42,
+   "end": 8.58
   },
   {
    "word": "barge,",
-   "start": 8.54,
-   "end": 8.88
+   "start": 8.58,
+   "end": 8.94
   },
   {
    "word": "the",
-   "start": 9.18,
-   "end": 9.22
+   "start": 9.22,
+   "end": 9.26
   },
   {
    "word": "Mobro",
-   "start": 9.22,
-   "end": 9.54
+   "start": 9.26,
+   "end": 9.58
   },
   {
    "word": "4000,",
-   "start": 9.54,
-   "end": 10.26
+   "start": 9.58,
+   "end": 10.34
   },
   {
    "word": "loads",
-   "start": 10.51,
-   "end": 10.68
+   "start": 10.59,
+   "end": 10.74
   },
   {
    "word": "it",
-   "start": 10.68,
-   "end": 10.9
+   "start": 10.74,
+   "end": 10.94
   },
   {
    "word": "with",
-   "start": 10.9,
-   "end": 11.0
+   "start": 10.94,
+   "end": 11.04
   },
   {
    "word": "Long",
-   "start": 11.0,
-   "end": 11.16
+   "start": 11.04,
+   "end": 11.2
   },
   {
    "word": "Island",
-   "start": 11.16,
-   "end": 11.56
+   "start": 11.2,
+   "end": 11.6
   },
   {
    "word": "trash,",
-   "start": 11.56,
-   "end": 12.02
+   "start": 11.6,
+   "end": 12.12
   },
   {
    "word": "and",
-   "start": 12.27,
-   "end": 12.34
+   "start": 12.37,
+   "end": 12.44
   },
   {
    "word": "sails",
-   "start": 12.34,
-   "end": 12.54
+   "start": 12.45,
+   "end": 12.66
   },
   {
-   "word": "south",
-   "start": 12.54,
-   "end": 12.94
-  },
-  {
-   "word": "to",
-   "start": 12.94,
-   "end": 13.18
+   "word": "for",
+   "start": 12.66,
+   "end": 12.96
   },
   {
    "word": "North",
-   "start": 13.18,
-   "end": 13.34
+   "start": 12.96,
+   "end": 13.12
   },
   {
    "word": "Carolina.",
-   "start": 13.34,
-   "end": 13.96
+   "start": 13.12,
+   "end": 13.75
   },
   {
    "word": "Easy,",
-   "start": 14.21,
-   "end": 14.51
+   "start": 14.0,
+   "end": 14.3
   },
   {
    "word": "right?",
-   "start": 14.76,
-   "end": 15.11
+   "start": 14.55,
+   "end": 14.89
   },
   {
    "word": "Then",
-   "start": 15.36,
-   "end": 15.46
+   "start": 15.14,
+   "end": 15.26
   },
   {
    "word": "a",
-   "start": 15.46,
-   "end": 15.54
+   "start": 15.26,
+   "end": 15.33
   },
   {
    "word": "rumour",
-   "start": 15.54,
-   "end": 15.72
+   "start": 15.33,
+   "end": 15.5
   },
   {
    "word": "spreads:",
-   "start": 15.72,
-   "end": 16.32
+   "start": 15.5,
+   "end": 16.11
   },
   {
    "word": "hospital",
-   "start": 16.57,
-   "end": 16.78
+   "start": 16.36,
+   "end": 16.58
   },
   {
    "word": "waste",
-   "start": 16.78,
-   "end": 17.1
+   "start": 16.58,
+   "end": 16.88
   },
   {
    "word": "on",
-   "start": 17.1,
-   "end": 17.36
+   "start": 16.88,
+   "end": 17.14
   },
   {
    "word": "board.",
-   "start": 17.36,
-   "end": 17.77
+   "start": 17.14,
+   "end": 17.57
   },
   {
    "word": "North",
-   "start": 18.02,
-   "end": 18.18
+   "start": 17.82,
+   "end": 17.98
   },
   {
    "word": "Carolina",
-   "start": 18.18,
-   "end": 18.6
+   "start": 17.98,
+   "end": 18.38
   },
   {
    "word": "says",
-   "start": 18.6,
-   "end": 18.92
+   "start": 18.38,
+   "end": 18.72
   },
   {
    "word": "no.",
-   "start": 18.92,
-   "end": 19.33
+   "start": 18.72,
+   "end": 19.14
   },
   {
    "word": "Louisiana",
-   "start": 19.58,
-   "end": 20.18
+   "start": 19.39,
+   "end": 19.98
   },
   {
    "word": "says",
-   "start": 20.19,
-   "end": 20.38
+   "start": 19.99,
+   "end": 20.16
   },
   {
    "word": "no.",
-   "start": 20.38,
-   "end": 20.78
+   "start": 20.16,
+   "end": 20.56
   },
   {
    "word": "Reporters",
-   "start": 21.03,
-   "end": 21.22
+   "start": 20.81,
+   "end": 21.0
   },
   {
    "word": "chase",
-   "start": 21.48,
-   "end": 21.64
+   "start": 21.26,
+   "end": 21.42
   },
   {
    "word": "it",
-   "start": 21.64,
-   "end": 21.88
+   "start": 21.42,
+   "end": 21.66
   },
   {
    "word": "with",
-   "start": 21.88,
-   "end": 22.0
+   "start": 21.66,
+   "end": 21.78
   },
   {
    "word": "helicopters.",
-   "start": 22.0,
-   "end": 22.8
+   "start": 21.78,
+   "end": 22.58
   },
   {
    "word": "Six",
-   "start": 23.05,
-   "end": 23.22
+   "start": 22.83,
+   "end": 23.0
   },
   {
    "word": "states.",
-   "start": 23.22,
-   "end": 23.84
+   "start": 23.0,
+   "end": 23.61
   },
   {
    "word": "Three",
-   "start": 24.09,
-   "end": 24.26
+   "start": 23.86,
+   "end": 24.02
   },
   {
    "word": "countries.",
-   "start": 24.26,
-   "end": 24.9
+   "start": 24.02,
+   "end": 24.68
   },
   {
    "word": "Even",
-   "start": 25.15,
-   "end": 25.3
+   "start": 24.93,
+   "end": 25.08
   },
   {
    "word": "Belize",
-   "start": 25.3,
-   "end": 25.6
+   "start": 25.08,
+   "end": 25.38
   },
   {
    "word": "said",
-   "start": 25.6,
-   "end": 25.82
+   "start": 25.38,
+   "end": 25.6
   },
   {
    "word": "no.",
-   "start": 25.82,
-   "end": 26.18
+   "start": 25.6,
+   "end": 25.96
   },
   {
    "word": "Imagine",
-   "start": 26.43,
-   "end": 26.72
+   "start": 26.21,
+   "end": 26.5
   },
   {
    "word": "showing",
-   "start": 26.72,
-   "end": 27.02
+   "start": 26.5,
+   "end": 26.76
   },
   {
    "word": "up",
-   "start": 27.02,
-   "end": 27.22
+   "start": 26.76,
+   "end": 27.0
   },
   {
    "word": "to",
-   "start": 27.22,
-   "end": 27.38
+   "start": 27.0,
+   "end": 27.14
   },
   {
    "word": "a",
-   "start": 27.38,
-   "end": 27.48
+   "start": 27.14,
+   "end": 27.26
   },
   {
    "word": "house",
-   "start": 27.48,
-   "end": 27.64
+   "start": 27.26,
+   "end": 27.4
   },
   {
    "word": "party",
-   "start": 27.64,
-   "end": 27.96
+   "start": 27.4,
+   "end": 27.68
   },
   {
    "word": "with",
-   "start": 27.96,
-   "end": 28.12
+   "start": 27.68,
+   "end": 27.9
   },
   {
    "word": "a",
-   "start": 28.12,
-   "end": 28.2
+   "start": 27.9,
+   "end": 27.98
   },
   {
    "word": "leaky",
-   "start": 28.2,
-   "end": 28.48
+   "start": 27.98,
+   "end": 28.26
   },
   {
    "word": "trash",
-   "start": 28.48,
-   "end": 28.64
+   "start": 28.26,
+   "end": 28.42
   },
   {
    "word": "bag",
-   "start": 28.64,
-   "end": 28.96
+   "start": 28.42,
+   "end": 28.74
   },
   {
    "word": "and",
-   "start": 28.96,
-   "end": 29.16
+   "start": 28.74,
+   "end": 28.94
   },
   {
    "word": "asking,",
-   "start": 29.16,
-   "end": 29.59
+   "start": 28.94,
+   "end": 29.37
   },
   {
    "word": "\"Mind",
-   "start": 29.84,
-   "end": 29.98
+   "start": 29.62,
+   "end": 29.74
   },
   {
    "word": "if",
-   "start": 29.98,
-   "end": 30.14
+   "start": 29.74,
+   "end": 29.91
   },
   {
    "word": "I",
-   "start": 30.14,
-   "end": 30.22
+   "start": 29.91,
+   "end": 29.98
   },
   {
    "word": "leave",
-   "start": 30.22,
-   "end": 30.38
+   "start": 29.98,
+   "end": 30.16
   },
   {
    "word": "this",
-   "start": 30.38,
-   "end": 30.56
+   "start": 30.16,
+   "end": 30.36
   },
   {
    "word": "on",
-   "start": 30.56,
-   "end": 30.72
+   "start": 30.36,
+   "end": 30.5
   },
   {
    "word": "your",
-   "start": 30.72,
-   "end": 30.82
+   "start": 30.5,
+   "end": 30.58
   },
   {
    "word": "couch?\"",
-   "start": 30.82,
-   "end": 31.31
+   "start": 30.58,
+   "end": 31.07
   },
   {
-   "word": "For",
+   "word": "Five",
+   "start": 31.32,
+   "end": 31.56
+  },
+  {
+   "word": "months.",
    "start": 31.56,
-   "end": 31.66
-  },
-  {
-   "word": "five",
-   "start": 31.66,
-   "end": 31.96
-  },
-  {
-   "word": "months",
-   "start": 31.96,
-   "end": 32.18
-  },
-  {
-   "word": "it",
-   "start": 32.18,
-   "end": 32.4
-  },
-  {
-   "word": "sails",
-   "start": 32.4,
-   "end": 32.56
-  },
-  {
-   "word": "six",
-   "start": 32.79,
-   "end": 33.07
-  },
-  {
-   "word": "thousand",
-   "start": 33.09,
-   "end": 33.44
-  },
-  {
-   "word": "miles.",
-   "start": 33.44,
-   "end": 33.99
-  },
-  {
-   "word": "The",
-   "start": 34.24,
-   "end": 34.32
-  },
-  {
-   "word": "garbage",
-   "start": 34.32,
-   "end": 34.5
-  },
-  {
-   "word": "cooks",
-   "start": 34.5,
-   "end": 34.86
-  },
-  {
-   "word": "in",
-   "start": 34.86,
-   "end": 35.1
-  },
-  {
-   "word": "the",
-   "start": 35.1,
-   "end": 35.18
-  },
-  {
-   "word": "sun.",
-   "start": 35.18,
-   "end": 35.59
-  },
-  {
-   "word": "Someone",
-   "start": 35.84,
-   "end": 36.06
-  },
-  {
-   "word": "even",
-   "start": 36.06,
-   "end": 36.28
-  },
-  {
-   "word": "sells",
-   "start": 36.28,
-   "end": 36.64
-  },
-  {
-   "word": "T-shirts:",
-   "start": 36.73,
-   "end": 37.31
-  },
-  {
-   "word": "Garbage",
-   "start": 37.58,
-   "end": 37.64
-  },
-  {
-   "word": "Barge",
-   "start": 37.64,
-   "end": 38.14
-  },
-  {
-   "word": "World",
-   "start": 38.14,
-   "end": 38.4
-  },
-  {
-   "word": "Tour",
-   "start": 38.4,
-   "end": 38.62
-  },
-  {
-   "word": "'87.",
-   "start": 38.62,
-   "end": 39.41
-  },
-  {
-   "word": "Finally",
-   "start": 39.66,
-   "end": 39.92
-  },
-  {
-   "word": "it",
-   "start": 39.92,
-   "end": 40.18
-  },
-  {
-   "word": "comes",
-   "start": 40.18,
-   "end": 40.34
-  },
-  {
-   "word": "home.",
-   "start": 40.34,
-   "end": 40.78
-  },
-  {
-   "word": "The",
-   "start": 41.03,
-   "end": 41.1
-  },
-  {
-   "word": "trash",
-   "start": 41.1,
-   "end": 41.26
-  },
-  {
-   "word": "is",
-   "start": 41.26,
-   "end": 41.52
-  },
-  {
-   "word": "burned",
-   "start": 41.52,
-   "end": 41.74
-  },
-  {
-   "word": "in",
-   "start": 41.74,
-   "end": 41.92
-  },
-  {
-   "word": "Brooklyn,",
-   "start": 41.92,
-   "end": 42.29
-  },
-  {
-   "word": "and",
-   "start": 42.54,
-   "end": 42.6
-  },
-  {
-   "word": "the",
-   "start": 42.6,
-   "end": 42.7
-  },
-  {
-   "word": "ash",
-   "start": 42.7,
-   "end": 42.92
-  },
-  {
-   "word": "is",
-   "start": 42.92,
-   "end": 43.1
-  },
-  {
-   "word": "buried",
-   "start": 43.1,
-   "end": 43.34
-  },
-  {
-   "word": "in",
-   "start": 43.34,
-   "end": 43.56
-  },
-  {
-   "word": "Islip...",
-   "start": 43.56,
-   "end": 44.1
-  },
-  {
-   "word": "the",
-   "start": 44.35,
-   "end": 44.42
-  },
-  {
-   "word": "exact",
-   "start": 44.42,
-   "end": 44.56
-  },
-  {
-   "word": "landfill",
-   "start": 44.85,
-   "end": 45.08
-  },
-  {
-   "word": "it",
-   "start": 45.08,
-   "end": 45.4
-  },
-  {
-   "word": "left.",
-   "start": 45.4,
-   "end": 45.81
+   "end": 32.07
   },
   {
    "word": "Six",
-   "start": 46.06,
-   "end": 46.34
+   "start": 32.32,
+   "end": 32.62
   },
   {
    "word": "thousand",
-   "start": 46.35,
-   "end": 46.72
+   "start": 32.63,
+   "end": 33.02
+  },
+  {
+   "word": "miles.",
+   "start": 33.02,
+   "end": 33.63
+  },
+  {
+   "word": "The",
+   "start": 33.88,
+   "end": 33.94
+  },
+  {
+   "word": "garbage",
+   "start": 33.94,
+   "end": 34.14
+  },
+  {
+   "word": "cooks",
+   "start": 34.14,
+   "end": 34.5
+  },
+  {
+   "word": "in",
+   "start": 34.5,
+   "end": 34.74
+  },
+  {
+   "word": "the",
+   "start": 34.74,
+   "end": 34.82
+  },
+  {
+   "word": "sun.",
+   "start": 34.82,
+   "end": 35.23
+  },
+  {
+   "word": "Someone",
+   "start": 35.48,
+   "end": 35.66
+  },
+  {
+   "word": "even",
+   "start": 35.66,
+   "end": 35.9
+  },
+  {
+   "word": "sells",
+   "start": 35.9,
+   "end": 36.28
+  },
+  {
+   "word": "T-shirts:",
+   "start": 36.37,
+   "end": 36.96
+  },
+  {
+   "word": "Garbage",
+   "start": 37.22,
+   "end": 37.3
+  },
+  {
+   "word": "Barge",
+   "start": 37.3,
+   "end": 37.74
+  },
+  {
+   "word": "World",
+   "start": 37.74,
+   "end": 38.04
+  },
+  {
+   "word": "Tour",
+   "start": 38.04,
+   "end": 38.26
+  },
+  {
+   "word": "'87.",
+   "start": 38.26,
+   "end": 39.05
+  },
+  {
+   "word": "Finally",
+   "start": 39.3,
+   "end": 39.58
+  },
+  {
+   "word": "it",
+   "start": 39.58,
+   "end": 39.8
+  },
+  {
+   "word": "comes",
+   "start": 39.8,
+   "end": 40.0
+  },
+  {
+   "word": "home.",
+   "start": 40.0,
+   "end": 40.42
+  },
+  {
+   "word": "The",
+   "start": 40.67,
+   "end": 40.74
+  },
+  {
+   "word": "trash",
+   "start": 40.74,
+   "end": 40.92
+  },
+  {
+   "word": "is",
+   "start": 40.92,
+   "end": 41.16
+  },
+  {
+   "word": "burned",
+   "start": 41.16,
+   "end": 41.36
+  },
+  {
+   "word": "in",
+   "start": 41.36,
+   "end": 41.56
+  },
+  {
+   "word": "Brooklyn,",
+   "start": 41.56,
+   "end": 41.93
+  },
+  {
+   "word": "and",
+   "start": 42.18,
+   "end": 42.24
+  },
+  {
+   "word": "the",
+   "start": 42.24,
+   "end": 42.34
+  },
+  {
+   "word": "ash",
+   "start": 42.34,
+   "end": 42.56
+  },
+  {
+   "word": "is",
+   "start": 42.56,
+   "end": 42.74
+  },
+  {
+   "word": "buried",
+   "start": 42.74,
+   "end": 42.98
+  },
+  {
+   "word": "in",
+   "start": 42.98,
+   "end": 43.18
+  },
+  {
+   "word": "Islip...",
+   "start": 43.18,
+   "end": 43.74
+  },
+  {
+   "word": "the",
+   "start": 43.99,
+   "end": 44.06
+  },
+  {
+   "word": "exact",
+   "start": 44.06,
+   "end": 44.18
+  },
+  {
+   "word": "landfill",
+   "start": 44.49,
+   "end": 44.94
+  },
+  {
+   "word": "it",
+   "start": 44.95,
+   "end": 45.02
+  },
+  {
+   "word": "left.",
+   "start": 45.02,
+   "end": 45.44
+  },
+  {
+   "word": "Six",
+   "start": 45.69,
+   "end": 45.97
+  },
+  {
+   "word": "thousand",
+   "start": 45.98,
+   "end": 46.34
   },
   {
    "word": "miles",
-   "start": 46.72,
+   "start": 46.34,
+   "end": 46.6
+  },
+  {
+   "word": "to",
+   "start": 46.6,
+   "end": 46.82
+  },
+  {
+   "word": "go",
+   "start": 46.82,
    "end": 46.96
   },
   {
-   "word": "to",
-   "start": 46.96,
-   "end": 47.2
-  },
-  {
-   "word": "go",
-   "start": 47.2,
-   "end": 47.32
-  },
-  {
    "word": "nowhere.",
-   "start": 47.32,
-   "end": 47.82
+   "start": 46.96,
+   "end": 47.45
   },
   {
-   "word": "Turns",
-   "start": 48.07,
-   "end": 48.18
-  },
-  {
-   "word": "out,",
-   "start": 48.18,
-   "end": 48.56
-  },
-  {
-   "word": "there",
-   "start": 48.81,
-   "end": 48.88
+   "word": "There",
+   "start": 47.7,
+   "end": 47.76
   },
   {
    "word": "is",
-   "start": 48.88,
-   "end": 49.0
+   "start": 47.76,
+   "end": 47.9
   },
   {
    "word": "no",
-   "start": 49.0,
-   "end": 49.2
+   "start": 47.9,
+   "end": 48.12
   },
   {
    "word": "\"away.\"",
-   "start": 49.39,
-   "end": 49.83
+   "start": 48.32,
+   "end": 48.76
   },
   {
    "word": "Everything",
-   "start": 50.07,
-   "end": 50.36
+   "start": 49.01,
+   "end": 49.3
   },
   {
    "word": "you",
-   "start": 50.36,
-   "end": 50.52
+   "start": 49.3,
+   "end": 49.46
   },
   {
    "word": "throw",
-   "start": 50.52,
-   "end": 50.72
+   "start": 49.46,
+   "end": 49.68
   },
   {
    "word": "out",
-   "start": 50.72,
-   "end": 50.96
+   "start": 49.68,
+   "end": 49.9
   },
   {
    "word": "still",
-   "start": 50.96,
-   "end": 51.2
+   "start": 49.9,
+   "end": 50.14
   },
   {
-   "word": "has",
-   "start": 51.2,
-   "end": 51.42
-  },
-  {
-   "word": "to",
-   "start": 51.42,
-   "end": 51.58
-  },
-  {
-   "word": "go",
-   "start": 51.58,
-   "end": 51.7
+   "word": "goes",
+   "start": 50.14,
+   "end": 50.4
   },
   {
    "word": "somewhere.",
-   "start": 51.7,
-   "end": 52.19
+   "start": 50.4,
+   "end": 50.94
   },
   {
    "word": "And",
-   "start": 52.44,
-   "end": 52.52
+   "start": 51.19,
+   "end": 51.26
   },
   {
    "word": "sometimes...",
-   "start": 52.52,
-   "end": 53.19
+   "start": 51.26,
+   "end": 51.94
   },
   {
    "word": "that",
-   "start": 53.44,
-   "end": 53.52
+   "start": 52.19,
+   "end": 52.24
   },
   {
    "word": "somewhere",
-   "start": 53.52,
-   "end": 53.78
+   "start": 52.24,
+   "end": 52.5
   },
   {
    "word": "is",
-   "start": 53.78,
-   "end": 54.04
+   "start": 52.5,
+   "end": 52.78
   },
   {
    "word": "a",
-   "start": 54.04,
-   "end": 54.12
+   "start": 52.78,
+   "end": 52.88
   },
   {
    "word": "barge.",
-   "start": 54.12,
-   "end": 54.59
+   "start": 52.88,
+   "end": 53.34
   },
   {
    "word": "This",
-   "start": 54.84,
-   "end": 54.94
+   "start": 53.59,
+   "end": 53.68
   },
   {
    "word": "barge.",
-   "start": 54.94,
-   "end": 55.28
+   "start": 53.68,
+   "end": 54.04
   }
  ]
 }
