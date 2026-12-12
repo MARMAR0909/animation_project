@@ -92,11 +92,19 @@ const Instanced: React.FC<{items: Blob[]}> = ({items}) => {
   return <>{meshes.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
 /** the heap: a dark frustum core + ~300 bags. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
+const REAL_JUNK: [string, number, number][] = [['trashbag', 0.5, 1.9], ['compost_bag_02', 0.2, 2.0], ['compost_bags', 0.1, 1.6], ['cardboard_box_01', 0.12, 1.9], ['old_tyre', 0.08, 1.8]];
+/** the heap: a dark frustum core + procedural filler + ~240 REAL Poly Haven bags / boxes / tyres on its surface. Plateau (radius ~0.95) at PILE_TOP. `shift` = the small settle when the gull lands (s01) */
 export const TrashPile: React.FC<{shift?: number}> = ({shift = 0}) => {
-  const items = useMemo(() => blobs(0, 0, 4.7, 2.7, PILE_TOP, 0.2, 330, 11), []);
+  const items = useMemo(() => blobs(0, 0, 4.7, 2.7, PILE_TOP, 0.2, 170, 11), []);
+  const real = useMemo(() => blobs(0, 0, 4.9, 2.9, PILE_TOP, 0.22, 240, 77).map((b, i) => {
+    let u = hash(i * 3.7 + 1), id = REAL_JUNK[0][0], sc = REAL_JUNK[0][2];
+    for (const [n, w, s] of REAL_JUNK) { if (u < w) { id = n; sc = s; break; } u -= w; }
+    return {id, p: b.p, yaw: b.r[1], sc: sc * (0.8 + hash(i * 5.1) * 0.5)};
+  }), []);
   return (<group position={[PILE_C[0], 0, PILE_C[2]]} rotation={[0, 0, shift]}>
     <mesh position={[0, PILE_TOP / 2, 0]} scale={[1, 1, 0.575]} material={std('#20232b', {roughness: 1})} castShadow><cylinderGeometry args={[0.95, 4.7, PILE_TOP, 20]} /></mesh>
     <Instanced items={items} />
+    {real.map((r, i) => <Model key={i} url={`assets/models/polyhaven/${r.id}/${r.id}_1k.gltf`} position={[r.p[0], r.p[1] - 0.1, r.p[2]]} rotationY={r.yaw} scale={r.sc} ground={false} />)}
   </group>);
 };
 
