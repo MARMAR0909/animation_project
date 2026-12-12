@@ -158,3 +158,22 @@ Short #12 is built on this. From #13 keep points 4-4e, 4b, 5, 6, 7 and 8 (acting
 - Final mix -14 LUFS (+/-0.5), true peak <= -1 dBTP. `mix.py` and the gate hold voice + bed to it; `render.ps1 -Quality final` masters and re-measures the upload file.
 
 **After the gates pass, still look at the contact sheet:** the gates cannot see a washed-out face, a prop hiding the hero, or an expression that is wrong for its line.
+
+---
+
+## 14. FLAT CARTOON LOOK (default from Short #14; learned on Short #13)
+Competitor Shorts in this style read as ONE drawn world: inked characters in flat, simple, cartoon-coloured sets. Real photo textures and
+photographic 3D models next to the inked Noodle make a video look cheap. `_template` is wired for all of this; Shorts #1-#13 are unchanged.
+1. **Cel-shade every 3D model:** cast.ts `MODEL_STYLE.toon = {shade: 0.62, sat: 1.0}` (engine `render/cinematic/CineFX`). One model can
+   override with its own `toon` prop. Real models that are black or glossy in life (bin bags, tyres, rubber) get a flat colour with
+   `tune={[{match: /./, color, noMap: true}]}`: pure black reads as a blob, not an object.
+2. **No photo floors outdoors:** `<FlatGround at={here} color=.../>` (engine `environment/FlatGround`) over a kit's cobbles / leaf lawn /
+   wet asphalt (template set.tsx does it for the outdoor kits via `FLAT_GROUND_COLOURS`). Story sets use flat colours, not `usePBRMaterial`.
+3. **Muted, believable palette:** garbage = slate, dark green, white; cardboard = dull tan. Never pinks / bright orange for dirt or junk:
+   the warm key light (`#ffdfa8`) pushes pale colours to pink and greens to mustard, so pick cooler, darker bases and CHECK A STILL first.
+4. **Characters big:** the hero fills 40-80 % of the frame height in most shots (close / wide-lens, low angles), like the s09 T-shirt shot
+   of Short #13. A held prop goes at the character's SIDE, never in front of the face.
+5. **No statues:** stage.ts uses `livelyBeats` (engine `chars/lively`) as `beats`: more hold drift, more anticipation, and slow weight
+   shifts inserted between keys more than 40 frames apart.
+6. **Check stills before a full render:** render 2-3 dev stills of any changed set (a full preview takes ~5 min); look for black blobs,
+   candy colours, empty ground filling >35 % of the frame, props hiding faces.

@@ -11,6 +11,9 @@ import {setNoodleOutfit} from '../../engine/characters/NoodleCharacter';
 import {tallCoat} from '../../engine/characters/ClerkCharacter';
 setFaceStyle({shine: true, crisp: true});
 setCharModel('noodle');
+// FLAT CARTOON LOOK (CLAUDE.md s14): every real 3D model (kit props, Poly Haven, Kenney) is cel-shaded to sit with the inked cast
+import {MODEL_STYLE} from '../../engine/render/cinematic/CineFX';
+MODEL_STYLE.toon = {shade: 0.62, sat: 1.0};
 // real lip sync: audio.cmd writes ./mouth.ts from the finished voice (Rhubarb); `talk: true` only on whoever SAYS the line.
 import {setMouthCues} from '../../engine/chars/lipsync';
 import {MOUTH} from './mouth';

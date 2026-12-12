@@ -739,3 +739,8 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - Sheet review of the toon render: cat shot (34-35 s) now fine. Heap/mound bags moved to a muted flat palette (BAG_COLS + junkTune, also on the landfill mound), procedural heap filler lightened (was black), quay crates flat brown. Landfill (43-51 s) was all black blobs before this; not re-rendered yet.
 - Flat-look pass 2 (user: "make it the same as their animation", stay in Remotion): quay paving flat peach colour (was photo cobble), `FlatGround` plane laid over the realistic park lawn (s11-12, green) and alley floor (s10). Stills checked: quay + heap read cartoon; landfill mound bags still dark navy in shade and the lawn fills ~40% of the frame.
 - Sheet review (21c6eb0 render): heap read as pink/orange candy -> bin-bag palette (slate, dark green, white; cardboard dull tan); T-shirt moved to Noodle's side (SHIRT_S) so his face shows in s09 (still checked: big readable Noodle + shirt); 2 foreground crates in s03 moved out of shot. gates PASS hard=0.
+
+## Template upgrade: FLAT CARTOON LOOK for Short #14+ (user approved)
+- engine (opt-in, old Shorts unchanged): `MODEL_STYLE.toon` in CineFX (video-wide cel-shading), `chars/lively.ts` (`lively`, `livelyBeats`), `environment/FlatGround.tsx` (`FlatGround`, `FLAT_GROUND_COLOURS`).
+- _template: cast.ts sets `MODEL_STYLE.toon`, stage.ts uses `livelyBeats` as `beats`, set.tsx lays `FlatGround` on the outdoor kits. CLAUDE.md new section 14.
+- Gates: _template PASS (87 warnings, same as before), 13 PASS, 12 PASS. Template still (frame 60) renders.

@@ -18,6 +18,7 @@ import {shotAt} from '../../engine/core/clock';
 import {PUNCH} from './takes';
 import {NoxbitCat} from '../../engine/props/NoxbitCat';
 import {ContactAO} from '../../engine/environment/AmbientLife';
+import {FlatGround, FLAT_GROUND_COLOURS} from '../../engine/environment/FlatGround';
 void VolumetricSunbeam; void XRayShell; void brickWall; void metalRivet; void carpetPattern; void plasterWall; void cobblestone;   // pre-imported for story props
 import type {Stage} from './stage';
 export const AUDIO: {voice: string | null; bed: string | null} = {voice: null, bed: null};   // e.g. {voice: '<id>/voice.wav', bed: '<id>/bed.wav'} (files in public/)
@@ -52,6 +53,8 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
   const shot = f < 0.5 ? 's01' : shotAt(f).name, Kit = CINE_KITS[kitOf(shot)].Set, here = spotOf(shot);
   return (<>
     <Kit f={f} cam={cam} talk={kitOf(shot) === 'cosyInterior'} />
+    {/* FLAT CARTOON LOOK (CLAUDE.md s14): flat colour over the outdoor kits' photo floors (interiors keep theirs) */}
+    {FLAT_GROUND_COLOURS[kitOf(shot)] && <FlatGround at={here} color={FLAT_GROUND_COLOURS[kitOf(shot)]} />}
     {/* the prop only: frame 0 is lit by look.ts CINE (TH.Scene's own key light would sit inside a kit's walls) */}
     {st.story.thumb && <ShockProp />}
     {st.story.analogy && <AnalogyProp f={f} />}

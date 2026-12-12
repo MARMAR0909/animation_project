@@ -152,7 +152,11 @@ export type ModelProps = {url: string; position?: V3; rotationY?: number; scale?
   /** hide meshes whose name matches (e.g. a second variant packed in the same file) */
   hide?: RegExp;
 };
-export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotationY = 0, scale, scale3, fit, axis, ground = true, shadows = true, tune = [], envIntensity, hide, toon}) => {
+/** video-wide model style (set once in a story's cast.ts / look.ts, like SMEAR.amount): toon = cel-shade EVERY <Model> (kit props too)
+ *  unless a Model passes its own toon. Default {} = the old photographic look, so Shorts #1-#13 are unchanged. */
+export const MODEL_STYLE: {toon?: {shade?: number; sat?: number}} = {};
+export const Model: React.FC<ModelProps> = ({url, position = [0, 0, 0], rotationY = 0, scale, scale3, fit, axis, ground = true, shadows = true, tune = [], envIntensity, hide, toon: toonProp}) => {
+  const toon = toonProp ?? MODEL_STYLE.toon;
   const gltf = useAsset(url);
   const {obj, s, oy} = useMemo(() => {
     const obj: THREE.Object3D = gltf.scene.clone(true);

@@ -16,7 +16,9 @@ import {HERO, SIDE, HERO_FIT, SIDE_FIT} from './cast';
 import {add, spotOf, partnerOf, kitOf, TALK_YAW} from './layout';
 import {BLUE_CAT, LIGHT_SHIFT, SHOT_START} from './timeline';
 // pose-to-pose acting: beats(f - lf, [[frame, pose, opts?], ...]) = keys in frames after the shot start; REACT.* = ready phrases.
-import {beats, REACT, type Beat} from '../../engine/chars/acting';
+import {REACT, type Beat} from '../../engine/chars/acting';
+// FLAT CARTOON LOOK (CLAUDE.md s14): livelyBeats = beats() + hold drift + slow weight shifts between far-apart keys (no statues)
+import {livelyBeats as beats} from '../../engine/chars/lively';
 export {TOTAL, shotAt};
 export type Story = {thumb?: boolean; analogy?: boolean; cat?: boolean; shifted?: boolean; offer?: boolean};
 export type Stage = {people: PersonP[]; carts: CartP[]; extra: string[]; cars: CarP[]; meters: MeterP[]; things: Things; clock: number; nStoryCars: number; story: Story};
