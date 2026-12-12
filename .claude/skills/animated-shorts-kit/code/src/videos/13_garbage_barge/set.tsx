@@ -54,7 +54,6 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
     {kit === 'backStreetNight' && <><CINE_KITS.backStreetNight.Set f={f} cam={cam} /><Incinerator f={f} /></>}
     {kit === 'autumnPark' && <>
       <CINE_KITS.autumnPark.Set f={f} cam={cam} /><Mound /><Bin />
-      <RadialStarburst position={add(here, [0, 1.6, -0.2])} revealFrame={wordF('s11', 'exact') + 4} hideFrame={SHOT_START.s12} style="comic" radius={1.3} frame={f} />
     </>}
     {st.story.cat && <NoxbitCat position={CAT_P} rotationY={-0.5} scale={0.75} />}
   </>);

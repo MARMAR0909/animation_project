@@ -250,15 +250,19 @@ export const SeaWorld: React.FC<{f: number; shot: string; cam: THREE.Vector3}> =
   const storm = shot === 's04' || shot === 's06';
   const O = SEA_O;
   return (<group position={O}>
-    <Sea f={f} amp={storm ? 0.34 : 0.16} color={storm ? '#2a5078' : '#2e5a78'} />
+    <Sea f={f} amp={storm ? 0.34 : 0.16} color={storm ? '#3a74a6' : '#2e5a78'} />
     <Barge /><TrashPile />
     <Wheelhouse><Scoreboard f={f} /></Wheelhouse>
     <RouteMap f={f} />
+    {shot === 's04' && <WasteDrums />}
     <Tug f={f} />
     {storm && <Rain f={f} cam={cam} o={O} />}
     {!storm && [0, 1, 2, 3].map((i) => <Gull key={i} f={f} p={[-6 + i * 5 + Math.sin(f * 0.02 + i) * 2, 7 + (i % 2) * 1.5, -9 + Math.cos(f * 0.017 + i * 1.7) * 4]} yaw={f * 0.02 + i} s={1.3} />)}
   </group>);
 };
+const WasteDrums: React.FC = () => (<group>{[[2.7, -1.2], [4.9, -1.15], [5.3, -0.85]].map(([x, z], i) => (<group key={i} position={[x, 0.27, z]} rotation={[0, 0.3 * i, 0]}>
+  <Cyl p={[0, 0, 0]} r={0.22} h={0.55} m={M.yellow} /><mesh position={[0, 0.03, 0.225]}><circleGeometry args={[0.11, 18]} /><meshBasicMaterial color="#101010" /></mesh><mesh position={[0, 0.03, 0.23]}><ringGeometry args={[0.125, 0.155, 18]} /><meshBasicMaterial color="#101010" /></mesh>
+</group>))}</group>);
 const Tug: React.FC<{f: number}> = ({f}) => (<group position={[TUG_S[0] - SEA_O[0], 0, TUG_S[2] - SEA_O[2]]}>
   <Box p={[0, -0.7, 0]} s={[7, 1.5, 3]} m={M.red} /><Box p={[0.6, 0.55, 0]} s={[2.6, 1.1, 2.2]} m={M.white} /><Box p={[0.6, 1.2, 0]} s={[2.9, 0.15, 2.5]} m={M.dark} />
   <Cyl p={[-0.4, 1.4, 0]} r={0.35} h={1.2} m={M.dark} /><mesh position={[1.35, 0.7, 0]} material={M.glass}><boxGeometry args={[0.05, 0.4, 1.7]} /></mesh>
@@ -282,13 +286,15 @@ export const Helicopters: React.FC<{f: number; base: V3}> = ({f, base}) => {
   const hf = wordF('s05', 'helicopters'), fly = 1 - sm((f - (hf - 50)) / 60);
   return (<group>{[[-5.5, 1, 1], [0, 0.4, -3], [5.5, -0.7, 1.5]].map(([dx, dy, dz], i) => {
     const p: V3 = [base[0] + dx + fly * 38 * (1 + i * 0.2), base[1] + dy + Math.sin(f * 0.05 + i * 2) * 0.25, base[2] + dz];
-    return (<group key={i} position={p} rotation={[0, -0.5 + i * 0.15, Math.sin(f * 0.04 + i) * 0.04]} scale={1.15}>
+    return (<group key={i} position={p} rotation={[0, -0.5 + i * 0.15, Math.sin(f * 0.04 + i) * 0.04]} scale={2.1}>
       <mesh scale={[1.5, 0.8, 0.8]} material={i === 1 ? M.red : M.white}><sphereGeometry args={[1, 14, 10]} /></mesh>
       <Box p={[-1.9, 0.15, 0]} s={[2.4, 0.18, 0.18]} m={M.white} shadow={false} /><Box p={[-3.0, 0.45, 0]} s={[0.08, 0.7, 0.4]} m={M.red} shadow={false} />
       <Box p={[0, 0.95, 0]} s={[0.12, 0.3, 0.12]} m={M.dark} shadow={false} />
       <group position={[0, 1.12, 0]} rotation={[0, f * 1.4 + i, 0]}><Box p={[0, 0, 0]} s={[5.4, 0.03, 0.16]} m={M.dark} shadow={false} /><Box p={[0, 0, 0]} s={[0.16, 0.03, 5.4]} m={M.dark} shadow={false} /></group>
       <Box p={[0, -0.9, 0.5]} s={[1.8, 0.07, 0.07]} m={M.dark} shadow={false} /><Box p={[0, -0.9, -0.5]} s={[1.8, 0.07, 0.07]} m={M.dark} shadow={false} />
-      <mesh position={[1.35, -0.25, 0]} material={M.bulb}><sphereGeometry args={[0.18, 8, 6]} /></mesh>
+      <mesh position={[1.35, -0.25, 0]} material={M.bulb}><sphereGeometry args={[0.32, 8, 6]} /></mesh>
+      <mesh position={[0.2, -0.78, 0]} rotation={[0, 0, Math.PI]}><coneGeometry args={[1.5, 1.5, 14, 1, true]} /><meshBasicMaterial color="#fff2c4" transparent opacity={0.1} depthWrite={false} /></mesh>
+      <Box p={[0.3, 0.1, 0.82]} s={[0.9, 0.3, 0.02]} m={M.red} shadow={false} /><Box p={[0.3, 0.1, -0.82]} s={[0.9, 0.3, 0.02]} m={M.red} shadow={false} />
     </group>);
   })}</group>);
 };

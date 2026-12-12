@@ -20,7 +20,7 @@ export const PROPS: Props = {
   scoreboardH: [SCOREBOARD_H, [1.2, 0.95, 0.15]], scoreboardS: [SCOREBOARD_S, [1.2, 0.95, 0.15]],  // PLACES THAT SAID NO
   pileTop: [[HARBOUR_O[0] + PILE_C[0] + 0.1, 3.5, HARBOUR_O[2] + PILE_C[2]], [1.7, 1.5, 1.3]],   // Noodle + the plateau of the heap
   stamp: [CLIPBOARD_P, [0.4, 0.3, 0.12]],
-  heli: [HELI_C, [4, 1.8, 3]],
+  heli: [HELI_C, [7, 2.4, 4]],
   crowd: [CROWD_C, [3.4, 1.6, 2.6]],
   trashbag: [add(PARTY_HERO, [0.45, 0.95, 0.35]), [0.4, 0.45, 0.3]],
   couch: [add(COUCH_P, [0, 0.55, 0]), [1.2, 0.55, 0.5]],
@@ -28,7 +28,7 @@ export const PROPS: Props = {
   pilecat: [add(CAT_S, [0, 0.3, 0]), [0.35, 0.35, 0.3]],
   tshirt: [SHIRT_S, [0.4, 0.4, 0.1]],
   incinerator: [add(FURNACE_P, [0, 1.3, 0]), [1.7, 1.4, 1.2]],
-  landfill: [add(MOUND_P, [0, 1.1, 0]), [2.6, 1.2, 1.9]],
+  landfill: [add(MOUND_P, [0, 1.0, 0]), [1.8, 1.0, 1.2]],
   bin: [add(BIN_P, [0, 0.5, 0]), [0.35, 0.5, 0.35]],
   landfillH: [LANDFILL_H, [6, 2.4, 4]],
 };
@@ -93,7 +93,7 @@ export const TAKES: Take[] = [
     pushIn(R.s09, [HERO, 'prop:tshirt'], 'MCU', AZ('s09', 6), {push: 1.06, fov: 36, fit: 0.9})),
   beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 0.9}),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
-    pullBack(R.s11, [HERO, 'prop:landfill'], 'MS', AZ('s11', -8), {fit: 0.85, push: 0.97})),
+    pushIn(R.s11, [HERO, 'prop:landfill'], 'MS', AZ('s11', -8), {fit: 0.9, push: 1.08, fov: 38, el: 6})),
   beat('s12', 'there is no "away": MS slow push-in with the bin beside him, the aside to the camera', [HERO, 'prop:bin'], 'MS', 4, 1.05, {fit: 0.9}),
   take('s13', 'back to the barge: iris in, then pull to the s01 first-key framing (the loop)',
     K(R.s13, [HERO, 'prop:pileTop'], 'MS', AZ('s13', 8), 4, 40, {push: 1.03, fit: 0.95}),

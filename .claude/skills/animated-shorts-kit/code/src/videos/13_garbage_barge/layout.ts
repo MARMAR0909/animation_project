@@ -61,7 +61,7 @@ export const CLIPBOARD_P: V3 = H([-2.0, 1.28, 3.55]);        // chest height, in
 export const QUAY_NOODLE_P: V3 = H([-0.5, 0, 2.1]);
 /** reporters: a crowd along the quay (s05) */
 export const CROWD_C: V3 = H([11.0, 0, 6.5]);
-export const HELI_C: V3 = H([4, 10.5, -17]);                 // news helicopters hover above the water beyond the barge
+export const HELI_C: V3 = H([2, 6.2, -9]);                 // news helicopters hover above the water beyond the barge
 export const LANDFILL_H: V3 = H([-30, 0, 15]);               // the overflowing landfill by the quay (s02)
 export const CRANE_X = [-15, 19];
 export const SCOREBOARD_H: V3 = H(BOARD_LOCAL);
@@ -92,7 +92,7 @@ export const INCINERATOR_HERO: V3 = AL;
 
 // ---- ISLIP LANDFILL (s11 / s12, autumnPark area)
 const PK = KIT_DATA.autumnPark.spot;
-export const MOUND_P: V3 = add(PK, [2.0, 0, -3.4]);
+export const MOUND_P: V3 = add(PK, [1.5, 0, -2.2]);
 /** the bin beside Noodle (s12: "everything you throw out") */
 export const BIN_P: V3 = add(PK, [1.35, 0, 0.35]);
 export const LANDFILL_HERO: V3 = add(PK, [0.4, 0, 0.2]);

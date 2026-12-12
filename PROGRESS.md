@@ -725,3 +725,4 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - Characters larger: s02 Noodle moved next to the official (`QUAY_NOODLE_P`), s04 `deckS` prop tightened onto the deckhand, s06 new `BOARD_NOODLE_S` next to the scoreboard, s03 pull-back lower (el 12, fov 36).
 - Trash heap: pinched-neck bin-bag geometry (`BAG_GEO`) + muted cardboard boxes, duller palette. s08 map: `pov` mode, labels NEW YORK / USA / 6,000 MILES, bolder route dots.
 - Still open: helicopters/reporters (s05 22 s), s04 flat water, 46 s landfill starburst, s11 wide landfill shot, optional 10-word trim. Gates: PASS hard=0 (ext: LOUD only, Windows).
+- Visual pass 2: s05 helicopters 2.1x, lower, searchlight cones + red stripes (HELI_C [2,6.2,-9]); s04 yellow hazard drums (`WasteDrums`) + lighter storm sea; landfill starburst removed (V3 still 4 comic accents); s11 is now a pushIn MS on Noodle + the mound (MOUND_P closer). Gates PASS hard=0 (ext: LOUD only).
