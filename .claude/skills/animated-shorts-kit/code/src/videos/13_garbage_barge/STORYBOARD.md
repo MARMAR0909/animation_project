@@ -1,0 +1,32 @@
+# Short #13 "The Garbage Barge Nobody Wanted": REBUILD STORYBOARD (for approval)
+
+Same script and voice (55.6 s). Everything on screen is rebuilt around ONE rule: **every line is a physical action, the character is big in
+frame, the camera follows the action.** "Film" = what you act on the phone for that clip (whole body, phone still, ~4 s, act it BIG).
+
+| # | Time | Line | What happens on screen | Camera | Film (mocap clip) |
+|---|---|---|---|---|---|
+| s01 | 0.0-4.3 | "This barge carried three thousand tons of garbage... and nobody on Earth would take it." | Noodle STRUGGLES up the last step of the heap, slips, catches himself, stands on top, proud. A gull lands on his head; he swats it, the pile shifts under him, he wobbles with arms flailing. On "nobody" he freezes mid-wobble and shrugs at us. | Low angle from the base of the heap, tilting UP as he climbs; ends on a close shot, Noodle 60 % of the frame | Climb an imaginary step, slip, catch yourself, stand proud, swat at your head, wobble with arms out, freeze, shrug |
+| s02 | 4.3-10.5 | "March 1987. New York's landfills are full, so a businessman rents a barge, the Mobro 4000," | The official (businessman) STRIDES in fast, slaps the rental paper on Noodle's chest. Noodle staggers back, grabs the paper, reads it, jaw drops. Behind them, a garbage truck dumps more bags onto the heap. | Tracks the official walking in, ends on a two-shot, knees up | Get "hit" in the chest by a paper, stagger back, grab it, read it, jaw drop |
+| s03 | 10.5-14.2 | "loads it with Long Island trash, and sails south to North Carolina." | The crane drops a huge net of trash onto the barge; the deck slams down, Noodle is bounced into the air. The tug toots, the barge lurches off; Noodle runs along the deck waving goodbye. | Whip pan from the crane to the deck; follows Noodle running | Bounce up from a sudden drop, then run on the spot waving big |
+| s04 | 14.2-18.0 | "Easy, right? Then a rumour spreads: hospital waste on board." | Noodle lounges on a deck chair, thumbs up. A wave hits; he tumbles off the chair. He pulls a red-cross waste bag out of the pile, holds it up, horrified. | Close on the lounging pose, then the camera tilts with the wave | Lounge with thumbs up, get knocked sideways, scramble up, hold something up in horror |
+| s05 | 18.0-23.1 | "North Carolina says no. Louisiana says no. Reporters chase it with helicopters." | The official STAMPS "NO" on the paper twice, each stamp knocking Noodle back a step. Helicopters swoop; searchlights hit Noodle, he ducks and covers his head; reporters' flashes go off. | Two fast punch-ins on the stamps; then low angle up at the helicopters, Noodle ducking in the foreground | Two flinches back (one per "no"), then duck and cover your head |
+| s06 | 23.1-26.4 | "Six states. Three countries. Even Belize said no." | The scoreboard ticks 6, 8, 9; each tick Noodle reacts bigger: flinch, clutch head, then on "Belize" he falls flat on his back. | Close on Noodle with the board behind; crash zoom on Belize | Flinch, clutch your head, then a big "faint" backwards (onto a bed or sofa) |
+| s07 | 26.4-31.6 | "Imagine showing up to a house party with a leaky trash bag and asking, 'Mind if I leave this on your couch?'" | Noodle rings the bell, the host opens the door, Noodle holds up a dripping bag with a huge grin. The host's smile drops; on "couch" the host slams the door in his face. | Two-shot at the door; snap close on the host's face for the double take | Ring a bell, hold up a bag with a big fake smile, say the line (this one has lip sync) |
+| s08 | 31.6-35.8 | "For five months it sails six thousand miles. The garbage cooks in the sun." | The route map draws itself; then on deck in blazing sun Noodle fans himself, sniffs, gags, holds his nose; flies buzz. The cat watches from the pile. | Map close-up, then a heat-shimmer close on Noodle | Fan yourself, sniff, gag dramatically, pinch your nose |
+| s09 | 35.8-39.7 | "Someone even sells T-shirts: Garbage Barge World Tour '87." | Noodle pops up like a street vendor, flips open a coat full of T-shirts, holds one up, does a cheesy pose. | Punch-in on the shirt reveal | Flip open an imaginary coat, hold up a shirt, cheesy salesman pose |
+| s10 | 39.7-42.5 | "Finally it comes home. The trash is burned in Brooklyn," | Noodle shovels bags into the incinerator; a fireball blasts out, singes him; his face goes black with soot, hair smoking. | Side angle on the furnace mouth, flash on the blast | Shovel twice, then get blown back by a blast |
+| s11 | 42.5-49.0 | "and the ash is buried in Islip... the exact landfill it left. Six thousand miles to go nowhere." | Noodle pours the ash urn onto a mound, pats it. He turns and sees the little flag he planted on day one: the SAME landfill (no sign: the scoreboard stays the only placard). Double take, jaw drop, he drops the urn, falls to his knees. | Slow push on him patting the mound, whip to the flag, crash zoom on the double take | Pour something out, pat it, turn, double take, drop to your knees |
+| s12 | 49.0-52.4 | "Turns out, there is no 'away.' Everything you throw out still has to go somewhere." | Noodle stands, looks at us, picks up a can and throws it over his shoulder; it bounces off the heap and lands back in his hand. He shrugs at us. | Close aside to camera, then follows the can | Look at the camera, throw over your shoulder, "catch" it, shrug (the test clip) |
+| s13 | 52.4-55.6 | "And sometimes... that somewhere is a barge. This barge." | Iris in on the barge; Noodle is back on top of the heap, the gull lands on his head again (loops into s01). | Pull back to the wide heap, matching frame 1 | Stand proud, then look up at something landing on your head |
+
+## What I need from you to build this
+1. Approve or change this board (any row).
+2. Film s12 first as the test; if it looks good on Noodle, film the other 12 (s07 is optional: the door gag can stay keyframed).
+3. The dense competitor sheets (5 frames per second, a 5-10 s action stretch).
+
+## What I build (one big batch, no small renders)
+- Your clips -> Noodle's motion on every line (`src/engine/tools/mocap.py`).
+- New props / gags: garbage truck, deck chair, NO stamp knocks, ash urn, soot face, the can bounce.
+- Camera follows the action (tracking, whip pans, crash zooms), characters 40-80 % of the frame.
+- Sounds and effects on every action (already in the kit).
+- I render and check short clips here before I ask you for the one full render.
