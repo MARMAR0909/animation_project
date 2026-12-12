@@ -778,3 +778,13 @@ From the 6 competitor reference sheets: their bodies barely move; the camera, th
   cyan pen), head ~45 % of height over the egg top, thin limbs, short legs. Cowlick, squint + glint, scarf, cyan shoes kept. 13 +
   `_template` cast.ts use it. Framing fixes for the new shape: 13 s07 two-shot fov 44, s10 lowHero fit 1.1 / el -1; template two-shot fov 44.
 - Gates: 13 PASS (5 warnings), _template PASS (82). Stills of s04 / s09 / s07 being checked before the user's one render.
+
+## TOON CAST: Noodle scratched, new hero + matching cast (user: "scratch noodle, just make a new design like the references") - 2026-12-12
+- Engine `characters/toonStyle.ts` `setToon(who, {...})`: per-person hat / hair / face / costume / colours, drawn by the Noodle renderer
+  on the NOODLE_CARTOON skeleton (big round head over an egg body, thin ink limbs). Opt-in; older Shorts unchanged.
+- NEW HERO: cyan knit beanie + pom-pom over dark hair tufts, hoodie in the Short's colour (13: mustard) with pouch pocket + drawstrings,
+  navy jeans, white sneakers, lopsided deadpan squint, no scarf / cowlick. 13 official = slate suit, peaked cap, moustache, glasses;
+  13 host = wine vest + bow tie, slick hair, striped party hat. Template: same hero + a bowler / suit placeholder side.
+- Fixes: outfit grade clamp only holds the hero's colour now (it pulled the official / host clothes to mustard). NOODLE gate accepts a
+  toon-cast hero. Framing: 13 s02 lowHero el -1. Gates: 13 PASS (6 warnings: + CAPT s07 eyes under caption at its end),
+  _template PASS (118 warnings: + EDGE face at frame edge on 4 shots, the wider head; placeholder shots).
