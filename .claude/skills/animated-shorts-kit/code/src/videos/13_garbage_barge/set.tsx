@@ -65,8 +65,7 @@ export const SetBefore: React.FC<P> = ({f, st, cam}) => {
       {/* the mound sits in the low sun's shadow: a soft cool fill so its bags read instead of going navy */}
       <pointLight position={add(MOUND_P, [0.5, 3.2, 5.5])} intensity={18} distance={16} decay={1.3} color="#dfe6ff" />
     </>}
-    <ActionFX f={f} people={st.people} cam={cam} />
-    <ActionFX f={f} people={st.people} cam={cam} />
+    <ActionFX f={f} people={st.people} cam={cam} dust={{soft: true, color: '#b9b4a8'}} />
     {st.story.cat && <NoxbitCat position={CAT_P} rotationY={-0.5} scale={0.75} />}
   </>);
 };
@@ -78,7 +77,7 @@ export const Overlay: React.FC<{f: number; rt: number; width: number; height: nu
   <SpeedLines startFrame={PUNCH.hook} tone="light" flash frame={Math.round(rt * 30)} />
   <SpeedLines startFrame={PUNCH.belize} tone="amber" frame={Math.round(rt * 30)} />
   {/* DIRECTING KIT: full-screen burst on the 2 biggest beats (CLAUDE.md s15): "Belize" (the board hits 9) and the landfill reveal */}
-  <BurstHit startFrame={PUNCH.belize} frame={Math.round(rt * 30)} len={7} color="#2563EB" />
+  <BurstHit startFrame={PUNCH.belize} frame={Math.round(rt * 30)} len={7} color="#2563EB" center={[0.42, 0.43]} />
   <BurstHit startFrame={PUNCH.exact} frame={Math.round(rt * 30)} len={7} color="#38BDF8" center={[0.45, 0.45]} />
   {f >= ANALOGY.from && f < ANALOGY.to && <NoxbitPillHUD label="IMAGINE..." state="active" enterFrame={ANALOGY.from} exitFrame={ANALOGY.to} accent="cyan" frame={f} />}
 </AbsoluteFill>);

@@ -3,7 +3,7 @@
 // STUDIO V3 (gate V3): handheld stays on, 4 crashZoom beats (PUNCH, REAL frames, retimed on the real voice), povProp close-ups (s08 map, s09 shirt).
 import {K, pushIn, pullBack, whipPan, highPullBack, povProp, take, type Take, type Kick, type Whip, type Flash, type Props} from '../../engine/camera/takes_api';
 import {closeWide, lowHero, faceOff} from '../../engine/camera/directing';   // DIRECTING KIT: wide-lens close orbits, low hero angles
-import {crashZoom, handheldDrift, irisWipe, type CamFx} from '../../engine/camera/punch';
+import {crashZoom, handheldDrift, type CamFx} from '../../engine/camera/punch';
 import {thumbnailCamera} from '../../engine/noxbit/thumbnail';
 import {SHOT_REAL as R, ANALOGY, END_REAL} from './timeline';
 import {HERO, SIDE, HOST} from './cast';
@@ -45,7 +45,7 @@ export const CAM_FX: CamFx[] = [
   crashZoom(PUNCH.exact, 1.07, {hold: 24}),           // the REVEAL: the exact landfill it left (gentler: it lands on the face close-up)
   crashZoom(PUNCH.couch, 1.06, {hold: 16}),           // the party punchline: onto Noodle's big fake grin
   handheldDrift(1.5, rf(R.s04), rf(R.s06)),          // a nervous sway while the storm and the rejections stack up
-  irisWipe(rf(R.s13), 6),                           // the closing iris back to the harbour (the loop)
+  // (no iris on s13: a 6-frame iris shut to one black frame with the ring's orange dot = read as a glitch on the sheet; a plain cut)
 ];
 /** every line that names an object: that prop must be in frame on it (gate LINE). from / to = real seconds. */
 /** takes framed as the full-body face-off (engine camera faceOff, gate TALK lets their feet show): the user's reference two-shot */
@@ -78,7 +78,7 @@ const beat = (name: string, why: string, who: string | string[], size: 'MS' | 'M
 const twoShot = (name: string, why: string, az: number, push: number, fov = 36, fit = 0.83): Take =>
   take(name, why, pushIn(R[name], [HERO, HOST], 'MCU', AZ(name, az), {push, fov, fit, sx: 0.02, sy: -0.2, smooth: 0}));
 /** a hard cut onto a key (no camera travel between the keys) */
-const CUT = {lead: 0, dur: 0.04, smooth: 0, settle: [0, 0.01] as [number, number]};
+const CUT = {lead: 0, dur: 0.001, smooth: 0, settle: [0, 0.01] as [number, number]};
 /** A (competitor review): a face close-up, the head filling ~55 % of the width, on the biggest reactions */
 const faceCU = (at: number, who: string, az: number, o: Record<string, unknown> = {}) => K(at, [who], 'CU', az, 2, 40, {push: 1.04, fit: 1.0, ...CUT, ...o});
 export const TAKES: Take[] = [
@@ -86,7 +86,7 @@ export const TAKES: Take[] = [
     K(0, [HERO], 'MS', AZ('s01', -24), -4, 44, {fit: 0.48, sy: -0.3, push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true})),
   take('s01', 'HOOK: low wide on the pile, then a whip onto Noodle at the top (the loop: s13 ends on this first key)',
     K(s(1), 'prop:hookwide', 'FS', AZ('s01'), -4, 46, {push: 1, arc: 0, settle: [0, 0.01], smooth: 0, occOK: true}),
-    closeWide(s(30), [HERO, 'prop:pileTop'], {size: 'MS', az: AZ('s01', 8), move: 'whip', lead: 0.1, dur: 0.4, blur: 1, fit: 0.95})),
+    closeWide(s(30), [HERO], {size: 'MS', az: AZ('s01', 8), move: 'whip', lead: 0.1, dur: 0.4, blur: 1, fit: 0.55, sy: -0.02})),
   take('s02', 'landfills are full: the quay face-off (the user\'s reference), Noodle and the official either side of the gangway, the pile between them',
     faceOff(R.s02, [HERO, SIDE], {az: AZ('s02', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0})),
   take('s03', 'the barge is loaded: E a deck-level insert of a bin bag slamming onto the deck, then a low push on Noodle waving it off',
@@ -99,7 +99,7 @@ export const TAKES: Take[] = [
     faceCU(ws('s05', 'no', 1) + 0.2, SIDE, AZ('s05', -12), {fit: 0.7}),   // A: the official's smug face fills the frame after the second NO
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.08, el: -10, fov: 54})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
-    lowHero(R.s06, [HERO], {az: AZ('s06', -16), fit: 0.75, el: 4, sx: -0.12, sy: -0.12})),   // D: low 3/4 close on Noodle, the board right behind him (was a small figure beside it)
+    lowHero(R.s06, [HERO], {az: AZ('s06', -16), fit: 0.75, el: 4, sx: -0.12, sy: -0.28})),   // D: low 3/4 close on Noodle, the board right behind him (was a small figure beside it)
   take('s07', 'ANALOGY: the party hallway face-off (camera dead centre down the hall, the party door glowing between them), then A: a crash onto Noodle\'s big fake grin on "couch?"',
     faceOff(R.s07, [HERO, HOST], {az: AZ('s07', 0), fit: 1.15, sx: -0.14, push: 1.025, smooth: 0}),   // the reference face-off: dead centre at eye level down the hall, the party door between their faces
     faceCU(ws('s07', 'couch') - 0.05, HERO, AZ('s07', -10), {fit: 0.62, sx: -0.3, sy: -0.43})),

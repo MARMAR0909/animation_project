@@ -220,3 +220,7 @@ second), big chunky characters filling the frame, and 1-2 full-screen hits. `_te
    long axis at the same depth (~0.86 m apart), keep the gap clear (props at the side or low). The bodies show whole: list the takes in
    takes.ts `FACE_OFF` (gate TALK then allows feet). Use the long-body build `setNoodleBuild(NOODLE_CARTOON_TALL)` so the pair fills the
    height; keep the right cheek inside the safe box (x <= 85 %).
+9. **Clean edits (learned on Short #13's render):** a take's in-take hard cut is `{lead: 0, dur: 0.001}` (0.04 s leaves a half-way frame);
+   an `irisWipe` shorter than ~12 frames reads as a black glitch frame (use a plain cut); never stack a `PersonP.punch` (reactionPunch) on a
+   CAM_FX `crashZoom` frame, and keep `impact` / `jump` off a `BurstHit`'s 7 frames (the spring throws the head out of the window). Centre
+   `BurstHit` on the face (screen fractions from the top-left) and check 2 stills inside its window. Mount `<ActionFX>` ONCE.

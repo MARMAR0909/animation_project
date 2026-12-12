@@ -73,7 +73,7 @@ export function stage(f: number): Stage {
     }
     case 's06': {                                             // "Six states. Three countries. Even Belize said no." the board ticks to 9
       const bz = rel(wordF('s06', 'belize'));
-      P.push(hero({p: BOARD_NOODLE_S, act: 'idle', turn: 0.1, punch: SHOT_START.s06 + bz + 2, jump: A(rel(wordF('s06', 'states')) - 4), impact: [A(rel(wordF('s06', 'countries'))), A(bz + 2)], fx: {k: 'sweatDrop', at: A(bz + 10), dur: 40}, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
+      P.push(hero({p: BOARD_NOODLE_S, act: 'idle', turn: 0.1, jump: A(rel(wordF('s06', 'states')) - 4), impact: [A(rel(wordF('s06', 'countries'))), A(bz + 9)], fx: {k: 'sweatDrop', at: A(bz + 10), dur: 40}, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
     }
     case 's07': {                                             // ANALOGY: a house party door, a leaky trash bag, "Mind if I leave this on your couch?"
       S.analogy = true;

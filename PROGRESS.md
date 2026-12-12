@@ -28,6 +28,14 @@ Read order for a new session: `CLAUDE.md`, `QUICKSTART.md`, this file. Short #5 
 - Fingerprint: Dark Blue Cat at ~0:22 (wearing headphones on the console, `<NoxbitCat>`); visual analogy cutaway at ~0:36 (fish with a passport).
 - **Missing:** the approved script text is not in the repo. `script.txt` is still the template. Next: paste the script into `script.txt` with shot markers, run `audio.cmd 10_pirate_radio --rate +11%`, then hand-set BLUE_CAT / ANALOGY in the timeline to match 0:22 / 0:36.
 
+## Short #13 `13_garbage_barge`: render review fixes 2026-12-12 (the user's sheets after a42270b). Static gates + dev stills, no full render
+- 52.0 s near-black frame + orange dot: the 6-frame `irisWipe` on s13 shut to one black frame (the dot = its ring). Removed; s12 -> s13 is a plain cut.
+- Hook 1-4 s hero tiny (~20 % height): the whip key framed [HERO, pileTop] (the whole plateau). Now `closeWide(s(30), [HERO], {fit: 0.55, sy: -0.02})`: hero ~50 % of the height, heap top still in frame (LINE). The loop end (hookwide) is unchanged. New SIZE warn s011 (head 25 % < 46 %): expected, it is a full-body hook.
+- Double-frame cuts (11.77, 20.6, 30.8, 34.47, 44.4, 46.23 s): `CUT` dur 0.04 s = 1-2 in-between frames. Now dur 0.001 (one-frame cut).
+- White dust balls after jumps: `<ActionFX>` was mounted twice in SetBefore (double dust). One left, with the new opt-in `dust={{soft: true, color: '#b9b4a8'}}` (engine ActionFX: 60 % size, 0.4 opacity, 3-frame fade-in, ground colour; default unchanged).
+- Belize burst showed the hoodie / cut the beanie: the hero's `reactionPunch` stacked a 2nd zoom on the crashZoom and his `impact` sprang him up inside the 7-frame window. Removed the punch (5 crashZooms remain), impact moved to bz+9 (after the burst), s06 `sy` -0.12 -> -0.28, burst `center` [0.42, 0.43]. Stills 761-767: whole head in the window.
+- Gates PASS (warnings 136 -> 171: the s011 SIZE line + 1-frame longer EDGE/SIZE on the CUT keys); ext: LOUD only (no Windows ffmpeg here), SAFE brief s120 1/21, TIMING warn (pre-existing). tsc clean.
+
 ## Short #13 `13_garbage_barge`: eyes 2026-12-12: like the user's reference: no white dots (cast.ts `glint: null` on every look; engine: the small second sparkle is off too when glint is null) and resting eyes half-lidded (`setToonEyes({rest: 0.45})`, engine opt-in); surprise stays wide, happy stays arcs. Gates PASS (ext: LOUD only), _template + 12 PASS
 
 ## Short #13 `13_garbage_barge`: face-off batch 2026-12-12 (the user's reference frame: two characters facing off down a long hall). Static gates + dev stills, no full render

@@ -3,6 +3,8 @@
 //   jump   -> a ring of dust puffs at the feet on the landing squash (trigger + 20), 14 frames
 //   impact -> a white / yellow comic impact star at chest height on the hit, 9 frames, facing the camera
 // Mount once in set.tsx SetBefore: <ActionFX f={f} people={st.people} cam={cam} />. Deterministic (frame-driven only).
+// Opt-in `dust={{soft: true, color}}` (Short #13): smaller, fainter puffs that fade IN over 3 frames in the ground's colour, so the
+// landing does not pop white balls onto the screen (a motion-check POP). Omitted = the original dust.
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import type {PersonP} from '../chars/rig';
@@ -17,12 +19,15 @@ function starGeo(points: number, rOut: number, rIn: number) {
   return new THREE.ShapeGeometry(s);
 }
 
-const Dust: React.FC<{p: [number, number, number]; t: number; seed: number}> = ({p, t, seed}) => {
-  const k = t / 14, m = useMemo(() => DUST.clone(), []); m.opacity = Math.max(0, 1 - k) * 0.85;
+export type DustStyle = {soft?: boolean; color?: string};
+const Dust: React.FC<{p: [number, number, number]; t: number; seed: number; st?: DustStyle}> = ({p, t, seed, st}) => {
+  const soft = !!st?.soft, k = t / 14, m = useMemo(() => { const c = DUST.clone(); if (st?.color) c.color.set(st.color); return c; }, [st?.color]);
+  m.opacity = soft ? Math.max(0, 1 - k) * 0.4 * Math.min(1, (t + 1) / 3) : Math.max(0, 1 - k) * 0.85;
+  const sz = soft ? 0.6 : 1;
   return (<group position={[p[0], p[1] + 0.06, p[2]]}>
     {Array.from({length: 7}, (_, i) => {
       const a = (i / 7) * Math.PI * 2 + seed, r = 0.18 + k * 0.55, s = 0.07 + k * 0.1 + (i % 3) * 0.015;
-      return <mesh key={i} geometry={PUFF} material={m} position={[Math.cos(a) * r, k * 0.12 + (i % 2) * 0.03, Math.sin(a) * r * 0.6]} scale={[s, s * 0.8, s]} />;
+      return <mesh key={i} geometry={PUFF} material={m} position={[Math.cos(a) * r, k * 0.12 + (i % 2) * 0.03, Math.sin(a) * r * 0.6]} scale={[s * sz, s * 0.8 * sz, s * sz]} />;
     })}
   </group>);
 };
@@ -41,9 +46,9 @@ const Star: React.FC<{p: [number, number, number]; t: number; cam: THREE.Vector3
   </group>);
 };
 
-export const ActionFX: React.FC<{f: number; people: PersonP[]; cam: THREE.Vector3; chest?: number}> = ({f, people, cam, chest = 0.85}) => (<>
+export const ActionFX: React.FC<{f: number; people: PersonP[]; cam: THREE.Vector3; chest?: number; dust?: DustStyle}> = ({f, people, cam, chest = 0.85, dust}) => (<>
   {people.flatMap((c, i) => [
-    ...arr(c.jump).filter((t) => f >= t + 20 && f < t + 34).map((t) => <Dust key={`d${i}-${t}`} p={c.p} t={f - t - 20} seed={i + t * 0.13} />),
+    ...arr(c.jump).filter((t) => f >= t + 20 && f < t + 34).map((t) => <Dust key={`d${i}-${t}`} p={c.p} t={f - t - 20} seed={i + t * 0.13} st={dust} />),
     ...arr(c.impact).filter((t) => f >= t && f < t + 9).map((t) => <Star key={`s${i}-${t}`} p={[c.p[0], c.p[1] + chest, c.p[2]]} t={f - t} cam={cam} />),
   ])}
 </>);
