@@ -744,3 +744,8 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - engine (opt-in, old Shorts unchanged): `MODEL_STYLE.toon` in CineFX (video-wide cel-shading), `chars/lively.ts` (`lively`, `livelyBeats`), `environment/FlatGround.tsx` (`FlatGround`, `FLAT_GROUND_COLOURS`).
 - _template: cast.ts sets `MODEL_STYLE.toon`, stage.ts uses `livelyBeats` as `beats`, set.tsx lays `FlatGround` on the outdoor kits. CLAUDE.md new section 14.
 - Gates: _template PASS (87 warnings, same as before), 13 PASS, 12 PASS. Template still (frame 60) renders.
+
+## Action pass + mocap tool (user: "do your thing")
+- stage.ts: every shot now has a physical action, not only arm poses: s01 startle jump (gull), s02 official WALKS in (walkIn helper) + Noodle hop, s03 double hop wave, s04 rumour impact + sweat, s05 each NO stamp knocks Noodle + official, helicopters = jump, bang / question fx, s06 jump / impact / impact on states / countries / Belize, s07 host jumps back + red face on "couch", s08 smell impact, s09 hop on "shirts", s10 Noodle walks up to the furnace + blast impact, s11 reveal hop + impact on "nowhere", s12 hop on the throw, s13 hop. Brow moods added. gates PASS hard=0 (warnings 10: CAPT s070 host eyes under caption on the landing, EDGE s051).
+- s10: closer (fit 1.25), alley trash pile in lit bin-bag colours, Noodle's mark moved off the pile. Still checked.
+- NEW src/engine/tools/mocap.py: phone video -> Noodle beat keys (MediaPipe Pose, offline). Pipeline tested here on a blank clip + synthetic joints (writes valid Beat[] TS); NOT yet tested on a real human clip. Model file is downloaded on first run (gitignored).

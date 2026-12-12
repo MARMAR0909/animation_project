@@ -373,7 +373,7 @@ export const PartyDress: React.FC<{f: number}> = ({f}) => {
 export const Incinerator: React.FC<{f: number}> = ({f}) => {
   const brick = useMemo(() => brickWall({tint: '#8a4a3a'}), []), fl = 1 + 0.18 * Math.sin(f * 0.9) + 0.1 * Math.sin(f * 2.3 + 1);
   FIRE.color.setRGB(1.6 * fl, 0.7 * fl, 0.15);
-  const heap = useMemo(() => blobs(0, 0, 1.5, 1.1, 1.3, 0.3, 70, 47), []);
+  const heap = useMemo(() => blobs(0, 0, 1.5, 1.1, 1.3, 0.3, 70, 47, ['#8a93a3', '#7f9187', '#e1e3dc', '#9aa0aa', '#6d7a63']), []);   // lit bin-bag colours (dark ones vanish in the night alley)
   return (<group position={FURNACE_P}>
     <mesh position={[0, 1.3, 0]} material={brick} castShadow><boxGeometry args={[3.2, 2.6, 2.4]} /></mesh>
     <mesh position={[0, 0.9, 1.22]} material={FIRE}><planeGeometry args={[1.3, 1.0]} /></mesh>

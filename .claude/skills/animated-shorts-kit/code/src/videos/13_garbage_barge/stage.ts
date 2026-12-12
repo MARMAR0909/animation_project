@@ -43,28 +43,33 @@ export function stage(f: number): Stage {
   const official = (rest: Partial<PersonP>): PersonP => ({who: SIDE, ...SIDE_FIT, model: 'clerk', p: OFFICIAL_P, view: 'front', seed: 2, ...rest});
   const host = (rest: Partial<PersonP>): PersonP => ({who: HOST, ...HOST_FIT, model: 'clerk', p: partnerOf('s07'), view: 'front', seed: 3, ...rest});
   const b = (keys: Beat[]) => beats(f - lf, sorted(keys));
+  // ACTION PASS: every line gets a physical action (jump / impact / walk), not just an arm pose. A(t) = absolute frame of a shot-relative t
+  const A = (t: number) => f - lf + t;
+  /** walk in: position slides from `from` to `to` over frames [t0, t1] of the shot with the stride walk; after t1 the person stands */
+  const walkIn = (from: V3, to: V3, t0: number, t1: number): Partial<PersonP> => { const k = Math.min(1, Math.max(0, (lf - t0) / (t1 - t0))), e = k * k * (3 - 2 * k);
+    return {p: [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e, from[2] + (to[2] - from[2]) * e], ...(k > 0 && k < 1 ? {act: 'walk' as const, walkStyle: 'stride' as const, lf: lf - t0} : {})}; };
 
   if (f < 0.5) {                                              // frame 0 THUMBNAIL: Noodle standing on top of the trash pile, mid-reaction
     S.thumb = true;
     P.push(hero({p: TOP_H, act: 'present', expr: 'surprised', lf: 30, gaze: 'cam'}));
   } else switch (s.name) {
     case 's01':                                               // HOOK (loop frame 1): Noodle on the pile; the gull lands ~1.8 s, the pile shifts, "nobody" shrug
-      P.push(hero({p: TOP_H, act: 'idle', expr: 'neutral', beats: b([[-30, 'handsOnHips', {expr: 'smug', d: 1}], [52, 'recoil', {expr: 'surprised', d: 5, ant: 0.2}], [96, 'armsWide', {expr: 'worried', d: 8}]])})); break;
+      P.push(hero({p: TOP_H, act: 'idle', expr: 'neutral', jump: A(48), brows: {k: 'raised', at: A(52), from: 'flat'}, beats: b([[-30, 'handsOnHips', {expr: 'smug', d: 1}], [52, 'recoil', {expr: 'surprised', d: 5, ant: 0.2}], [96, 'armsWide', {expr: 'worried', d: 8}]])})); break;
     case 's02':                                               // landfills are full, the businessman (the harbour official) hands over the rent paper to the deckhand
-      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}], [160, 'chin', {expr: 'worried'}]])}));
-      P.push(official({gaze: add(QUAY_NOODLE_P, [0, 1.6, 0]), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
+      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', view: 'front', turn: 0.2, gaze: add(OFFICIAL_P, [0, 1.7, 0]), jump: A(40), brows: {k: 'worried', at: A(44)}, beats: b([[-8, 'armsCrossed', {expr: 'worried'}], [44, 'scratchHead', {expr: 'worried'}], [92, 'handOnChest', {expr: 'neutral'}], [128, 'neutral', {expr: 'worried'}], [160, 'chin', {expr: 'worried'}]])}));
+      P.push(official({gaze: add(QUAY_NOODLE_P, [0, 1.6, 0]), ...walkIn(add(OFFICIAL_P, [-1.4, 0, 0.5]), OFFICIAL_P, 0, 30), beats: b([[-8, 'neutral', {expr: 'neutral'}], [36, 'presentProp', {expr: 'smug'}], [84, 'pointAt', {expr: 'smirk'}], [124, 'armsCrossed', {expr: 'smug'}], [152, 'presentProp', {expr: 'smirk'}], [178, 'neutral', {expr: 'smug'}]])})); break;
     case 's03':                                               // loaded with Long Island trash by crane, sent south: Noodle waves the tug off
-      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', turn: -0.3, beats: b([[-8, 'neutral', {expr: 'smug'}], [30, 'wave', {expr: 'happy'}], [66, 'thumbsUp', {expr: 'smug'}], [96, 'neutral', {expr: 'happy'}]])})); break;
+      P.push(hero({p: QUAY_NOODLE_P, act: 'idle', turn: -0.3, jump: [A(28), A(62)], brows: 'happy', beats: b([[-8, 'neutral', {expr: 'smug'}], [30, 'wave', {expr: 'happy'}], [66, 'thumbsUp', {expr: 'smug'}], [96, 'neutral', {expr: 'happy'}]])})); break;
     case 's04':                                               // open sea, storm gathering: "Easy, right?" then the rumour
-      P.push(hero({p: DECK_NOODLE_S, act: 'idle', turn: 0.15, beats: b([[-8, 'thumbsUp', {expr: 'smug'}], [30, 'neutral', {expr: 'smug'}], [wordF('s04', 'rumour') - SHOT_START.s04, 'rubNeck', {expr: 'worried'}], [82, 'clutchHead', {expr: 'worried'}]])})); break;
+      P.push(hero({p: DECK_NOODLE_S, act: 'idle', turn: 0.15, impact: A(wordF('s04', 'rumour') - SHOT_START.s04 + 2), fx: {k: 'sweatDrop', at: A(80), dur: 50}, brows: {k: 'worried', at: A(wordF('s04', 'rumour') - SHOT_START.s04)}, beats: b([[-8, 'thumbsUp', {expr: 'smug'}], [30, 'neutral', {expr: 'smug'}], [wordF('s04', 'rumour') - SHOT_START.s04, 'rubNeck', {expr: 'worried'}], [82, 'clutchHead', {expr: 'worried'}]])})); break;
     case 's05': {                                             // the official stamps NO twice; reporters + helicopters; Noodle watches from the deck
       const n0 = rel(wordF('s05', 'no', 0)), n1 = rel(wordF('s05', 'no', 1)), hf = rel(wordF('s05', 'helicopters'));
-      P.push(official({view: 'front', turn: 0.1, expr: 'neutral', beats: b([[-8, 'neutral', {expr: 'neutral'}], [n0 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n0 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [n1 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n1 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [Math.round((n1 + hf) / 2), 'pointAt', {expr: 'smug'}], [hf, 'stop', {expr: 'surprised'}], [hf + 40, 'armsCrossed', {expr: 'smirk'}], [hf + 74, 'handOnChest', {expr: 'smug'}], [hf + 104, 'neutral', {expr: 'smirk'}]])}));
-      P.push(hero({p: add(HARBOUR_O, [4.4, 0, -2.2]), act: 'idle', turn: 0.2, beats: b([[-8, 'neutral', {expr: 'worried'}], [n0, 'recoil', {expr: 'surprised', d: 5}], [n1 + 6, 'scratchHead', {expr: 'worried'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'clutchHead', {expr: 'worried'}]])})); break;
+      P.push(official({view: 'front', turn: 0.1, expr: 'neutral', impact: [A(n0), A(n1)], brows: {k: 'furrow', at: A(n0 - 4)}, beats: b([[-8, 'neutral', {expr: 'neutral'}], [n0 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n0 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [n1 - 18, 'presentProp', {expr: 'neutral', d: 8}], [n1 - 2, 'handOnChest', {expr: 'smug', d: 4, ant: 0.15}], [Math.round((n1 + hf) / 2), 'pointAt', {expr: 'smug'}], [hf, 'stop', {expr: 'surprised'}], [hf + 40, 'armsCrossed', {expr: 'smirk'}], [hf + 74, 'handOnChest', {expr: 'smug'}], [hf + 104, 'neutral', {expr: 'smirk'}]])}));
+      P.push(hero({p: add(HARBOUR_O, [4.4, 0, -2.2]), act: 'idle', turn: 0.2, impact: [A(n0), A(n1)], jump: A(hf), fx: [{k: 'bang', at: A(n0), dur: 18}, {k: 'question', at: A(hf + 50), dur: 40}], beats: b([[-8, 'neutral', {expr: 'worried'}], [n0, 'recoil', {expr: 'surprised', d: 5}], [n1 + 6, 'scratchHead', {expr: 'worried'}], [hf + 6, 'coverMouth', {expr: 'surprised'}], [hf + 60, 'clutchHead', {expr: 'worried'}]])})); break;
     }
     case 's06': {                                             // "Six states. Three countries. Even Belize said no." the board ticks to 9
       const bz = rel(wordF('s06', 'belize'));
-      P.push(hero({p: BOARD_NOODLE_S, act: 'idle', turn: 0.1, punch: SHOT_START.s06 + bz + 2, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
+      P.push(hero({p: BOARD_NOODLE_S, act: 'idle', turn: 0.1, punch: SHOT_START.s06 + bz + 2, jump: A(rel(wordF('s06', 'states')) - 4), impact: [A(rel(wordF('s06', 'countries'))), A(bz + 2)], fx: {k: 'sweatDrop', at: A(bz + 10), dur: 40}, beats: b([[-8, 'neutral', {expr: 'worried'}], [rel(wordF('s06', 'states')), 'recoil', {expr: 'surprised', d: 5}], [rel(wordF('s06', 'countries')) + 6, 'clutchHead', {expr: 'worried'}], [bz + 4, 'slumped', {expr: 'tired', ease: 'smooth', d: 14}]])})); break;
     }
     case 's07': {                                             // ANALOGY: a house party door, a leaky trash bag, "Mind if I leave this on your couch?"
       S.analogy = true;
@@ -77,27 +82,27 @@ export function stage(f: number): Stage {
       const faceH: V3 = [PARTY_HERO[0], 1.6, PARTY_HERO[2]], away: V3 = [PARTY_HERO[0] + 2.4, 1.6, PARTY_HERO[2] + 1.2];
       const hf = f - at, hostGaze = hf >= couch - 10 && hf < couch - 3 ? away : faceH;
       P.push(hero({p: PARTY_HERO, act: 'idle', talk: hf >= mind - 2, gaze: add(partnerOf('s07'), [0, 0.1, 0]), bodyYaw: TALK_YAW, scarf: {side: -1, wind: {strength: 0}}, expr: 'worried', beats: beats(at, sorted(heroKeys))}));
-      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, beats: beats(at, sorted(hostKeys))})); break;
+      P.push(host({gaze: hostGaze, bodyYaw: -TALK_YAW, jump: at + couch - 2, fx: {k: 'redFace', at: at + couch + 4, dur: 40}, brows: {k: 'furrow', at: at + couch}, beats: beats(at, sorted(hostKeys))})); break;
     }
     case 's08': {                                             // five months, six thousand miles (route map), the garbage cooks in the sun (the cat watches from the pile)
       S.cat = true;
       const sun = rel(wordF('s08', 'garbage'));
-      P.push(hero({p: add(SEA_O, [4.0, 0, -1.6]), act: 'idle', view: 'front', turn: -0.2, fx: {k: 'sweatDrop', at: f - lf + sun + 10, dur: 60}, beats: b([[-8, 'pointAt', {expr: 'neutral'}], [34, 'chin', {expr: 'worried'}], [Math.round((34 + sun) / 2), 'handOnChest', {expr: 'worried'}], [sun, 'rubNeck', {expr: 'tired'}], [sun + 44, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
+      P.push(hero({p: add(SEA_O, [4.0, 0, -1.6]), act: 'idle', view: 'front', turn: -0.2, fx: [{k: 'sweatDrop', at: f - lf + sun + 10, dur: 60}], impact: A(sun + 6), beats: b([[-8, 'pointAt', {expr: 'neutral'}], [34, 'chin', {expr: 'worried'}], [Math.round((34 + sun) / 2), 'handOnChest', {expr: 'worried'}], [sun, 'rubNeck', {expr: 'tired'}], [sun + 44, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
     }
     case 's09':                                               // the souvenir T-shirt (povProp)
-      P.push(hero({p: add(SEA_O, [3.2, 0, -0.9]), act: 'idle', turn: -0.15, punch: SHOT_START.s09 + rel(wordF('s09', 'shirts')), beats: b([[-8, 'neutral', {expr: 'neutral'}], ...REACT.grab(8, SHIRT_S).map(([t, p, o]) => [t, p, o] as Beat), [48, {look: 0.4}, {d: 8, expr: 'smug'}], [74, 'neutral', {expr: 'smug'}]])})); break;
+      P.push(hero({p: add(SEA_O, [3.2, 0, -0.9]), act: 'idle', turn: -0.15, jump: A(rel(wordF('s09', 'shirts')) - 6), brows: 'happy', punch: SHOT_START.s09 + rel(wordF('s09', 'shirts')), beats: b([[-8, 'neutral', {expr: 'neutral'}], ...REACT.grab(8, SHIRT_S).map(([t, p, o]) => [t, p, o] as Beat), [48, {look: 0.4}, {d: 8, expr: 'smug'}], [74, 'neutral', {expr: 'smug'}]])})); break;
     case 's10':                                               // Brooklyn: the trash goes into the incinerator
-      P.push(hero({p: INCINERATOR_HERO, act: 'idle', turn: 0.35, beats: b([[-8, 'armsCrossed', {expr: 'neutral'}], [34, 'rubNeck', {expr: 'worried'}], [62, 'handOnChest', {expr: 'worried'}]])})); break;
+      P.push(hero({p: INCINERATOR_HERO, act: 'idle', turn: 0.35, ...walkIn(add(INCINERATOR_HERO, [-0.6, 0, 0.5]), add(INCINERATOR_HERO, [0.55, 0, 0.3]), 0, 28), impact: A(60), fx: {k: 'sweatDrop', at: A(62), dur: 30}, beats: b([[-8, 'armsCrossed', {expr: 'neutral'}], [34, 'rubNeck', {expr: 'worried'}], [62, 'handOnChest', {expr: 'worried'}]])})); break;
     case 's11': {                                             // Islip: the ash is buried "the exact landfill it left" = REVEAL (double take), then "nowhere"
       const ex = rel(wordF('s11', 'exact')), mi = rel(wordF('s11', 'miles')), nw = rel(wordF('s11', 'nowhere'));
-      P.push(hero({p: LANDFILL_HERO, act: 'idle', turn: 0.2, punch: SHOT_START.s11 + ex + 10, fx: {k: 'shockLines', at: f - lf + ex + 14, dur: 30}, beats: b([[-8, 'neutral', {expr: 'neutral'}], [ex - 56, 'chin', {expr: 'worried'}], ...REACT.doubleTake(ex - 8, 1, [8, 14]), [ex + 36, 'handsUp', {expr: 'surprised'}], [mi, 'facepalm', {expr: 'tired'}], [nw, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
+      P.push(hero({p: LANDFILL_HERO, act: 'idle', turn: 0.2, punch: SHOT_START.s11 + ex + 10, jump: A(ex + 8), impact: A(nw), fx: [{k: 'shockLines', at: f - lf + ex + 14, dur: 30}, {k: 'bang', at: A(ex + 10), dur: 16}], beats: b([[-8, 'neutral', {expr: 'neutral'}], [ex - 56, 'chin', {expr: 'worried'}], ...REACT.doubleTake(ex - 8, 1, [8, 14]), [ex + 36, 'handsUp', {expr: 'surprised'}], [mi, 'facepalm', {expr: 'tired'}], [nw, 'slumped', {expr: 'tired', ease: 'smooth', d: 16}]])})); break;
     }
     case 's12': {                                             // "there is no away": a deliberate aside to the camera, the can flicked over the shoulder
       const th = rel(wordF('s12', 'throw'));
-      P.push(hero({p: LANDFILL_HERO, act: 'idle', gaze: 'cam', beats: b([[-8, 'handOnChest', {expr: 'smug'}], [30, 'presentProp', {expr: 'neutral'}], [th - 6, 'pointUp', {expr: 'smug'}], [th + 22, 'armsWide', {expr: 'neutral'}], [th + 64, 'shrug', {expr: 'smug'}]])})); break;
+      P.push(hero({p: LANDFILL_HERO, act: 'idle', gaze: 'cam', jump: A(th - 4), brows: {k: 'skeptic', at: A(th + 40)}, beats: b([[-8, 'handOnChest', {expr: 'smug'}], [30, 'presentProp', {expr: 'neutral'}], [th - 6, 'pointUp', {expr: 'smug'}], [th + 22, 'armsWide', {expr: 'neutral'}], [th + 64, 'shrug', {expr: 'smug'}]])})); break;
     }
     default: {                                                // s13: back on the pile at the harbour = the s01 frame-1 pose (LOOP); the camera ends on s01's first key
-      P.push(hero({p: TOP_H, act: 'idle', expr: 'smug', beats: b([[-8, 'neutral', {expr: 'surprised'}], [34, 'recoil', {expr: 'surprised', d: 6}], [66, 'handsOnHips', {expr: 'smug', d: 14, ease: 'smooth'}]])}));
+      P.push(hero({p: TOP_H, act: 'idle', expr: 'smug', jump: A(30), beats: b([[-8, 'neutral', {expr: 'surprised'}], [34, 'recoil', {expr: 'surprised', d: 6}], [66, 'handsOnHips', {expr: 'smug', d: 14, ease: 'smooth'}]])}));
     }
   }
   if (f >= SHOT_START.s07) S.shifted = true;
@@ -107,3 +112,4 @@ export function stage(f: number): Stage {
   return {people: P, carts: [], extra: [], cars: [], meters: Mt, things: {}, clock: 21 + f / 30 / 120, nStoryCars: 0, story: S};
 }
 void kitOf;
+

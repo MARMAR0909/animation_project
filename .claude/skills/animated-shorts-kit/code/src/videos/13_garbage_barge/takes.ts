@@ -91,7 +91,7 @@ export const TAKES: Take[] = [
     K(ws('s08', 'garbage') + 0.1, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     pushIn(R.s09, [HERO, 'prop:tshirt'], 'MCU', AZ('s09', 6), {push: 1.06, fov: 36, fit: 0.9})),
-  beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 0.9, el: 3}),
+  beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 1.25, el: 3}),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
     pushIn(R.s11, [HERO, 'prop:landfill'], 'MS', AZ('s11', -8), {fit: 0.9, push: 1.08, fov: 38, el: 6})),
   beat('s12', 'there is no "away": MS slow push-in with the bin beside him, the aside to the camera', [HERO, 'prop:bin'], 'MS', 4, 1.05, {fit: 0.9}),
