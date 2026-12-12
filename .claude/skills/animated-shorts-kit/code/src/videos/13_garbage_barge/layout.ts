@@ -87,7 +87,7 @@ export const COUCH_P: V3 = add(KIT_DATA.cosyInterior.spot, [-0.1, 0, -1.9]);
 
 // ---- BROOKLYN INCINERATOR (s10, backStreetNight area)
 const AL = KIT_DATA.backStreetNight.spot;
-export const FURNACE_P: V3 = add(AL, [2.6, 0, -3.4]);
+export const FURNACE_P: V3 = add(AL, [1.7, 0, -2.0]);
 export const INCINERATOR_HERO: V3 = AL;
 
 // ---- ISLIP LANDFILL (s11 / s12, autumnPark area)

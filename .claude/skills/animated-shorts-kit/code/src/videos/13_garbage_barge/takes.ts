@@ -16,7 +16,7 @@ export const PROPS: Props = {
   shock: [[HARBOUR_O[0] + PILE_C[0] + 0.15, 3.6, HARBOUR_O[2] + PILE_C[2]], [2.5, 2.8, 1.5]],   // tight on Noodle + the top of the heap (thumbnailCamera(THUMB) frames the whole base too small)                                                                     // frame 0: Noodle on the pile + the barge
   hookwide: [[HARBOUR_O[0] + PILE_C[0], 2.5, HARBOUR_O[2] + PILE_C[2]], [4.8, 2.6, 2.6]],            // the whole pile with Noodle on top
   deckS: [add(SEA_O, [3.9, 1.2, -1.8]), [1.0, 1.0, 0.8]],
-  bargeH: [BARGE_H, [8.5, 2.4, 3.6]], bargeS: [BARGE_S, [8.5, 2.4, 3.6]],
+  bargeH: [BARGE_H, [2.6, 1.6, 2.0]], bargeS: [BARGE_S, [8.5, 2.4, 3.6]],
   scoreboardH: [SCOREBOARD_H, [1.2, 0.95, 0.15]], scoreboardS: [SCOREBOARD_S, [1.2, 0.95, 0.15]],  // PLACES THAT SAID NO
   pileTop: [[HARBOUR_O[0] + PILE_C[0] + 0.1, 3.5, HARBOUR_O[2] + PILE_C[2]], [1.7, 1.5, 1.3]],   // Noodle + the plateau of the heap
   stamp: [CLIPBOARD_P, [0.4, 0.3, 0.12]],
@@ -77,8 +77,8 @@ export const TAKES: Take[] = [
     whipPan(s(30), [HERO, 'prop:pileTop'], 'MS', AZ('s01', 8), {push: 1.05, el: 4, fit: 0.95})),
   take('s02', 'landfills are full: from the landfill mound drifting to the official + deckhand, one slow push',
     pushIn(R.s02, [HERO, SIDE], 'MS', AZ('s02', 12), {push: 1.06, fov: 40, fit: 0.9, el: 12})),
-  take('s03', 'the barge is loaded and sent south: pull up and out over the quay',
-    pullBack(R.s03, 'prop:bargeH', 'FS', AZ('s03', 18), {el: 12, fov: 36})),
+  take('s03', 'the barge is loaded and sent south: a low push on Noodle waving it off, the barge behind',
+    pushIn(R.s03, [HERO, 'prop:bargeH'], 'MS', AZ('s03', -28), {push: 1.08, fov: 40, fit: 0.9, el: 3, sx: -0.12})),
   beat('s04', 'open sea, "Easy, right?" then the rumour: push onto the worried deckhand, the barge behind', [HERO, 'prop:deckS'], 'MS', 6, 1.05, {fit: 0.9}),
   take('s05', 'the stamp: over the official, then a whip to the helicopters + reporters',
     pushIn(R.s05, [SIDE, 'prop:stamp'], 'MS', AZ('s05', -10), {push: 1.05, fov: 38, fit: 0.9}),
@@ -91,7 +91,7 @@ export const TAKES: Take[] = [
     K(ws('s08', 'garbage') + 0.1, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     pushIn(R.s09, [HERO, 'prop:tshirt'], 'MCU', AZ('s09', 6), {push: 1.06, fov: 36, fit: 0.9})),
-  beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 0.9}),
+  beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 0.9, el: 3}),
   take('s11', 'the REVEAL: Noodle in front of the mound, a slow pull-out; PUNCH.exact crashes in on the double take',
     pushIn(R.s11, [HERO, 'prop:landfill'], 'MS', AZ('s11', -8), {fit: 0.9, push: 1.08, fov: 38, el: 6})),
   beat('s12', 'there is no "away": MS slow push-in with the bin beside him, the aside to the camera', [HERO, 'prop:bin'], 'MS', 4, 1.05, {fit: 0.9}),
