@@ -128,8 +128,9 @@ const eggPts = (rx: number, ry: number) => { const pts: [number, number][] = [];
   for (let i = 0; i < 72; i++) { const t = (i / 72) * Math.PI * 2, s = Math.sin(t); pts.push([rx * Math.cos(t) * (1 + 0.06 * s), ry * s]); } return pts; };
 const path = (g: G, pts: [number, number][]) => { g.beginPath(); g.moveTo(pts[0][0], -pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], -q[1]); g.closePath(); };
 const HEAD_INK = 0.014;   // round 2: 30 % thinner (was 0.02)
+// CARTOON BUILD: the big head keeps a heavy outline (1.6x), like the reference cartoons
 const headTexN = () => mkTex('headN:egg', K.RX * 2.3 + 0.05, K.RY * 2 + 0.05, K.RX * 1.15 + 0.025, K.RY + 0.025, 1600, (g) => {
-  path(g, eggPts(K.RX, K.RY)); g.fillStyle = NOODLE_STYLE.head; g.fill(); g.lineWidth = HEAD_INK; g.strokeStyle = INK(); g.stroke();
+  path(g, eggPts(K.RX, K.RY)); g.fillStyle = NOODLE_STYLE.head; g.fill(); g.lineWidth = HEAD_INK * (NOODLE_BUILD.egg ? 1.6 : 1); g.strokeStyle = INK(); g.stroke();
 });
 /** cowlick: a tapered ink curl, base at the origin, rising and curling forward (+x) over the top */
 const curlTex = () => mkTex('headN:curl', 0.1, 0.13, 0.03, 0.105, 1800, (g) => {
