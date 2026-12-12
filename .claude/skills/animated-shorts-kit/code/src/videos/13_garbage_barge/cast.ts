@@ -32,7 +32,7 @@ setNoodleOutfit(NOODLE_TOP);
 /** THE HERO (new design): Noxbit-cyan knit beanie with a pom-pom over dark hair tufts, a hoodie (pouch pocket + drawstrings) in this
  *  Short's colour, navy jeans, white sneakers; deadpan lopsided squint (one eye open, one half-lidded). Fixed every Short except the hoodie. */
 setToon(HERO, {skin: '#F5E4CF', top: NOODLE_TOP, bottom: '#3A4864', shoe: '#F3F3EE', sole: '#AEB6C0', costume: 'hoodie', accent: '#F3F3EE',
-  hat: {kind: 'beanie', col: '#22D3EE', band: '#0EA5C4', pom: '#F3F3EE'}, hair: {kind: 'tufts', col: '#3A2A22'}, eyes: 'squint', glint: '#FFFFFF'});
+  hat: {kind: 'beanie', col: '#22D3EE', band: '#0EA5C4', pom: '#F3F3EE'}, hair: {kind: 'tufts', col: '#3A2A22'}, eyes: 'squint', glint: null});
 /** gives the hero's scale (1.3 = ~1.85 m, matched to the set kits); the drawing itself comes from the Noodle model */
 export const OUTFIT_ID = 'plum_vest';
 applyOutfit(LOOKS, HERO, OUTFIT_ID, {scale: 1.3});
@@ -44,14 +44,14 @@ export const SIDE = 'official' as Who;
 export const SIDE_COAT = '#3F5B52';
 tallCoat(LOOKS, SIDE, {coat: SIDE_COAT, tie: '#B5483A', shirt: '#E9EEF0', tag: 'PORT', glasses: true}, 1.38);   // the Look gives the scale
 setToon(SIDE, {skin: '#EBD3BC', top: SIDE_COAT, bottom: '#26322F', shoe: '#2B2622', sole: '#141210', costume: 'suit', shirt: '#E9EEF0', tie: '#B5483A',
-  hat: {kind: 'cap', col: '#2E4842', band: '#1B2724', badge: '#E3C46A'}, eyes: 'round', glint: '#FFFFFF', tache: '#7A7A7A', specs: '#2A2A2A'});
+  hat: {kind: 'cap', col: '#2E4842', band: '#1B2724', badge: '#E3C46A'}, eyes: 'round', glint: null, tache: '#7A7A7A', specs: '#2A2A2A'});
 (SHAPES as any).official = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
 /** the house-party host (s07 analogy): wine vest + butter bow tie + a striped paper party hat; never in a shot with the official */
 export const HOST = 'host' as Who;
 export const HOST_COAT = '#7A2E4A';
 tallCoat(LOOKS, HOST, {coat: HOST_COAT, tie: '#F2C94C', shirt: '#F7EFD8', tag: 'HOST', glasses: false}, 1.33);
 setToon(HOST, {skin: '#F0D8C0', top: HOST_COAT, bottom: '#2C2836', shoe: '#3A2A22', sole: '#140F0C', costume: 'vest', shirt: '#F7EFD8', tie: '#F2C94C',
-  hat: {kind: 'party', col: '#F2C94C', stripe: '#38BDF8', pom: '#E35D6A'}, hair: {kind: 'slick', col: '#2A2A2E'}, eyes: 'round', glint: '#FFFFFF'});
+  hat: {kind: 'party', col: '#F2C94C', stripe: '#38BDF8', pom: '#E35D6A'}, hair: {kind: 'slick', col: '#2A2A2E'}, eyes: 'round', glint: null});
 (SHAPES as any).host = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0};
 /** main colour of every supporting character (CAST gate: must not repeat the previous Short's) */
 export const SUPPORT_COLOURS = [SIDE_COAT, HOST_COAT];
@@ -60,7 +60,7 @@ export const SUPPORT_COLOURS = [SIDE_COAT, HOST_COAT];
 // hero's beanie or hoodie, no two share a head shape + colour in one shot. Party guests (s07), dock workers (harbour), a dog walker (park).
 const extra = (who: string, scale: number, t: ToonStyle) => { tallCoat(LOOKS, who as Who, {coat: t.top, tie: t.tie ?? t.top, shirt: t.shirt ?? '#EEE', tag: '', glasses: !!t.specs}, scale);
   setToon(who, t); (SHAPES as any)[who] = {w: 1.0, h: 1.0, jaw: 0, sq: 2.1, sk: 0, lean: 0, tilt: 0}; return who as Who; };
-const SK = {skin: '#F0D8C0', glint: '#FFFFFF', eyes: 'round' as const};
+const SK = {skin: '#F0D8C0', glint: null, eyes: 'round' as const};
 export const GUESTS = [
   extra('guestA', 1.27, {...SK, skin: '#E8C9A8', top: '#3E78A8', bottom: '#2F3440', shoe: '#2A2420', sole: '#120E0C', costume: 'shirt', hair: {kind: 'spiky', col: '#2B1D16'}, cloth: {print: {kind: 'stripes', col: '#335F86'}}}),
   extra('guestB', 1.24, {...SK, top: '#2F7A5E', bottom: '#2A2C33', shoe: '#5A2E22', sole: '#1A0E0A', costume: 'vest', shirt: '#F1E8D8', tie: '#D9573B', hair: {kind: 'bob', col: '#B8692E'},
