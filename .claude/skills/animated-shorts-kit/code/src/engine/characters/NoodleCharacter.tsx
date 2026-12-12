@@ -289,12 +289,12 @@ const hairTex = (kind: string, col: string) => mkTex(`toonHair:${kind}:${col}${T
 const hatTex = (h: NonNullable<ToonStyle['hat']>) => mkTex(`toonHat:${h.kind}:${h.col}${TK}`, K.RX * 2.8, K.RY * 3.2, K.RX * 1.4, K.RY * 2.1, 1400, (g) => {
   const RX = K.RX, RY = K.RY;
   if (h.kind === 'beanie') {
-    g.beginPath(); g.moveTo(-RX * 1.04, -RY * 0.3); for (let i = 0; i <= 40; i++) { const a = Math.PI + (i / 40) * Math.PI; g.lineTo(RX * 1.04 * Math.cos(a), -RY * 0.3 + RY * 0.82 * Math.sin(a)); }
+    g.beginPath(); g.moveTo(-RX * 1.03, -RY * 0.42); for (let i = 0; i <= 40; i++) { const a = Math.PI + (i / 40) * Math.PI; g.lineTo(RX * 1.03 * Math.cos(a), -RY * 0.42 + RY * 0.74 * Math.sin(a)); }
     g.closePath(); g.fillStyle = h.col; g.fill(); ink(g, 0.012);
-    g.lineWidth = 0.006; g.strokeStyle = darker(h.col, 0.8); for (const x of [-0.5, -0.17, 0.17, 0.5]) { g.beginPath(); g.moveTo(RX * x, -RY * 0.5); g.quadraticCurveTo(RX * x * 1.1, -RY * 0.85, RX * x * 0.7, -RY * 1.02); g.stroke(); }   // knit lines
-    g.beginPath(); g.roundRect(-RX * 1.07, -RY * 0.5, RX * 2.14, RY * 0.27, RY * 0.1); g.fillStyle = h.band; g.fill(); ink(g, 0.011);   // folded band
-    g.lineWidth = 0.005; g.strokeStyle = darker(h.band, 0.78); for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(RX * 0.15 * i, -RY * 0.47); g.lineTo(RX * 0.15 * i, -RY * 0.26); g.stroke(); }
-    if (h.pom) { g.beginPath(); g.arc(0, -RY * 1.14, RY * 0.17, 0, Math.PI * 2); g.fillStyle = h.pom; g.fill(); ink(g, 0.011); }
+    g.lineWidth = 0.006; g.strokeStyle = darker(h.col, 0.8); for (const x of [-0.5, -0.17, 0.17, 0.5]) { g.beginPath(); g.moveTo(RX * x, -RY * 0.62); g.quadraticCurveTo(RX * x * 1.1, -RY * 0.92, RX * x * 0.7, -RY * 1.08); g.stroke(); }   // knit lines
+    g.beginPath(); g.roundRect(-RX * 1.06, -RY * 0.63, RX * 2.12, RY * 0.27, RY * 0.1); g.fillStyle = h.band; g.fill(); ink(g, 0.011);   // folded band
+    g.lineWidth = 0.005; g.strokeStyle = darker(h.band, 0.78); for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(RX * 0.15 * i, -RY * 0.6); g.lineTo(RX * 0.15 * i, -RY * 0.39); g.stroke(); }
+    if (h.pom) { g.beginPath(); g.arc(0, -RY * 1.2, RY * 0.17, 0, Math.PI * 2); g.fillStyle = h.pom; g.fill(); ink(g, 0.011); }
   } else if (h.kind === 'cap') {
     g.beginPath(); g.moveTo(-RX * 0.86, -RY * 0.52); g.lineTo(-RX * 1.06, -RY * 1.02); g.quadraticCurveTo(0, -RY * 1.22, RX * 1.06, -RY * 1.02); g.lineTo(RX * 0.86, -RY * 0.52); g.closePath();
     g.fillStyle = h.col; g.fill(); ink(g, 0.012);
@@ -579,7 +579,7 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
       {sides.map((s) => { const e = eyeOf(s), x = side ? 0.035 : s * EX;   // Part scales about the texture anchor (the eye centre)
         return <Part key={`e${s}`} p={eyeTex(e.shape, e.lid, s, s < 0)} x={x + eyeX} y={-0.004} z={0.001 * zl} sx={FS} sy={FS} />; })}
       {sides.map((s) => { const [yi, yo, pin] = browAt(s), x = side ? 0.035 : s * (EX - pin), ang = Math.atan2(yo - yi, 0.05) * (side ? 1 : s);
-        return <group key={`b${s}`} position={[x + p.look * 0.014, 0.071 + (yi + yo) / 2 + lift, 0.0015 * zl]} rotation={[0, 0, ang]}><Part p={browTexN()} sx={(side ? -1 : s) * FS} sy={FS} /></group>; })}
+        return <group key={`b${s}`} position={[x + p.look * 0.014, 0.071 - (TS ? 0.024 : 0) + (yi + yo) / 2 + lift, 0.0015 * zl]} rotation={[0, 0, ang]}><Part p={browTexN()} sx={(side ? -1 : s) * FS} sy={FS} /></group>; })}
       <Part p={TS ? toonMouthTex(p.mv ? 'T' + p.mv : P.mouthK ?? 'line') : p.mv ? talkMouthTex(p.mv, P.mouthK) : P.mouth} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.114} z={0.001 * zl} sx={FS} sy={FS * (p.mv ? jawScale(p.mv, p.jaw) : 1)} />
       {TS?.tache && <Part p={tacheTex()} x={p.look * 0.016 + (side ? 0.03 : 0.004)} y={-0.078} z={0.0016 * zl} sx={side ? 0.6 : 1} />}
       {TS?.specs && <Part p={specsTex()} x={eyeX * 0.6 + (side ? 0.035 : 0)} y={-0.004} z={0.002 * zl} sx={side ? 0.5 : 1} />}
@@ -612,8 +612,8 @@ export const NoodleHero: React.FC<NoodleProps> = (P) => {
                 {!TS && <group position={[side ? -0.012 : 0.008, K.RY * 0.88, -0.003]} rotation={[0, 0, (side ? 0.25 : 0.12) + P.sway]}><Part p={curlTex()} sx={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} sy={1.5 * Math.min(NOODLE_BUILD.head, 1.4)} /></group>}
                 <Part p={headTexN()} />
                 {face}
-                {TS?.hair && <Part p={hairTex(TS.hair.kind, TS.hair.col)} x={side ? -0.02 : 0} z={0.0025} sx={side ? 0.9 : 1} />}
-                {TS?.hat && <group rotation={[0, 0, (TS.hat.kind === 'party' ? 0.2 : 0) + P.sway * 0.3]}><Part p={hatTex(TS.hat)} x={side ? -0.015 : 0} z={0.003} /></group>}
+                {TS?.hair && <Part p={hairTex(TS.hair.kind, TS.hair.col)} x={side ? -0.02 : 0} z={0.0045 * zl} sx={side ? 0.9 : 1} />}
+                {TS?.hat && <group rotation={[0, 0, (TS.hat.kind === 'party' ? 0.2 : 0) + P.sway * 0.3]}><Part p={hatTex(TS.hat)} x={side ? -0.015 : 0} z={0.005 * zl} /></group>}
                 {P.headFx}
               </group>
             </group>
