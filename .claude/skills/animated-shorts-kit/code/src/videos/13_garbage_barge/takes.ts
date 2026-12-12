@@ -85,7 +85,7 @@ export const TAKES: Take[] = [
     whipPan(ws('s05', 'helicopters') - 0.2, 'prop:heli', 'FS', AZ('s05', 4), {push: 1.04, el: 6})),
   take('s06', 'the scoreboard ticks to 9 over Noodle\'s shoulder, PUNCH.belize crashes in',
     pushIn(R.s06, [HERO, 'prop:scoreboardS'], 'MS', AZ('s06', 8), {push: 1.05, fov: 40, fit: 0.9})),
-  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.03),
+  twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'ots', side: -1, smooth: 0}),
     K(ws('s08', 'garbage') + 0.08, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts

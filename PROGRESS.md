@@ -127,7 +127,7 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - Result: **zero or one new download** (tug only); `ASSETS` stays `[]` until then.
 
 ### Cat + loop
-- **Dark blue cat:** sits on top of the trash pile in **s08** (golden sea, `scale` 0.75, never over Noodle). Log for the pinned comment: blue cat s08 32.94-37.98 s (REAL voice timing, words.json from b27bf70; frames 988-1139).
+- **Dark blue cat:** sits on top of the trash pile in **s08** (golden sea, `scale` 0.75, never over Noodle). Log for the pinned comment: blue cat s08 31.87-36.75 s (REAL voice timing, +15% words.json from d672961; frames 956-1102).
 - **Loop:** s13's last frame = s01 frame 1: same set, same low camera key, Noodle on the pile, same gull flight position. (t00 is only the 1-frame thumbnail; it stays separate.)
 
 ### Open for your approval
@@ -717,3 +717,6 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - **Outputs (`code/out/noodle/s12/`):** `s12_dialogue_540.mp4` (540x960, `--concurrency=2`, TEMP on D:, 69 s), `talk_strip.png` (16 frames of Noodle talking, f1536-1611 every 5th), `motion_sheet.png` (every 6th frame), `mouth_sheet.png`; scripts `stills.ps1`, `strip12.py`, `clip_check.py`; pre-change sources in `before/`.
 - **Gates (with FRAME0):** `_template` PASS hard=0 warnings=4; `12_accidental_invasion` PASS hard=0 warnings=1 (= baselines); chars_sync ok. lab_look's own gates not run (known lab-only fails). Regression: f1210 (s10 walk) has the same pose, face and scarf as the round 6 clip.
 - **Weak spots:** not listened to or watched in real time (levels, word times and frames checked only); Rhubarb gives long teeth-together "B" runs on "been running this", so those frames differ mostly by the JAW opening; the Clerk was only seen from the front and 3/4 (no side, back or walk); nobody takes the tag, he holds it out to the end; no SFX cues on the two snaps yet.
+
+### Audio re-run at +15% (2026-12-12)
+- Voice 56.75 s (hard limit 58 ok; target 50-54 missed by 2.75 s, word trim optional). s08 window 31.87-36.75 s, cat cut at "garbage" + 0.08 s. Gates: gates.ts PASS hard=0; ext only LOUD (sandbox has no Windows ffmpeg, run locally). s07 two-shot push 1.03 -> 1.1 so the feet leave frame after the first second (TALK).
