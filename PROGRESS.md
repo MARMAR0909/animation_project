@@ -127,7 +127,7 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - Result: **zero or one new download** (tug only); `ASSETS` stays `[]` until then.
 
 ### Cat + loop
-- **Dark blue cat:** sits on top of the trash pile in **s08** (golden sea, `scale` 0.75, never over Noodle). Log for the pinned comment: blue cat s08 31.87-36.75 s (REAL voice timing, +15% words.json from d672961; frames 956-1102).
+- **Dark blue cat:** sits on top of the trash pile in **s08** (golden sea, `scale` 0.75, never over Noodle). Log for the pinned comment: blue cat s08 31.56-35.84 s (REAL voice timing, trimmed-script +15% audio 5681aa5, 55.63 s; frames 947-1075).
 - **Loop:** s13's last frame = s01 frame 1: same set, same low camera key, Noodle on the pile, same gull flight position. (t00 is only the 1-frame thumbnail; it stays separate.)
 
 ### Open for your approval
@@ -727,3 +727,4 @@ s01 0.3 | s02 0.3 | s03 0.3 | s04 **0.8** | s05 0.3 | s06 **0.8** | s07 **0.15**
 - Still open: helicopters/reporters (s05 22 s), s04 flat water, 46 s landfill starburst, s11 wide landfill shot, optional 10-word trim. Gates: PASS hard=0 (ext: LOUD only, Windows).
 - Visual pass 2: s05 helicopters 2.1x, lower, searchlight cones + red stripes (HELI_C [2,6.2,-9]); s04 yellow hazard drums (`WasteDrums`) + lighter storm sea; landfill starburst removed (V3 still 4 comic accents); s11 is now a pushIn MS on Noodle + the mound (MOUND_P closer). Gates PASS hard=0 (ext: LOUD only).
 - Script trim approved (8 words, 183 -> ~175 spoken): s02 "rents a barge, the Mobro 4000,", s03 "and sails south", s05 "Reporters chase it with helicopters", s08 "For five months it sails", s11 "buried in Islip". `script.txt` edited; **audio must be re-run**: `.\audio.cmd 13_garbage_barge --rate +15%` (the committed voice.wav / words.json / timeline.ts / mouth.ts are still the old 56.75 s version), then re-check gates, s08 cat cut, ALIVE and the cat log line.
+- Audio re-run after trim (5681aa5): 55.63 s (hard limit 58 ok, target 50-54 missed by 1.6 s; shipping as is unless the creator wants 3 more word trims). s08 cat cut now "garbage" + 0.10 s (SAFE s081~ fix). Gates: PASS hard=0; ext only LOUD (Windows).

@@ -88,7 +88,7 @@ export const TAKES: Take[] = [
   twoShot('s07', 'ANALOGY: the party door, a 3/4 two-shot with a slow push-in (one take over the whole line)', -6, 1.1),
   take('s08', 'the route map (povProp), then dolly to the cat on the pile top',
     povProp(R.s08, 'map', {who: HERO, mode: 'pov', close: 1.15, roll: 0, smooth: 0}),
-    K(ws('s08', 'garbage') + 0.08, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
+    K(ws('s08', 'garbage') + 0.1, 'prop:pilecat', 'MS', AZ('s08', -14), 6, 40, {push: 1.06, occOK: true, smooth: 0, track: 0, lead: 0, dur: 0.04, settle: [0, 0.01]})),   // a clean cut onto the cat as "the garbage cooks" starts
   take('s09', 'the T-shirt held up at the camera: MCU push-in on Noodle + the shirt (PUNCH.shirts crashes in)',
     pushIn(R.s09, [HERO, 'prop:tshirt'], 'MCU', AZ('s09', 6), {push: 1.06, fov: 36, fit: 0.9})),
   beat('s10', 'Brooklyn: push onto the furnace + deckhand', [HERO, 'prop:incinerator'], 'MS', 10, 1.06, {fit: 0.9}),
